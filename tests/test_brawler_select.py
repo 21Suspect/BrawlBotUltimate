@@ -84,6 +84,15 @@ class Pure(unittest.TestCase):
         self.assertIsNone(navigator.sort_option(fx('search_open'), 'wenigste'))
         self.assertEqual(navigator.first_card_name(fx('sorted_lowest')), 'BOLT')
 
+    def test_popup_inactivity(self):
+        hit = navigator.find_popup(fx('popup_inactivity'))
+        self.assertEqual(hit[0], 'Neu laden')
+        self.assertAlmostEqual(hit[1] + hit[3] / 2, .505, delta=.02)
+        self.assertAlmostEqual(hit[2] + hit[4] / 2, .725, delta=.03)
+        self.assertIsNone(navigator.find_popup(fx('search_open')))
+        self.assertIsNone(navigator.find_popup(fx('sorted_lowest')))
+        self.assertIsNone(navigator.find_popup([('Neu laden', .45, .7, .11, .05)]))      # Knopftext allein ohne Verbindungs-Hinweis zählt nicht
+
     def test_query_and_key(self):
         self.assertEqual(navigator.brawler_query('Mr. P'), 'Mr')
         self.assertEqual(navigator.brawler_query('El Primo'), 'Primo')
@@ -400,6 +409,72 @@ class BotLowest(unittest.TestCase):
         k = self.b._key()
         self.b.cfg['lowest'] = False
         self.assertNotEqual(k, self.b._key())
+
+
+class PopupFlow(unittest.TestCase):
+    def setUp(self):
+        p = mock.patch.object(navigator.time, 'sleep', lambda s: None)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def nav_with_popup(self):
+        ph = Phone()
+        state = dict(popup=True, taps=[])
+        orig_tap = ph.tap
+
+        def tap(x, y, hold=.06):
+            state['taps'].append((round(x, 2), round(y, 2)))
+            if state['popup'] and abs(x - .505) < .06 and abs(y - .725) < .04:
+                state['popup'] = False                      # 'Neu laden' getroffen
+            return orig_tap(x, y, hold)
+        ph.tap = tap
+        nav = make_nav(ph)
+        nav.texts = lambda: fx('popup_inactivity') if state['popup'] else ph.texts()
+        return nav, ph, state
+
+    def test_dismiss_taps_reload_button(self):
+        nav, ph, st = self.nav_with_popup()
+        self.assertTrue(nav.dismiss_popup())
+        self.assertFalse(st['popup'])
+        self.assertEqual(len(st['taps']), 1)
+        self.assertFalse(nav.dismiss_popup())               # nichts mehr zu tun
+
+    def test_go_lobby_dismisses_popup_first(self):
+        nav, ph, st = self.nav_with_popup()
+        ph.state = 'list'                                   # nicht in der Lobby
+        self.assertTrue(nav.go_lobby())
+        self.assertFalse(st['popup'])
+        self.assertNotEqual(st['taps'][0], tuple(round(v, 2) for v in navigator.BACK))      # erster Tipp = Knopf, nicht 'Zurück'
+        self.assertAlmostEqual(st['taps'][0][1], .725, delta=.03)
+
+
+class BotPopup(unittest.TestCase):
+    def test_bot_checks_unknown_screen_and_rate_limits(self):
+        import threading
+        import bot
+        calls = []
+
+        def dismiss(s_):
+            return True
+        nav = type('Nav', (), dict(lock=threading.Lock(), dismiss_popup=dismiss, run=lambda s_, fn, *a: (calls.append(1), fn())[1]))()
+        app = App(Phone())
+        app.navigator = nav
+        b = bot.BotRunner(app)
+        self.assertTrue(b._popup_check('unknown', now=10.0))
+        self.assertFalse(b._popup_check('unknown', now=10.5))      # zu früh
+        self.assertTrue(b._popup_check('unknown', now=12.0))
+        self.assertFalse(b._popup_check('lobby', now=20.0))         # Menü: nicht suchen
+        self.assertEqual(len(calls), 2)
+
+    def test_no_check_during_normal_fight(self):
+        import threading
+        import bot
+        nav = type('Nav', (), dict(lock=threading.Lock(), dismiss_popup=lambda s_: True, run=lambda s_, fn, *a: fn()))()
+        app = App(Phone())
+        app.navigator = nav
+        app.tracks = dict(me=dict(x=.5, y=.5), enemies=[], mates=[])
+        b = bot.BotRunner(app)
+        self.assertFalse(b._popup_check('battle', now=10.0))
 
 
 if __name__ == '__main__':

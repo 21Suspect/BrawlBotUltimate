@@ -202,6 +202,24 @@ def visible_cards(texts, min_x=.15):
     return sorted(out, key=lambda t: (round(t[1] / .1), t[2]))
 
 
+POPUP_BUTTONS = ('neu laden', 'erneut versuchen', 'wieder verbinden', 'wiederverbinden', 'verbinden')   # Knöpfe der Verbindungs-Hinweise
+POPUP_WORDS = ('verbindung', 'inaktiv', 'getrennt', 'netzwerk', 'internet')
+
+
+def find_popup(texts):
+    """Hinweisfenster zur Verbindung ('Verbindungstrennung durch Inaktivität' -> Knopf 'Neu laden'): Knopf-Text oder None.
+    Gilt nur, wenn Knopf UND ein Schlüsselwort (Verbindung/Inaktivität/getrennt …) im Bild stehen."""
+    words = [_norm(t[0]) for t in texts]
+    if not any(any(k in w for k in POPUP_WORDS) for w in words):
+        return None
+    best = None
+    for t, w in zip(texts, words):
+        if t[4] < .09 and any(w == b or w.startswith(b) for b in POPUP_BUTTONS) and t[2] > .3:
+            if best is None or t[2] > best[2]:
+                best = t
+    return best
+
+
 def on_promo_page(texts):
     """Brawler-Bereich steht ganz links auf der Werbeseite ('Schalte einen zufälligen Brawler frei'), die Kartenliste liegt rechts davon."""
     return any('zufalligen' in _norm(t[0]) or 'brawler frei' in _norm(t[0]) for t in texts)
@@ -382,6 +400,15 @@ class Navigator:
         return False
 
     # ---- Lobby --------------------------------------------------------------------------
+    def dismiss_popup(self):
+        """Verbindungs-Hinweis (z. B. 'Du wurdest wegen Inaktivität vom Spiel getrennt' mit Knopf 'Neu laden') wegtippen. True, wenn getippt."""
+        hit = find_popup(self.texts())
+        if not hit:
+            return False
+        print(f'[nav] Hinweis-Fenster: tippe {hit[0]!r}', flush=True)
+        self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2), 3.0, until=lambda: find_popup(self.texts()) is None)
+        return True
+
     def lobby_by_text(self):
         """Hauptmenü per Text erkennen (SPIELEN unten rechts + BRAWLER links), falls der Bildschirm-Klassifikator 'unknown' meldet."""
         ts = self.texts()
@@ -402,6 +429,9 @@ class Navigator:
                 return True
             if s in ('unknown', None) and self.lobby_by_text():
                 return True
+            if self.dismiss_popup():                                # Verbindungs-Hinweis liegt vor dem Bildschirm
+                tries += 1
+                continue
             if s in ('battle', 'match_intro', 'searching') and not (s == 'battle' and self.app.tracks is None):
                 return False                                    # mitten im Spiel: nicht eingreifen (ohne Spiel-HUD ist 'battle' eine Fehlerkennung, z. B. Ereignisseite)
             if s in ('daily_reward', 'reward_drop', 'event_info', 'result_rewards'):

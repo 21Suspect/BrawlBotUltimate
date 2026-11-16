@@ -20,6 +20,7 @@ STUCK_S = 40.0                                   # so lange ohne Fortschritt (Bi
 STUCK_WAIT_S = 120.0                             # auf Warte-Bildschirmen (Suche, Laden, Vorspann) darf es länger dauern
 WAIT_SCREENS = ('searching', 'loading', 'match_intro')
 CENTER = (.5, .5)
+POPUP_CHECK_S = 1.5                              # so oft wird nach einem Verbindungs-Hinweis ('Neu laden') gesucht, solange der Bildschirm unbekannt ist
 UNKNOWN_ESCAPE_S = 10.0                          # so lange ein unbekannter Bildschirm (z. B. Belohnungsbild) steht, bevor go_lobby (Zurück/Schließen) versucht wird
 W, H = controls.W, controls.H
 
@@ -39,6 +40,7 @@ class BotRunner:
         self.trophies = None
         self.applied = None
         self._wd_sig, self._wd_t, self._wd_taps = None, time.monotonic(), 0          # Wächter gegen Festhängen
+        self._popup_t = 0.0
         self._unk_t = None                               # seit wann steht ein unbekannter Bildschirm
         self.stuck_taps = 0                              # wie oft der Wächter in die Mitte getippt hat (insgesamt)
         self.lowest_at = -1                              # Kampfzahl, bei der zuletzt der niedrigste Brawler gewählt wurde
@@ -94,6 +96,8 @@ class BotRunner:
             while self.on:
                 s = self.app.screen_key
                 self._watchdog(s)
+                if self._popup_check(s):
+                    continue
                 self._unknown_escape(s)
                 if s == 'battle' and self.app.tracks is not None:
                     self.status = f'spielt (Kampf {self.matches + 1})'
@@ -132,6 +136,19 @@ class BotRunner:
                 self.ctl.release_all()
             except Exception:
                 pass
+
+    def _popup_check(self, s, now=None):
+        """Auf unbekanntem Bildschirm (und im Kampf ohne erkannte Figur) nach einem Verbindungs-Hinweis suchen und wegtippen
+        (z. B. 'Verbindungstrennung durch Inaktivität' -> 'Neu laden'). True, wenn getippt wurde."""
+        now = time.monotonic() if now is None else now
+        nav = getattr(self.app, 'navigator', None)
+        if nav is None or nav.lock.locked() or s not in ('unknown', None, 'battle') or now - self._popup_t < POPUP_CHECK_S:
+            return False
+        if s == 'battle' and self.app.tracks is not None and (self.app.tracks or {}).get('me'):
+            return False                                    # Kampf läuft normal
+        self._popup_t = now
+        r = nav.run(nav.dismiss_popup)
+        return r is True
 
     def _unknown_escape(self, s, now=None):
         """Unbekannter Bildschirm (nicht Menü, nicht Kampf) länger als UNKNOWN_ESCAPE_S: go_lobby (Schließen/Zurück antippen). True, wenn versucht."""
