@@ -3,7 +3,15 @@ import time
 import unittest
 
 from tests.helpers import ROOT, at, ball_at, fig, tracks
+from concurrent.futures import Future
 from tests.test_controls import FakeStream, wait_for
+
+
+def done():
+    f = Future()
+    f.set_result(None)
+    return f
+
 import bot
 import controls
 import recorder
@@ -59,6 +67,62 @@ class PlayTest(unittest.TestCase):
         self.app.tracks = tracks(None)
         self.b._play()
         self.assertEqual(self.app.stream.log, [])
+
+
+class Watchdog(unittest.TestCase):
+    """Wächter: tut sich lange nichts, wird in die Mitte getippt."""
+
+    def setUp(self):
+        import threading
+        self.app = FakeApp()
+        self.app.tracks = None
+        self.app.navigator = type('Nav', (), dict(lock=threading.Lock(), resets=0, reset_touch=lambda self_: setattr(self_, 'resets', self_.resets + 1)))()
+        self.b = bot.BotRunner(self.app)
+        self.b.on = True
+
+    def feed(self, screen, times):
+        out = []
+        for t in times:
+            out.append(self.b._watchdog(screen, now=t))
+        return out
+
+    def test_taps_center_after_long_inactivity(self):
+        calls = []
+        self.app.stream.tap = lambda x, y, hold=.06: (calls.append((x, y)), done())[1]
+        r = self.feed('unknown', [0.0, 10.0, 39.0, 41.0, 60.0, 81.5])
+        self.assertEqual(r, [False, False, False, True, False, True])
+        self.assertEqual(calls, [(.5, .5), (.5, .5)])
+        self.assertEqual(self.b.stuck_taps, 2)
+
+    def test_progress_resets_timer(self):
+        calls = []
+        self.app.stream.tap = lambda x, y, hold=.06: (calls.append(1), done())[1]
+        self.b._watchdog('unknown', now=0.0)
+        self.b._watchdog('menu', now=30.0)                  # Bildschirm gewechselt
+        self.assertFalse(self.b._watchdog('menu', now=60.0))
+        self.b.matches += 1                                  # neue Runde
+        self.assertFalse(self.b._watchdog('menu', now=90.0))
+        self.assertTrue(self.b._watchdog('menu', now=131.0))
+        self.assertEqual(len(calls), 1)
+
+    def test_busy_navigation_counts_as_progress(self):
+        self.app.navigator.lock.acquire()
+        self.assertEqual(self.feed('unknown', [0.0, 50.0, 500.0]), [False, False, False])
+        self.app.navigator.lock.release()
+
+    def test_waiting_screens_get_more_time(self):
+        calls = []
+        self.app.stream.tap = lambda x, y, hold=.06: (calls.append(1), done())[1]
+        self.assertEqual(self.feed('searching', [0.0, 60.0, 100.0, 121.0]), [False, False, False, True])
+
+    def test_fighting_never_counts_as_stuck(self):
+        self.app.tracks = tracks(ME)
+        self.assertEqual(self.feed('battle', [0.0, 100.0, 1000.0]), [False, False, False])
+
+    def test_touch_reset_after_repeated_failures(self):
+        self.app.stream.tap = lambda x, y, hold=.06: done()
+        self.feed('unknown', [0.0, 41.0, 82.0, 123.0])
+        self.assertEqual(self.app.navigator.resets, 1)       # erst beim 3. erfolglosen Tipp
 
 
 if __name__ == '__main__':

@@ -16,6 +16,10 @@ import recorder
 import strategy
 
 PLAY_BTN = navigator.PLAY_BTN
+STUCK_S = 40.0                                   # so lange ohne Fortschritt (Bildschirm, Kampfzahl, Spielen) gilt der Bot als festgehangen
+STUCK_WAIT_S = 120.0                             # auf Warte-Bildschirmen (Suche, Laden, Vorspann) darf es länger dauern
+WAIT_SCREENS = ('searching', 'loading', 'match_intro')
+CENTER = (.5, .5)
 W, H = controls.W, controls.H
 
 
@@ -33,6 +37,8 @@ class BotRunner:
         self.matches = 0
         self.trophies = None
         self.applied = None
+        self._wd_sig, self._wd_t, self._wd_taps = None, time.monotonic(), 0          # Wächter gegen Festhängen
+        self.stuck_taps = 0                              # wie oft der Wächter in die Mitte getippt hat (insgesamt)
         self.lowest_at = -1                              # Kampfzahl, bei der zuletzt der niedrigste Brawler gewählt wurde
         self.active_brawler = None                       # tatsächlich gewählter Brawler (im Modus 'niedrigster' aus der Karte gelesen)
         self._ctl = None
@@ -85,6 +91,7 @@ class BotRunner:
         try:
             while self.on:
                 s = self.app.screen_key
+                self._watchdog(s)
                 if s == 'battle' and self.app.tracks is not None:
                     self.status = f'spielt (Kampf {self.matches + 1})'
                     self._play()
@@ -122,6 +129,35 @@ class BotRunner:
                 self.ctl.release_all()
             except Exception:
                 pass
+
+    def _watchdog(self, s, now=None):
+        """Sicherung gegen Festhängen: tut sich lange nichts (gleicher Bildschirm, keine neue Runde, kein Spielen, keine laufende Navigation),
+        wird in die Mitte des Bildschirms getippt (schließt Popups, Ergebnisbilder, Hinweise). Nach 2 erfolglosen Tipps in Folge wird zusätzlich die
+        Touch-Verbindung neu aufgebaut. Rückgabe True, wenn getippt wurde."""
+        now = time.monotonic() if now is None else now
+        nav = getattr(self.app, 'navigator', None)
+        sig = (s, self.matches, self.lowest_at, self.app.tracks is not None)
+        busy = nav is not None and nav.lock.locked()
+        if sig != self._wd_sig or busy or (s == 'battle' and self.app.tracks is not None):
+            self._wd_sig, self._wd_t, self._wd_taps = sig, now, 0
+            return False
+        limit = STUCK_WAIT_S if s in WAIT_SCREENS else STUCK_S
+        if now - self._wd_t < limit:
+            return False
+        self._wd_taps += 1
+        self.stuck_taps += 1
+        self._wd_t = now                                                    # nächster Versuch nach erneut `limit` Sekunden
+        print(f'BrawlBot: seit {limit:.0f} s kein Fortschritt (Bildschirm {s!r}) – tippe in die Mitte ({self._wd_taps}. Versuch)', flush=True)
+        self.status = f'festgehangen? tippt in die Mitte ({self._wd_taps})'
+        try:
+            if self._wd_taps >= 3 and nav is not None:
+                nav.reset_touch()
+            f = self.app.stream.tap(CENTER[0], CENTER[1])
+            if f is not None:
+                f.result(5)
+        except Exception as exc:
+            print('BrawlBot: Wächter-Tipp fehlgeschlagen:', exc, flush=True)
+        return True
 
     def _key(self):
         c = self.cfg
