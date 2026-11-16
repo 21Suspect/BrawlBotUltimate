@@ -21,7 +21,7 @@ for item in sys.argv[1:]:
         control.send({'cmd': 'type', 'text': a[0].replace('\\n', '\n')})
     elif op == 'shot':
         print('shot', control.send({'cmd': 'shot', 'path': str(shots / f'{a[0]}.jpg')}).get('path'), flush=True)
-    elif op in ('mode', 'brawler', 'lobby', 'testmatch', 'quit', 'leavetest'):
+    elif op in ('mode', 'brawler', 'lowest', 'lobby', 'testmatch', 'quit', 'leavetest'):
         print(op, control.send({'cmd': op, 'name': a[0] if a else '', 'tab': a[1] if len(a) > 1 else None}, timeout=170), flush=True)
     elif op in ('move', 'shoot', 'aim'):
         control.send({'cmd': op, 'dx': float(a[0]), 'dy': float(a[1])})

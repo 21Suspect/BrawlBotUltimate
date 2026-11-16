@@ -9,6 +9,7 @@ import threading
 import time
 import traceback
 
+import brawlers
 import controls
 import navigator
 import recorder
@@ -32,6 +33,8 @@ class BotRunner:
         self.matches = 0
         self.trophies = None
         self.applied = None
+        self.lowest_at = -1                              # Kampfzahl, bei der zuletzt der niedrigste Brawler gewählt wurde
+        self.active_brawler = None                       # tatsächlich gewählter Brawler (im Modus 'niedrigster' aus der Karte gelesen)
         self._ctl = None
         self.last = dict(shoot=0.0, gadget=0.0, super=0.0, hyper=0.0, move=0.0)
         self.move_dir = None
@@ -53,6 +56,7 @@ class BotRunner:
         if self.on:
             return
         self.on = True
+        self.lowest_at = -1                                # beim Start einmal neu wählen
         self.status = 'startet …'
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
@@ -121,13 +125,13 @@ class BotRunner:
 
     def _key(self):
         c = self.cfg
-        return (bool(c.get('test')), c.get('mode', ''), c.get('brawler', ''))
+        return (bool(c.get('test')), c.get('mode', ''), '' if c.get('lowest') else c.get('brawler', ''), bool(c.get('lowest')))
 
     def _lobby_step(self, nav):
         c = self.cfg
         if self._key() != self.applied:
             self.status = 'stellt Brawler/Modus ein …'
-            if c.get('brawler'):
+            if c.get('brawler') and not c.get('lowest'):
                 r = nav.run(nav.select_brawler, c['brawler'])
                 if not r.get('ok'):                                  # Berührungen kommen evtl. nicht an: Touch neu aufbauen, nochmal
                     nav.run(nav.reset_touch)
@@ -143,6 +147,18 @@ class BotRunner:
                 if not r.get('ok'):
                     return self.stop(f'Modus: {r.get("error")}')
             self.applied = self._key()
+            return
+        if c.get('lowest') and self.lowest_at != self.matches:        # nach jedem Kampf: den Brawler mit den wenigsten Trophäen wählen
+            self.status = 'wählt niedrigsten Brawler …'
+            r = nav.run(nav.select_lowest_brawler)
+            if not r.get('ok'):
+                nav.run(nav.reset_touch)
+                r = nav.run(nav.select_lowest_brawler)
+            print('Niedrigster Brawler:', r, flush=True)
+            if not r.get('ok'):
+                return self.stop(f'Niedrigster Brawler: {r.get("error")}')
+            self.lowest_at = self.matches
+            self.active_brawler = brawlers.find(r.get('brawler')) and brawlers.get(brawlers.find(r.get('brawler')))['name']
             return
         if not c.get('test'):                                        # Trophäen-Ziel (nur im normalen Spiel)
             t = self._read_trophies(nav)
@@ -186,13 +202,14 @@ class BotRunner:
             self.strat.reset()
             self.trace = []
         if not self.rec.active:                                      # jeder Kampf bekommt seine eigene Aufzeichnung
-            self.rec.start(dict(brawler=self.cfg.get('brawler'), mode=self.cfg.get('mode'), test=bool(self.cfg.get('test')),
+            self.rec.start(dict(brawler=self.active_brawler if self.cfg.get('lowest') and self.active_brawler else self.cfg.get('brawler'), mode=self.cfg.get('mode'), test=bool(self.cfg.get('test')),
                                 autoaim=self.cfg.get('autoaim', True), attack=self.cfg.get('attack')), now)
         self.last_play = now
         if not tr or not tr.get('me'):                               # tot/Wiedereinstieg: Verlauf bleibt erhalten
             return
         terrain = self.app.terrain
-        d = self.strat.decide(tr, terrain, self.cfg, now, self.app.safety_v)
+        cfg = dict(self.cfg, brawler=self.active_brawler) if self.cfg.get('lowest') and self.active_brawler else self.cfg   # Reichweite/Wandflug des echten Brawlers
+        d = self.strat.decide(tr, terrain, cfg, now, self.app.safety_v)
         self.dbg = d
         self.rec.add(now, tr, terrain, d, self.app.safety_v)
         if now - self.last.get('log', 0) > 1.0:

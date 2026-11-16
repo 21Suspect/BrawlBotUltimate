@@ -370,7 +370,7 @@ class Delegate(NSObject):
                 return dict(ok=False, error='nicht mit dem iPhone verbunden')
             f.result(30)
             return dict(ok=True)
-        if cmd in ('lobby', 'mode', 'brawler', 'ocr', 'testmatch', 'quit', 'leavetest', 'autoexit', 'bot', 'panel', 'panelshot'):
+        if cmd in ('lobby', 'mode', 'brawler', 'lowest', 'ocr', 'testmatch', 'quit', 'leavetest', 'autoexit', 'bot', 'panel', 'panelshot'):
             nav = self.navigator
             if cmd == 'lobby':
                 r = nav.run(lambda: dict(ok=nav.go_lobby(), screen=self.screen_key))
@@ -400,6 +400,8 @@ class Delegate(NSObject):
                 r = nav.run(nav.quit_match)
             elif cmd == 'brawler':
                 r = nav.run(nav.select_brawler, str(msg['name']))
+            elif cmd == 'lowest':
+                r = nav.run(nav.select_lowest_brawler)
             else:
                 r = dict(ok=True, texts=[(t[0], round(t[1], 3), round(t[2], 3)) for t in nav.texts()])
             return r
@@ -624,7 +626,8 @@ class Delegate(NSObject):
                 self.overlay.addSublayer_(tag)
             if me_f:                                                 # maximale Schussweite als dünner Kreis (Bodenebene, schräge Kamera)
                 try:
-                    rng = ranges.attack_range((self.bot.cfg or {}).get('brawler'))
+                    bc = self.bot.cfg or {}
+                    rng = ranges.attack_range(self.bot.active_brawler if bc.get('lowest') and self.bot.active_brawler else bc.get('brawler'))
                 except Exception:
                     rng = ranges.DEFAULT
                 mx, my = pt(me_f['x'], me_f['y'])

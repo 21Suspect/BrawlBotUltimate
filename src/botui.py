@@ -28,10 +28,10 @@ class BotPanel(NSObject):
         if self is None:
             return None
         self.app = app
-        cfg = dict(test=False, mode='Brawlball', brawler='Bull', trophies='', autoaim=True)
+        cfg = dict(test=False, mode='Brawlball', brawler='Bull', trophies='', autoaim=True, lowest=False)
         cfg.update(app.settings.get('bot', {}))
         style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable
-        self.win = NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(NSMakeRect(0, 0, 380, 440), style,
+        self.win = NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(NSMakeRect(0, 0, 380, 472), style,
                                                                                 NSBackingStoreBuffered, False)
         self.win.setTitle_('BrawlBot')
         self.win.setReleasedWhenClosed_(False)
@@ -43,17 +43,25 @@ class BotPanel(NSObject):
             t.setFont_(NSFont.boldSystemFontOfSize_(12))
             v.addSubview_(t)
 
-        label('Spielart', 396)
+        label('Spielart', 428)
         self.kind = NSSegmentedControl.segmentedControlWithLabels_trackingMode_target_action_(
             ['Normal', 'Testspiel'], 0, self, 'onChange:')
-        self.kind.setFrame_(NSMakeRect(20, 364, 340, 28))
+        self.kind.setFrame_(NSMakeRect(20, 396, 340, 28))
         self.kind.setSelectedSegment_(1 if cfg['test'] else 0)
         v.addSubview_(self.kind)
 
-        label('Modus', 336)
-        self.mode = make_combo(self, MODES, cfg['mode'], 306)
-        label('Brawler', 276)
-        self.brawler = make_combo(self, BRAWLERS, cfg['brawler'], 246)
+        label('Modus', 368)
+        self.mode = make_combo(self, MODES, cfg['mode'], 338)
+        label('Brawler', 308)
+        self.brawler = make_combo(self, BRAWLERS, cfg['brawler'], 278)
+        self.lowest = NSButton.alloc().initWithFrame_(NSMakeRect(20, 250, 340, 22))      # nach jedem Kampf den Brawler mit den wenigsten Trophäen wählen
+        self.lowest.setButtonType_(3)                                                     # Schalter (Checkbox)
+        self.lowest.setTitle_('Immer niedrigsten Brawler spielen')
+        self.lowest.setState_(1 if cfg['lowest'] else 0)
+        self.lowest.setTarget_(self)
+        self.lowest.setAction_('onChange:')
+        v.addSubview_(self.lowest)
+        self.brawler.setEnabled_(not cfg['lowest'])
         label('Zielen', 216)
         self.aim = NSSegmentedControl.segmentedControlWithLabels_trackingMode_target_action_(
             ['Autoaim (nur tippen)', 'Manuell zielen'], 0, self, 'onChange:')
@@ -86,7 +94,8 @@ class BotPanel(NSObject):
         return self
 
     def config(self):
-        return dict(test=self.kind.selectedSegment() == 1, mode=str(self.mode.stringValue()).strip(),
+        self.brawler.setEnabled_(self.lowest.state() != 1)                  # im Modus 'niedrigster' gilt das Feld nicht
+        return dict(lowest=self.lowest.state() == 1, test=self.kind.selectedSegment() == 1, mode=str(self.mode.stringValue()).strip(),
                     brawler=str(self.brawler.stringValue()).strip(), trophies=str(self.troph.stringValue()).strip(),
                     autoaim=self.aim.selectedSegment() == 0)
 

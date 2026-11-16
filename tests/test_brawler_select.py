@@ -71,6 +71,14 @@ class Pure(unittest.TestCase):
         self.assertEqual((st['hp'], st['damage'], st['rarity']), (7400, 1520, 'mythisch'))
         self.assertEqual(navigator.parse_detail_stats(fx('search_open')), {})
 
+    def test_sort_helpers(self):
+        self.assertEqual(navigator.sort_label(fx('sorted_lowest')), 'wenigste trophaen')
+        self.assertEqual(navigator.sort_label(fx('search_open')), 'meiste trophaen')
+        opt = navigator.sort_option(fx('sort_menu'), 'wenigste')
+        self.assertEqual(opt[0], 'Wenigste Trophäen')
+        self.assertIsNone(navigator.sort_option(fx('search_open'), 'wenigste'))
+        self.assertEqual(navigator.first_card_name(fx('sorted_lowest')), 'BOLT')
+
     def test_query_and_key(self):
         self.assertEqual(navigator.brawler_query('Mr. P'), 'Mr')
         self.assertEqual(navigator.brawler_query('El Primo'), 'Primo')
@@ -106,35 +114,41 @@ def done():
 class Phone:
     """Minimale Brawler-Oberfläche: Lobby -> Liste (4 Spalten x 3 Karten sichtbar, Blättern um 3 Spalten, Suche filtert) -> Detailseite -> AUSWÄHLEN -> Lobby."""
 
-    def __init__(self, kb_layout='de', label=None, search_works=True, locked=(), names=ALL, drop_taps=0):
+    def __init__(self, kb_layout='de', label=None, search_works=True, locked=(), names=ALL, drop_taps=0, sort_works=True):
         self.state, self.kb, self.typed, self.page, self.selected = 'lobby', False, '', 0, None
         self.kb_layout, self.search_works, self.locked = kb_layout, search_works, set(locked)
         self.label = {'de': 'DE EN', 'fr': 'FR EN', 'us': 'EN'}[kb_layout] if label is None else label
         self.names = [n for n in names if n not in self.locked] + [n for n in names if n in self.locked]
         self.log = []
         self.detail = None
+        self.sort, self.sort_works, self.sort_taps = 'meiste', sort_works, 0
         self.drop_taps = drop_taps                                # so viele Tipps auf BRAWLER gehen verloren
 
     # --- Anzeige
     def shown(self):
-        pool = [n for n in self.names if self.typed.lower() in n.lower()] if self.typed and self.search_works else self.names
+        names = self.names[::-1] if self.sort == 'wenigste' else self.names           # 'Wenigste Trophäen': andere Reihenfolge, erste Karte = Ziggy
+        pool = [n for n in names if self.typed.lower() in n.lower()] if self.typed and self.search_works else names
         return pool[self.page * 9:self.page * 9 + 12]
 
     def slots(self):
         return [(n, SLOT_X[i % 4], SLOT_Y[i // 4]) for i, n in enumerate(self.shown())]
 
     def screen_key(self):
-        return {'lobby': 'lobby', 'list': 'brawlers', 'detail': 'unknown'}[self.state]
+        return {'lobby': 'lobby', 'list': 'brawlers', 'sortmenu': 'brawlers', 'detail': 'unknown'}[self.state]
 
     def texts(self):
         if self.state == 'lobby':
             return []
+        if self.state == 'sortmenu':
+            return [('Seltenheitsgrad', .40, .12, .12, .04), ('Meiste Trophäen', .41, .30, .10, .03), ('Wenigste Trophäen', .40, .38, .12, .04),
+                    ('Name', .47, .52, .04, .03), ('Meiste Trophäen', .41, .03, .10, .03)]
         if self.state == 'detail':
             n = self.detail
             t = [(n.upper(), .13, .20, .10, .06)]
             t += [('JETZT FREISCHALTEN', .05, .88, .2, .04)] if n in self.locked else [('AUSWÄHLEN', .11, .87, .11, .06)]
             return t
-        t = [('BRAWLER (102/108)', .20, .11, .15, .05), ('Meiste Trophäen', .41, .03, .10, .03)]
+        t = [('BRAWLER (102/108)', .20, .11, .15, .05),
+             ('Wenigste Trophäen' if self.sort == 'wenigste' else 'Meiste Trophäen', .41, .03, .10, .03)]
         if self.locked:
             t.append(('BRAWLER ZUM FREISCHALTEN', .70, .11, .21, .04))
         for n, x, y in self.slots():
@@ -156,6 +170,12 @@ class Phone:
             self.state, self.page, self.typed = 'list', 0, ''
         elif (x, y) == navigator.SEARCH_BTN and self.state == 'list':
             self.kb = True
+        elif (x, y) == navigator.SORT_BTN and self.state == 'list':
+            self.state = 'sortmenu'
+        elif self.state == 'sortmenu':
+            if abs(x - .46) < .06 and abs(y - .40) < .02 and self.sort_works:
+                self.sort = 'wenigste'
+            self.state = 'list'
         elif (x, y) in (navigator.BACK, navigator.HOME):
             self.state, self.kb, self.typed = 'lobby', False, ''
         elif self.state == 'list':
@@ -286,11 +306,77 @@ class Flow(unittest.TestCase):
         self.assertFalse(r['ok'])
         self.assertIn('nicht geöffnet', r['error'])
 
+    def test_lowest_sets_sort_and_takes_first_card(self):
+        ph = Phone()
+        r = make_nav(ph).select_lowest_brawler()
+        self.assertTrue(r['ok'], r)
+        self.assertEqual(ph.sort, 'wenigste')
+        self.assertEqual(ph.selected, ALL[-1])                 # in dieser Simulation steht bei 'Wenigste' der letzte Name zuerst
+        self.assertEqual(r['brawler'], ALL[-1].upper())
+        self.assertEqual(ph.state, 'lobby')
+
+    def test_lowest_keeps_existing_sort_without_reopening_menu(self):
+        ph = Phone()
+        ph.sort = 'wenigste'
+        r = make_nav(ph).select_lowest_brawler()
+        self.assertTrue(r['ok'], r)
+        self.assertNotIn(('tap', *navigator.SORT_BTN), ph.log)
+
+    def test_lowest_fails_clearly_when_sort_cannot_be_set(self):
+        ph = Phone(sort_works=False)
+        r = make_nav(ph).select_lowest_brawler()
+        self.assertFalse(r['ok'])
+        self.assertIn('Sortierung', r['error'])
+        self.assertIsNone(ph.selected)
+        self.assertEqual(ph.state, 'lobby')
+
+    def test_lowest_recovers_from_lost_list_tap(self):
+        ph = Phone(drop_taps=1)
+        self.assertTrue(make_nav(ph).select_lowest_brawler()['ok'])
+
     def test_unknown_brawler(self):
         ph, r = self.run_select('Fantasiegestalt')
         self.assertFalse(r['ok'])
         self.assertIn('nicht gefunden', r['error'])
         self.assertEqual(ph.state, 'lobby')
+
+
+class BotLowest(unittest.TestCase):
+    """Bot-Modus 'immer niedrigsten Brawler': vor jedem Kampf neu wählen, den echten Namen für die Taktik merken."""
+
+    def setUp(self):
+        p = mock.patch.object(navigator.time, 'sleep', lambda s: None)
+        p.start()
+        self.addCleanup(p.stop)
+        import bot
+        self.ph = Phone()
+        self.nav = make_nav(self.ph)
+        app = App(self.ph)
+        app.navigator = self.nav
+        self.b = bot.BotRunner(app)
+        self.b.cfg = dict(test=False, mode='Brawlball', brawler='Bull', lowest=True, trophies='')
+        self.b.on = True
+        self.b.applied = self.b._key()
+
+    def test_selects_before_each_match_and_remembers_name(self):
+        self.b._lobby_step(self.nav)
+        self.assertEqual(self.ph.selected, ALL[-1])
+        self.assertEqual(self.b.active_brawler, ALL[-1])
+        self.assertEqual(self.b.lowest_at, 0)
+        self.ph.selected = None
+        self.b.matches = 1                                    # ein Kampf gespielt -> wieder wählen
+        self.b._lobby_step(self.nav)
+        self.assertEqual(self.ph.selected, ALL[-1])
+        self.assertEqual(self.b.lowest_at, 1)
+
+    def test_fixed_brawler_not_touched_in_lowest_mode(self):
+        self.b._lobby_step(self.nav)
+        self.assertNotEqual(self.ph.selected, 'Bull')
+
+    def test_key_changes_with_flag(self):
+        k = self.b._key()
+        self.b.cfg['lowest'] = False
+        self.assertNotEqual(k, self.b._key())
 
 
 if __name__ == '__main__':

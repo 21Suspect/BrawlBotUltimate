@@ -14,6 +14,7 @@ TAB_ORDER = ('trophaeen', 'freies spiel', 'rangliste', 'sonder1', 'sonder2')
 MODE_PANEL = (.55, .93)                # Spielmodus-Feld unten in der Lobby
 BRAWLER_BTN = (.097, .46)              # BRAWLER-Knopf links in der Lobby
 SEARCH_BTN = (.76, .048)
+SORT_BTN = (.46, .048)                 # Sortier-Knopf oben in der Brawler-Liste ('Meiste Trophäen')
 KEYBOARD_OK = (.915, .9)
 KEYBOARD_OK_SOFT = (.80, .915)          # blaue Haken-Taste der Bildschirmtastatur
 FIRST_CARD = (.276, .286)
@@ -164,6 +165,34 @@ def parse_detail_stats(texts):
             if .3 < t[2] < .36 and w and 'rarity' not in out and t[3] > .03:
                 out['rarity'] = w
     return out
+
+
+def sort_label(texts):
+    """Aktuelle Sortierung der Brawler-Liste (Text im Sortier-Knopf oben, normalisiert, z. B. 'wenigste trophaen'); None, wenn nicht lesbar."""
+    for t in texts:
+        if t[2] < .08 and .33 < t[1] < .62 and 'troph' in _norm(t[0]):
+            return _norm(t[0])
+    return None
+
+
+def sort_option(texts, word):
+    """Eintrag im geöffneten Sortier-Menü, dessen Text `word` enthält ('wenigste'); das Menü liegt in der Bildmitte unter dem Knopf."""
+    for t in texts:
+        if .12 < t[2] < .9 and .3 < t[1] < .7 and word in _norm(t[0]):
+            return t
+    return None
+
+
+def first_card_name(texts):
+    """Name der ersten Karte (oben links) in der Liste: der Text rechts unten auf der Karte; None, wenn nicht lesbar."""
+    best = None
+    for t in texts:
+        w = re.sub(r'[^A-Za-zÄÖÜ .&-]', '', t[0]).strip()
+        if len(w) < 2 or not w.isupper() or t[4] > .06 or not (.2 < t[2] < .4 and .2 < t[1] < .5) or 'brawler' in w.lower():
+            continue
+        if best is None or t[1] < best[1]:
+            best = (w, t[1])
+    return best[0] if best else None
 
 
 def ocr(img):
@@ -410,18 +439,64 @@ class Navigator:
                 self.drag(.86, .5, .3, .5, .6, duration=1.2)         # Raster läuft seitwärts (Spalten zu je 3 Karten): ~3 Spalten nach links; langsam, damit nichts nachrutscht
         return None
 
-    def select_brawler(self, name):
-        if not self.go_lobby():
-            return dict(ok=False, error=f'nicht in der Lobby (Bildschirm {self.screen()})')
+    def _open_brawler_list(self):
+        """Brawler-Liste öffnen (aus der Lobby). None bei Erfolg, sonst Fehler-Dict."""
         for attempt in range(3):                                     # der Tipp geht manchmal verloren oder ein Popup liegt davor
             self.tap(BRAWLER_BTN, 2.5)
             if self.wait_screen(('brawlers',), 5):
-                break
+                return None
             if attempt == 1:
                 self.reset_touch()
             self.go_lobby()
-        else:
-            return dict(ok=False, error=f'Brawler-Liste nicht geöffnet (Bildschirm {self.screen()})')
+        return dict(ok=False, error=f'Brawler-Liste nicht geöffnet (Bildschirm {self.screen()})')
+
+    def _set_sort(self, word='wenigste'):
+        """Sortierung der Liste umstellen (Knopf oben antippen, Eintrag wählen). True, wenn der Knopf danach `word` zeigt."""
+        for _ in range(3):
+            if word in (sort_label(self.texts()) or ''):
+                return True
+            self.tap(SORT_BTN, 1.5)
+            opt = sort_option(self.texts(), word)
+            if opt:
+                self.tap((opt[1] + opt[3] / 2, opt[2] + opt[4] / 2), 2.0)
+            else:
+                self.tap(SORT_BTN, 1.0)                              # Menü nicht offen/gelesen: schließen, neu versuchen
+        return word in (sort_label(self.texts()) or '')
+
+    def select_lowest_brawler(self):
+        """Brawler mit den wenigsten Trophäen wählen: Liste öffnen, Sortierung 'Wenigste Trophäen', erste Karte (oben links), AUSWÄHLEN.
+        Rückgabe dict(ok, brawler=gelesener Name, ...). Die Sortierung bleibt im Spiel erhalten, wird aber jedes Mal geprüft."""
+        if not self.go_lobby():
+            return dict(ok=False, error=f'nicht in der Lobby (Bildschirm {self.screen()})')
+        err = self._open_brawler_list()
+        if err:
+            return err
+        if not self._set_sort('wenigste'):
+            self.go_lobby()
+            return dict(ok=False, error='Sortierung „Wenigste Trophäen“ nicht einstellbar')
+        name = first_card_name(self._settled_texts())
+        self.tap(FIRST_CARD, 2.5)                                    # erste Karte = wenigste Trophäen (Spalten werden von oben nach unten gefüllt)
+        state = detail_state(self.texts(), name or '')
+        if self.screen() == 'brawlers' or not (state['select'] or state['selected'] or state['locked']):
+            self.go_lobby()
+            return dict(ok=False, error='Detailseite der ersten Karte nicht erreicht', brawler=name)
+        if state['locked']:
+            self.go_lobby()
+            return dict(ok=False, error='erste Karte ist gesperrt', brawler=name)
+        stats = parse_detail_stats(self.texts())
+        if state['select']:
+            sel = self.find('auswahlen') or next((t for t in self.texts() if _norm(t[0]).startswith('ausw')), None)
+            if sel:
+                self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0)
+        back = self.go_lobby()
+        return dict(ok=back, brawler=name, lowest=True, stats=stats, **({} if back else dict(error='Lobby nach dem Auswählen nicht erreicht')))
+
+    def select_brawler(self, name):
+        if not self.go_lobby():
+            return dict(ok=False, error=f'nicht in der Lobby (Bildschirm {self.screen()})')
+        err = self._open_brawler_list()
+        if err:
+            return err
         searched = self._search(brawler_query(name))
         if searched:
             self._close_keyboard()

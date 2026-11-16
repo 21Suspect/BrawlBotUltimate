@@ -6,7 +6,9 @@
   brawlers.names()                -> alle Namen in Anzeigeschreibweise
 
 Jedes Feld hat unter `sources` eine Herkunft: 'list' (Reichweitenliste), 'game' (im Spiel gelesen/getestet) oder 'guess' (Schätzung)."""
+import difflib
 import json
+import re
 from pathlib import Path
 
 PATH = Path(__file__).resolve().parent / 'brawlers.json'
@@ -58,3 +60,23 @@ def names():
 
 def all_keys():
     return list(_load())
+
+
+def _squash(text):
+    return re.sub(r'[^a-z0-9]', '', str(text or '').lower())
+
+
+def find(text):
+    """Brawler-Schlüssel zu einem gelesenen Namen (z. B. 'JAE-YONG', 'L PRIMO' vom Texterkenner); None, wenn nichts passt."""
+    want = _squash(text)
+    if not want:
+        return None
+    best, score = None, 0.0
+    for k in _load():
+        sq = _squash(k)
+        if sq == want:
+            return k
+        r = difflib.SequenceMatcher(None, sq, want).ratio()
+        if r > score:
+            best, score = k, r
+    return best if score >= .85 else None
