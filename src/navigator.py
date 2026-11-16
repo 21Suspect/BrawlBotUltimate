@@ -131,7 +131,8 @@ def parse_detail_stats(texts):
     power (Leistungsstufe), class (z. B. KONTROLLE), rarity (z. B. MYTHISCH). Nur gefundene Felder; Zahlen gelten für die angezeigte Stufe."""
     def below(label):
         for t in texts:
-            if label in _norm(t[0]).replace(' ', '') and t[1] > .6 and t[4] < .06:
+            w = _norm(t[0]).replace(' ', '')
+            if t[1] > .6 and t[4] < .06 and (label in w or (len(w) >= 5 and difflib.SequenceMatcher(None, w, label).ratio() >= .75)):
                 c = [u for u in texts if u is not t and abs(u[1] - t[1]) < .06 and 0 < u[2] - t[2] < .07]
                 return min(c, key=lambda u: u[2] - t[2])[0].strip() if c else None
         return None
@@ -160,7 +161,7 @@ def parse_detail_stats(texts):
     for t in texts:
         if t[1] < .35 and t[4] < .06:
             w = re.sub(r'[^A-Za-zÄÖÜäöüß]', '', t[0]).lower()
-            if .245 < t[2] < .3 and w and 'class' not in out and t[3] > .04 and w not in ('ultra',):
+            if .245 < t[2] < .3 and w and 'class' not in out and t[3] > .025 and w not in ('ultra',):
                 out['class'] = w
             if .3 < t[2] < .36 and w and 'rarity' not in out and t[3] > .03:
                 out['rarity'] = w
@@ -181,6 +182,24 @@ def sort_option(texts, word):
         if .12 < t[2] < .9 and .3 < t[1] < .7 and word in _norm(t[0]):
             return t
     return None
+
+
+CARD_ROWS = (.34, .60, .87)             # Zeilen der Kartennamen in der Brawler-Liste
+NOT_NAMES = {'NEU', 'MYTHISCH', 'LEGENDAR', 'LEGENDÄR', 'EPISCH', 'SELTEN', 'SUPERSELTEN', 'BRAWLER', 'SUCHEN'}
+
+
+def visible_cards(texts, min_x=.15):
+    """Karten der Brawler-Liste, deren Name sichtbar ist: [(name, x, y, w, h)] von links nach rechts, oben nach unten. Die links abgeschnittene
+    Spalte (Name bei x < min_x) zählt nicht – sie war auf der vorigen Seite vollständig zu sehen."""
+    out = []
+    for t in texts:
+        w = t[0].strip()
+        if not re.fullmatch(r"[A-ZÄÖÜ][A-ZÄÖÜ .&'-]*[A-ZÄÖÜ.]|\d-[A-ZÄÖÜ]+|[A-ZÄÖÜ]", w) or w in NOT_NAMES or len(w) < 2 and w != 'R':
+            continue
+        if t[4] > .06 or not (min_x <= t[1] < .93) or min(abs(t[2] - r) for r in CARD_ROWS) > .05:
+            continue
+        out.append(t)
+    return sorted(out, key=lambda t: (round(t[1] / .1), t[2]))
 
 
 def on_promo_page(texts):
@@ -605,6 +624,62 @@ class Navigator:
                 self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0, until=self._in_lobby)
         back = self.go_lobby()
         return dict(ok=back, brawler=name, lowest=True, stats=stats, **({} if back else dict(error='Lobby nach dem Auswählen nicht erreicht')))
+
+    def _has_stats(self):
+        st = parse_detail_stats(self.texts())
+        return 'hp' in st
+
+    def harvest_stats(self, max_pages=16, log=None):
+        """Alle Brawler durchgehen und von der Detailseite Leben/Schaden/Klasse/Seltenheit/Super lesen – ohne zu tippen oder zu wählen:
+        Karte antippen, lesen, zurück (die Liste behält ihre Blätterposition), nach 3 Spalten weiterblättern. Rückgabe dict(ok, brawlers=[...]).
+        Jeder Eintrag: name, hp, damage, attack_text, super, class, rarity, power, title (Titel der Seite, bei Skins abweichend)."""
+        if not self.go_lobby():
+            return dict(ok=False, error=f'nicht in der Lobby (Bildschirm {self.screen()})')
+        err = self._open_brawler_list()
+        if err:
+            return err
+        got, order, same = {}, [], 0
+        # ganz nach links (Anfang der Liste): Karten stehen dort ab x ~ .3
+        for _ in range(max_pages + 1):
+            texts = self.texts()
+            seen_sig = tuple(t[0] for t in visible_cards(texts))
+            for card in visible_cards(texts):
+                name = card[0]
+                if name in got:
+                    continue
+                rec = None
+                for attempt in range(2):
+                    self.tap((card[1] + card[3] / 2 - .06, card[2] - .07), 1.6, until=self._has_stats)
+                    texts2 = self.texts()
+                    st = parse_detail_stats(texts2)
+                    for _ in range(2):                               # Seite noch im Aufbau / Zeile nicht gelesen: nochmal lesen
+                        if 'hp' not in st or ('damage' in st and 'super' in st and 'class' in st):
+                            break
+                        time.sleep(.15)
+                        texts2 = self.texts()
+                        st = parse_detail_stats(texts2)
+                    if 'hp' in st:
+                        title = detail_state(texts2, name)
+                        rec = dict(name=name, title=title['title'], match=title['match'], locked=title['locked'], **st)
+                        break
+                    if sort_label(texts2):                           # Tipp landete nicht auf der Karte: Liste ist noch da, nochmal
+                        continue
+                    break
+                self.tap(BACK, 1.6, until=self._on_list)
+                if not self._on_list() and not self._reach_grid():
+                    self.go_lobby()
+                    return dict(ok=False, error=f'Liste nach {name!r} nicht wieder erreicht', brawlers=list(got.values()))
+                got[name] = rec or dict(name=name, error='Detailseite nicht gelesen')
+                order.append(name)
+                if log:
+                    log(got[name])
+            self.drag(.86, .5, .3, .5, .6, duration=1.2)             # drei Spalten weiter
+            sig = tuple(t[0] for t in visible_cards(self._settled_texts()))
+            same = same + 1 if sig == seen_sig else 0
+            if same >= 1:
+                break
+        self.go_lobby()
+        return dict(ok=True, brawlers=[got[n] for n in order])
 
     def select_brawler(self, name):
         if not self.go_lobby():

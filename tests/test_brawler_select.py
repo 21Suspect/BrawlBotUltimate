@@ -96,8 +96,9 @@ class Names(unittest.TestCase):
     def test_ui_list_is_complete_and_unique(self):
         names = botui_names.names()
         self.assertEqual(len(names), len(set(names)), 'doppelte Einträge')
-        self.assertEqual({n.lower() for n in names}, set(ranges.RANGES))
-        for must in ('Sirius', 'Ollie', 'Shade', 'Ziggy', 'Mr. P', 'R-T', 'Larry & Lawrie', 'Jae-Yong', 'Starr Nova', 'Kaze', 'Rey'):
+        import brawlers
+        self.assertEqual({n.lower() for n in names}, {k for k in ranges.RANGES if brawlers.get(k).get('in_game') is not False})
+        for must in ('Sirius', 'Ollie', 'Shade', 'Ziggy', 'Mr. P', 'R-T', 'Larry & Lawrie', 'Jae-Yong', 'Starr Nova', 'Kaze', 'Juju'):
             self.assertIn(must, names)
 
     def test_every_name_has_a_range(self):

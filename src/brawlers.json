@@ -9,8 +9,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 10400,
+   "damage": 4080,
+   "attack": "6x 680",
+   "super": "Schadensbooster",
+   "class": "Damage Dealer",
+   "rarity": "superselten",
+   "power": 11
   },
   "alli": {
    "name": "Alli",
@@ -19,8 +33,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7800,
+   "damage": 2600,
+   "attack": "2600",
+   "super": "Stalkerin",
+   "class": "Assassine",
+   "rarity": "mythisch",
+   "power": 11
   },
   "amber": {
    "name": "Amber",
@@ -29,8 +57,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6800,
+   "damage": 3600,
+   "attack": "3600",
+   "super": "Feuerfläschchen",
+   "class": "Kontrolle",
+   "rarity": "legendär",
+   "power": 11
   },
   "angelo": {
    "name": "Angelo",
@@ -39,8 +81,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6200,
+   "damage": 4000,
+   "attack": "4000",
+   "super": "Willkommenim Sumpf",
+   "class": "Schütze",
+   "rarity": "episch",
+   "power": 11
   },
   "ash": {
    "name": "Ash",
@@ -49,8 +105,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 11800,
+   "damage": 1600,
+   "attack": "1600",
+   "super": "Kleine Helfer",
+   "class": "Tank",
+   "rarity": "episch",
+   "power": 11
   },
   "barley": {
    "name": "Barley",
@@ -59,8 +129,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 5400,
+   "damage": 1600,
+   "attack": "1600",
+   "super": "Brennt Im Abgang",
+   "class": "Artillerie",
+   "rarity": "selten",
+   "power": 11
   },
   "bea": {
    "name": "Bea",
@@ -69,8 +153,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 5600,
+   "damage": 1600,
+   "attack": "1600",
+   "super": "Stahlschwarm",
+   "class": "Schütze",
+   "rarity": "episch",
+   "power": 11
   },
   "belle": {
    "name": "Belle",
@@ -79,8 +177,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 5800,
+   "damage": 2280,
+   "attack": "2280",
+   "super": "Zielschuss",
+   "class": "Schütze",
+   "rarity": "episch",
+   "power": 11
   },
   "berry": {
    "name": "Berry",
@@ -89,8 +201,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 5200,
+   "damage": 1320,
+   "attack": "1320",
+   "super": "Süsser Wirbel",
+   "class": "Unterstützer",
+   "rarity": "episch",
+   "power": 11
   },
   "bibi": {
    "name": "Bibi",
@@ -99,8 +225,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 10000,
+   "damage": 2800,
+   "attack": "2800",
+   "super": "Kaugummiball",
+   "class": "Tank",
+   "rarity": "episch"
   },
   "bo": {
    "name": "Bo",
@@ -109,8 +247,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7600,
+   "damage": 4200,
+   "attack": "3x 1400",
+   "super": "Fuchsfalle",
+   "class": "Kontrolle",
+   "rarity": "episch",
+   "power": 11
   },
   "bolt": {
    "name": "Bolt",
@@ -119,8 +271,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 10000,
+   "damage": 2960,
+   "attack": "2960",
+   "super": "Schnellgang",
+   "class": "Tank",
+   "rarity": "episch",
+   "power": 11
   },
   "bonnie": {
    "name": "Bonnie",
@@ -129,8 +295,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 10000,
+   "damage": 2440,
+   "attack": "2440",
+   "super": "Sternenwerfer",
+   "class": "Schütze",
+   "rarity": "episch",
+   "power": 11
   },
   "brock": {
    "name": "Brock",
@@ -139,8 +319,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6000,
+   "damage": 2320,
+   "attack": "2320",
+   "super": "Raketenregen",
+   "class": "Schütze",
+   "rarity": "selten",
+   "power": 11
   },
   "bull": {
    "name": "Bull",
@@ -149,8 +343,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 10000,
+   "damage": 4400,
+   "attack": "5x880",
+   "super": "Bulldozer",
+   "class": "Tank",
+   "rarity": "selten",
+   "power": 11
   },
   "buster": {
    "name": "Buster",
@@ -159,8 +367,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 10000,
+   "damage": 2760,
+   "attack": "2760",
+   "super": "Montage",
+   "class": "Tank",
+   "rarity": "mythisch",
+   "power": 11
   },
   "buzz": {
    "name": "Buzz",
@@ -169,8 +391,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 10000,
+   "damage": 4200,
+   "attack": "5x 840",
+   "super": "Torpedowurf",
+   "class": "Assassine",
+   "rarity": "mythisch",
+   "power": 11
   },
   "byron": {
    "name": "Byron",
@@ -179,8 +415,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 5200,
+   "damage": 2280,
+   "attack": "2280",
+   "super": "Volle Behandlung",
+   "class": "Unterstützer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "carl": {
    "name": "Carl",
@@ -189,8 +439,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8400,
+   "damage": 1640,
+   "attack": "1640",
+   "super": "Schleudergefahr",
+   "class": "Damage Dealer",
+   "rarity": "superselten",
+   "power": 11
   },
   "charlie": {
    "name": "Charlie",
@@ -199,8 +463,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7400,
+   "damage": 1600,
+   "attack": "1600",
+   "super": "Kokon",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   },
   "chester": {
    "name": "Chester",
@@ -209,8 +487,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7600,
+   "damage": 5360,
+   "attack": "4x 1340",
+   "super": "Schachtelteufel",
+   "class": "Damage Dealer",
+   "rarity": "legendär",
+   "power": 11
   },
   "chuck": {
    "name": "Chuck",
@@ -219,8 +511,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8800,
+   "damage": 3240,
+   "attack": "3x1080",
+   "super": "Tschu-Tschu!",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   },
   "clancy": {
    "name": "Clancy",
@@ -229,8 +535,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7600,
+   "damage": 1400,
+   "attack": "1400",
+   "super": "Sturzflut",
+   "class": "Damage Dealer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "colette": {
    "name": "Colette",
@@ -239,8 +559,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7200,
+   "damage": 1000,
+   "attack": "39% (minimal 1000)",
+   "super": "Zinsenzerstörung",
+   "class": "Damage Dealer",
+   "rarity": "episch",
+   "power": 11
   },
   "colt": {
    "name": "Colt",
@@ -249,8 +583,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 6200,
+   "damage": 4320,
+   "attack": "6x 720",
+   "super": "Kugelhagel",
+   "class": "Damage Dealer",
+   "rarity": "selten"
   },
   "cordelius": {
    "name": "Cordelius",
@@ -259,8 +605,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 7000,
+   "damage": 3200,
+   "attack": "2x 1600",
+   "super": "Hier Regiere Ich",
+   "class": "Assassine",
+   "rarity": "legendär"
   },
   "cosmo": {
    "name": "Cosmo",
@@ -269,8 +627,14 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "super": "Anziehungskraft",
+   "class": "Kontrolle",
+   "rarity": "mythisch"
   },
   "crow": {
    "name": "Crow",
@@ -279,8 +643,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 5600,
+   "damage": 1920,
+   "attack": "3x640",
+   "super": "Sturzflug",
+   "class": "Assassine",
+   "rarity": "legendär",
+   "power": 11
   },
   "damian": {
    "name": "Damian",
@@ -289,8 +667,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 11200,
+   "damage": 1600,
+   "attack": "1600",
+   "super": "Moshpit",
+   "class": "Tank",
+   "rarity": "mythisch",
+   "power": 11
   },
   "darryl": {
    "name": "Darryl",
@@ -299,8 +691,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 11000,
+   "damage": 4800,
+   "attack": "10x 480",
+   "super": "Fassrolle",
+   "class": "Tank",
+   "rarity": "superselten",
+   "power": 11
   },
   "doug": {
    "name": "Doug",
@@ -309,8 +715,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 10400,
+   "damage": 2400,
+   "attack": "2400",
+   "super": "Nachschlag",
+   "class": "Unterstützer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "draco": {
    "name": "Draco",
@@ -319,8 +739,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 11200,
+   "damage": 1400,
+   "attack": "1400",
+   "super": "Solodrache",
+   "class": "Tank",
+   "rarity": "legendär",
+   "power": 11
   },
   "dynamike": {
    "name": "Dynamike",
@@ -329,8 +763,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 6000,
+   "damage": 3200,
+   "attack": "2x 1600",
+   "super": "Donnertonne",
+   "class": "Artillerie",
+   "rarity": "superselten"
   },
   "edgar": {
    "name": "Edgar",
@@ -339,8 +785,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7400,
+   "damage": 2160,
+   "attack": "2x1080",
+   "super": "Schwungsprung",
+   "class": "Assassine",
+   "rarity": "episch",
+   "power": 11
   },
   "el primo": {
    "name": "El Primo",
@@ -349,8 +809,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 13000,
+   "damage": 3040,
+   "attack": "4x 760",
+   "super": "Flying Elbow Drop",
+   "class": "Tank",
+   "rarity": "selten",
+   "power": 11
   },
   "emz": {
    "name": "Emz",
@@ -359,8 +833,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7800,
+   "damage": 1120,
+   "attack": "1120",
+   "super": "Kaustisches Charisma",
+   "class": "Kontrolle",
+   "rarity": "episch",
+   "power": 11
   },
   "eve": {
    "name": "Eve",
@@ -369,8 +857,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6200,
+   "damage": 1280,
+   "attack": "1280",
+   "super": "Babyboom",
+   "class": "Damage Dealer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "fang": {
    "name": "Fang",
@@ -379,8 +881,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 9600,
+   "damage": 2720,
+   "attack": "2720",
+   "super": "Snea-K.-O.",
+   "class": "Assassine",
+   "rarity": "mythisch"
   },
   "finx": {
    "name": "Finx",
@@ -389,8 +903,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7400,
+   "damage": 1800,
+   "attack": "1800",
+   "super": "Zeitkrümmung",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   },
   "frank": {
    "name": "Frank",
@@ -399,8 +927,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 13600,
+   "damage": 2320,
+   "attack": "2320",
+   "super": "Lähmender Hieb",
+   "class": "Tank",
+   "rarity": "episch",
+   "power": 11
   },
   "gale": {
    "name": "Gale",
@@ -409,8 +951,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8000,
+   "damage": 3600,
+   "attack": "6x 600",
+   "super": "Orkanone",
+   "class": "Kontrolle",
+   "rarity": "episch",
+   "power": 11
   },
   "gene": {
    "name": "Gene",
@@ -419,8 +975,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7600,
+   "damage": 2000,
+   "attack": "2000",
+   "super": "Zauberhand",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   },
   "gigi": {
    "name": "Gigi",
@@ -429,8 +999,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 8200,
+   "damage": 1200,
+   "attack": "1200",
+   "super": "Schattenpuppe",
+   "class": "Assassine",
+   "rarity": "mythisch"
   },
   "glowy": {
    "name": "Glowy",
@@ -439,8 +1021,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7800,
+   "damage": 1100,
+   "attack": "1100",
+   "super": "Terror Aus Der Tiefe",
+   "class": "Unterstützer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "gray": {
    "name": "Gray",
@@ -449,8 +1045,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6800,
+   "damage": 2560,
+   "attack": "2560",
+   "super": "Dimensionale Türen",
+   "class": "Unterstützer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "griff": {
    "name": "Griff",
@@ -459,8 +1069,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7400,
+   "damage": 5040,
+   "attack": "9x 560",
+   "super": "Häckselgeld",
+   "class": "Kontrolle",
+   "rarity": "episch",
+   "power": 11
   },
   "grom": {
    "name": "Grom",
@@ -469,8 +1093,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6000,
+   "damage": 2080,
+   "attack": "2080",
+   "super": "Grombombe",
+   "class": "Artillerie",
+   "rarity": "episch",
+   "power": 11
   },
   "gus": {
    "name": "Gus",
@@ -479,8 +1117,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6600,
+   "damage": 2160,
+   "attack": "2160",
+   "super": "Unhetmlicher Bursche",
+   "class": "Unterstützer",
+   "rarity": "superselten",
+   "power": 11
   },
   "hank": {
    "name": "Hank",
@@ -489,8 +1141,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 12000,
+   "damage": 4200,
+   "attack": "4200",
+   "super": "Fischtorpedos",
+   "class": "Tank",
+   "rarity": "episch"
   },
   "jacky": {
    "name": "Jacky",
@@ -499,8 +1163,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 10400,
+   "damage": 2480,
+   "attack": "2480",
+   "super": "Bohr, Ey!",
+   "class": "Tank",
+   "rarity": "superselten"
   },
   "jae-yong": {
    "name": "Jae-Yong",
@@ -509,8 +1185,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7400,
+   "damage": 1700,
+   "attack": "1700",
+   "super": "Work-Life-Balance",
+   "class": "Unterstützer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "janet": {
    "name": "Janet",
@@ -519,8 +1209,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6800,
+   "damage": 2200,
+   "attack": "2200",
+   "super": "Crescendo",
+   "class": "Schütze",
+   "rarity": "mythisch",
+   "power": 11
   },
   "jessie": {
    "name": "Jessie",
@@ -529,8 +1233,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6600,
+   "damage": 2120,
+   "attack": "2120",
+   "super": "Ramschi!",
+   "class": "Kontrolle",
+   "rarity": "superselten",
+   "power": 11
   },
   "juju": {
    "name": "Juju",
@@ -539,8 +1257,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 7000,
+   "damage": 2000,
+   "attack": "2000",
+   "super": "Aus Dem Jenseits",
+   "class": "Artillerie",
+   "rarity": "mythisch"
   },
   "kaze": {
    "name": "Kaze",
@@ -549,8 +1279,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8200,
+   "damage": 1500,
+   "attack": "1500",
+   "super": "Fächersturm",
+   "class": "Assassine",
+   "rarity": "ultra",
+   "power": 11
   },
   "kenji": {
    "name": "Kenji",
@@ -559,8 +1303,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8000,
+   "damage": 1500,
+   "attack": "1500",
+   "super": "Messermeister",
+   "class": "Assassine",
+   "rarity": "legendär",
+   "power": 11
   },
   "kit": {
    "name": "Kit",
@@ -569,8 +1327,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 6200,
+   "damage": 2000,
+   "attack": "2000",
+   "super": "Trag Mich",
+   "class": "Unterstützer",
+   "rarity": "legendär"
   },
   "larry & lawrie": {
    "name": "Larry & Lawrie",
@@ -579,8 +1349,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6000,
+   "damage": 1400,
+   "attack": "1400",
+   "super": "Verstärkung Rufen",
+   "class": "Artillerie",
+   "rarity": "episch",
+   "power": 11
   },
   "leon": {
    "name": "Leon",
@@ -589,8 +1373,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6600,
+   "damage": 3840,
+   "attack": "4x 960",
+   "super": "Rauchbombe",
+   "class": "Assassine",
+   "rarity": "legendär",
+   "power": 11
   },
   "lily": {
    "name": "Lily",
@@ -599,8 +1397,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8400,
+   "damage": 2120,
+   "attack": "2120",
+   "super": "Gedeihen",
+   "class": "Assassine",
+   "rarity": "mythisch",
+   "power": 11
   },
   "lola": {
    "name": "Lola",
@@ -609,8 +1421,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8000,
+   "damage": 3360,
+   "attack": "6x 560",
+   "super": "Grössenwahnsinn",
+   "class": "Damage Dealer",
+   "rarity": "episch",
+   "power": 11
   },
   "lou": {
    "name": "Lou",
@@ -619,8 +1445,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7000,
+   "damage": 2640,
+   "attack": "3x 880",
+   "super": "Siruprutschbahn",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   },
   "lumi": {
    "name": "Lumi",
@@ -629,8 +1469,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 7000,
+   "damage": 1200,
+   "attack": "1200",
+   "super": "Blastbeat",
+   "class": "Damage Dealer",
+   "rarity": "mythisch"
   },
   "maisie": {
    "name": "Maisie",
@@ -639,8 +1491,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8000,
+   "damage": 2720,
+   "attack": "2720",
+   "super": "Schockwelle",
+   "class": "Schütze",
+   "rarity": "episch",
+   "power": 11
   },
   "mandy": {
    "name": "Mandy",
@@ -649,8 +1515,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6000,
+   "damage": 2800,
+   "attack": "2800",
+   "super": "Zuckerstrahl",
+   "class": "Schütze",
+   "rarity": "episch",
+   "power": 11
   },
   "max": {
    "name": "Max",
@@ -659,8 +1539,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "rarity": "game",
+    "power": "game",
+    "class": "guess"
+   },
+   "hp": 7000,
+   "damage": 2560,
+   "attack": "4x640",
+   "super": "Ab Geht'S!",
+   "rarity": "mythisch",
+   "power": 11,
+   "class": "Unterstützer"
   },
   "meeple": {
    "name": "Meeple",
@@ -669,8 +1563,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6600,
+   "damage": 2520,
+   "attack": "2520",
+   "super": "Kritischer Erfolg",
+   "class": "Kontrolle",
+   "rarity": "episch",
+   "power": 11
   },
   "meg": {
    "name": "Meg",
@@ -679,8 +1587,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 4800,
+   "damage": 1200,
+   "attack": "2x 600",
+   "super": "Megamaschine",
+   "class": "Tank",
+   "rarity": "legendär",
+   "power": 11
   },
   "melodie": {
    "name": "Melodie",
@@ -689,8 +1611,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 8000,
+   "damage": 1000,
+   "attack": "1000",
+   "super": "Hitpotenzial",
+   "class": "Assassine",
+   "rarity": "mythisch"
   },
   "mico": {
    "name": "Mico",
@@ -699,8 +1633,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 7000,
+   "damage": 2280,
+   "attack": "2280",
+   "super": "Aus Dem Bild",
+   "class": "Assassine",
+   "rarity": "mythisch"
   },
   "mina": {
    "name": "Mina",
@@ -709,8 +1655,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7200,
+   "damage": 1600,
+   "attack": "1600",
+   "super": "Furacão 3000",
+   "class": "Damage Dealer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "moe": {
    "name": "Moe",
@@ -719,8 +1679,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7200,
+   "damage": 1000,
+   "attack": "1000",
+   "super": "Moes Maschine",
+   "class": "Damage Dealer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "mortis": {
    "name": "Mortis",
@@ -729,8 +1703,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8000,
+   "damage": 2000,
+   "attack": "2000",
+   "super": "Lebensraub",
+   "class": "Assassine",
+   "rarity": "mythisch",
+   "power": 11
   },
   "mr. p": {
    "name": "Mr. P",
@@ -739,8 +1727,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7400,
+   "damage": 1520,
+   "attack": "1520",
+   "super": "Gepäckhilfen! Attacke!",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   },
   "najia": {
    "name": "Najia",
@@ -749,8 +1751,14 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "super": "Gefahrnudeln",
+   "class": "Damage Dealer",
+   "rarity": "mythisch"
   },
   "nani": {
    "name": "Nani",
@@ -759,8 +1767,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 5000,
+   "damage": 4800,
+   "attack": "3x 1600",
+   "super": "Override",
+   "class": "Schütze",
+   "rarity": "episch",
+   "power": 11
   },
   "nita": {
    "name": "Nita",
@@ -769,8 +1791,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8400,
+   "damage": 1920,
+   "attack": "1920",
+   "super": "Gut Bärschützt",
+   "class": "Damage Dealer",
+   "rarity": "selten",
+   "power": 11
   },
   "nori": {
    "name": "Nori",
@@ -779,8 +1815,14 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "super": "Fang Des Tages",
+   "class": "Assassine",
+   "rarity": "legendär"
   },
   "ollie": {
    "name": "Ollie",
@@ -789,8 +1831,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 10800,
+   "damage": 2000,
+   "attack": "2000",
+   "super": "Hypnose",
+   "class": "Tank",
+   "rarity": "mythisch",
+   "power": 11
   },
   "otis": {
    "name": "Otis",
@@ -799,8 +1855,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7200,
+   "damage": 3000,
+   "attack": "3x 1000",
+   "super": "Stiller Meeresboden",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   },
   "pam": {
    "name": "Pam",
@@ -809,8 +1879,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "rarity": "game",
+    "power": "game",
+    "class": "game"
+   },
+   "hp": 10000,
+   "damage": 5400,
+   "attack": "9x 600",
+   "super": "Mamas Schmatzer",
+   "rarity": "episch",
+   "power": 11,
+   "class": "Unterstützer"
   },
   "pearl": {
    "name": "Pearl",
@@ -819,8 +1903,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 8600,
+   "damage": 3360,
+   "attack": "6x 560",
+   "super": "Dampf Ablassen",
+   "class": "Damage Dealer",
+   "rarity": "episch"
   },
   "penny": {
    "name": "Penny",
@@ -829,8 +1925,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7000,
+   "damage": 1960,
+   "attack": "1960",
+   "super": "Karl Die Kanone",
+   "class": "Kontrolle",
+   "rarity": "superselten",
+   "power": 11
   },
   "pierce": {
    "name": "Pierce",
@@ -839,8 +1949,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6000,
+   "damage": 1900,
+   "attack": "1900",
+   "super": "Fisch Im Fass",
+   "class": "Schütze",
+   "rarity": "legendär",
+   "power": 11
   },
   "piper": {
    "name": "Piper",
@@ -849,8 +1973,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 5600,
+   "damage": 3600,
+   "attack": "3600",
+   "super": "Knallschirmsprung",
+   "class": "Schütze",
+   "rarity": "episch"
   },
   "poco": {
    "name": "Poco",
@@ -859,8 +1995,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8000,
+   "damage": 1520,
+   "attack": "1520",
+   "super": "Zugabe",
+   "class": "Unterstützer",
+   "rarity": "selten",
+   "power": 11
   },
   "r-t": {
    "name": "R-T",
@@ -869,8 +2019,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8200,
+   "damage": 1400,
+   "attack": "1400",
+   "super": "Versteckspiel",
+   "class": "Damage Dealer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "rey": {
    "name": "Rey",
@@ -880,7 +2044,8 @@
    "sources": {
     "range": "list",
     "over_walls": "guess"
-   }
+   },
+   "in_game": false
   },
   "rico": {
    "name": "Rico",
@@ -889,8 +2054,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6000,
+   "damage": 3000,
+   "attack": "5x 600",
+   "super": "Trickschuss",
+   "class": "Damage Dealer",
+   "rarity": "superselten",
+   "power": 11
   },
   "rosa": {
    "name": "Rosa",
@@ -899,8 +2078,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 10800,
+   "damage": 3000,
+   "attack": "3x 1000",
+   "super": "Naturschutz",
+   "class": "Tank",
+   "rarity": "selten"
   },
   "ruby": {
    "name": "Ruby",
@@ -910,7 +2101,8 @@
    "sources": {
     "range": "list",
     "over_walls": "guess"
-   }
+   },
+   "in_game": false
   },
   "ruffs": {
    "name": "Ruffs",
@@ -919,8 +2111,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6000,
+   "damage": 2400,
+   "attack": "2x 1200",
+   "super": "Vorratskiste",
+   "class": "Unterstützer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "sam": {
    "name": "Sam",
@@ -929,8 +2135,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 11400,
+   "damage": 3200,
+   "attack": "2x 1600",
+   "super": "Handschuhansturm",
+   "class": "Assassine",
+   "rarity": "episch"
   },
   "sandy": {
    "name": "Sandy",
@@ -939,8 +2157,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 8200,
+   "damage": 1800,
+   "attack": "1800",
+   "super": "Sandsturm",
+   "class": "Kontrolle",
+   "rarity": "legendär",
+   "power": 11
   },
   "shade": {
    "name": "Shade",
@@ -949,8 +2181,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6800,
+   "damage": 1600,
+   "attack": "1600",
+   "super": "Körperlose Form",
+   "class": "Assassine",
+   "rarity": "episch",
+   "power": 11
   },
   "shelly": {
    "name": "Shelly",
@@ -959,8 +2205,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7800,
+   "damage": 3400,
+   "attack": "5x 680",
+   "super": "Superschrot",
+   "class": "Damage Dealer",
+   "rarity": "starter",
+   "power": 11
   },
   "sirius": {
    "name": "Sirius",
@@ -969,8 +2229,20 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "hp": 6800,
+   "damage": 2400,
+   "attack": "2x 1200",
+   "super": "Schattenbeschwörung",
+   "class": "Kontrolle",
+   "rarity": "ultra"
   },
   "spike": {
    "name": "Spike",
@@ -979,8 +2251,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6000,
+   "damage": 1080,
+   "attack": "1080",
+   "super": "Nadelbeet",
+   "class": "Damage Dealer",
+   "rarity": "legendär",
+   "power": 11
   },
   "sprout": {
    "name": "Sprout",
@@ -989,8 +2275,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6400,
+   "damage": 2200,
+   "attack": "2200",
+   "super": "Hecke",
+   "class": "Artillerie",
+   "rarity": "mythisch",
+   "power": 11
   },
   "squeak": {
    "name": "Squeak",
@@ -999,8 +2299,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7600,
+   "damage": 2560,
+   "attack": "2560",
+   "super": "Grosser Glibber",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   },
   "starr nova": {
    "name": "Starr Nova",
@@ -1009,8 +2323,14 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "super": "Nova-Kristall, Verwandlung!",
+   "class": "Assassine",
+   "rarity": "mythisch"
   },
   "stu": {
    "name": "Stu",
@@ -1019,8 +2339,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7000,
+   "damage": 2160,
+   "attack": "2x 1080",
+   "super": "Nitroschub",
+   "class": "Assassine",
+   "rarity": "episch",
+   "power": 11
   },
   "surge": {
    "name": "Surge",
@@ -1029,8 +2363,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6600,
+   "damage": 2360,
+   "attack": "2360",
+   "super": "Partytricks",
+   "class": "Damage Dealer",
+   "rarity": "legendär",
+   "power": 11
   },
   "tara": {
    "name": "Tara",
@@ -1039,8 +2387,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6600,
+   "damage": 2880,
+   "attack": "3x 960",
+   "super": "Anziehungskraft",
+   "class": "Damage Dealer",
+   "rarity": "mythisch",
+   "power": 11
   },
   "thunder frogs": {
    "name": "Thunder Frogs",
@@ -1050,7 +2412,8 @@
    "sources": {
     "range": "list",
     "over_walls": "guess"
-   }
+   },
+   "in_game": false
   },
   "tick": {
    "name": "Tick",
@@ -1059,8 +2422,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 4800,
+   "damage": 4080,
+   "attack": "3x 1360",
+   "super": "Reine Kopfsache",
+   "class": "Artillerie",
+   "rarity": "superselten",
+   "power": 11
   },
   "trunk": {
    "name": "Trunk",
@@ -1069,8 +2446,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 10400,
+   "damage": 2800,
+   "attack": "2800",
+   "super": "Von Rache (Und Ameisen) Getrieben",
+   "class": "Tank",
+   "rarity": "episch",
+   "power": 11
   },
   "vince": {
    "name": "Vince",
@@ -1079,8 +2470,14 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "super": "Baristaballern",
+   "class": "Damage Dealer",
+   "rarity": "mythisch"
   },
   "wendy": {
    "name": "Wendy",
@@ -1089,8 +2486,14 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "super": "game",
+    "class": "game",
+    "rarity": "game"
+   },
+   "super": "Planetenbeschützerin",
+   "class": "Unterstützer",
+   "rarity": "mythisch"
   },
   "willow": {
    "name": "Willow",
@@ -1099,8 +2502,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 7200,
+   "damage": 2400,
+   "attack": "2400",
+   "super": "Zauberspruch",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   },
   "ziggy": {
    "name": "Ziggy",
@@ -1109,8 +2526,22 @@
    "speed": null,
    "sources": {
     "range": "list",
-    "over_walls": "guess"
-   }
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game"
+   },
+   "hp": 6400,
+   "damage": 2100,
+   "attack": "2100",
+   "super": "Ziggys Fantastischer Sturm",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11
   }
  }
 }

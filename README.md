@@ -15,7 +15,7 @@ BrawlBot.app            Start per Doppelklick (kein Terminal-Fenster)
 settings.json           Fenster-/Bot-Einstellungen (wird von der App geschrieben; nicht im Git – Vorlage: settings.example.json, dort `player_name` eintragen)
 requirements.lock.txt   Python-Abhängigkeiten (.venv)
 src/                    der gesamte Programmcode + screen_refs.npz (Referenzen der Bildschirm-Erkennung)
-tools/                  Hilfsprogramme: ctl.py (Befehle an die laufende App), measure.py (Stream messen), replay.py (Taktik-Wiedergabe), render_screenshots.py (README-Bilder ohne iPhone), test_brawlers.py (Live-Test der Brawler-Wahl)
+tools/                  Hilfsprogramme: ctl.py (Befehle an die laufende App), measure.py (Stream messen), replay.py (Taktik-Wiedergabe), render_screenshots.py (README-Bilder ohne iPhone), test_brawlers.py (Live-Test der Brawler-Wahl), harvest_brawlers.py (Brawler-Daten aus dem Spiel lesen), build_brawler_db.py
 tests/                  automatische Tests (unittest)
 data/menus/             beschriftete Menü-Schnappschüsse (Grundlage der Bildschirm-Erkennung)
 logs/                   app.log, games/ (Spielprotokolle), shots/ (Schnappschüsse)
@@ -47,6 +47,7 @@ Stream (gemessen): 1328×2896 mit 60 Bildern/s, vom iPhone fest vorgegeben; USB 
 - `controls.py`: Joystick (Bewegen/Zielen/Autoaim), Gadget, Super, Hypercharge. `LiveControls` (vom Bot benutzt) wartet nie auf das iPhone: Bewegung wird nur abgeschickt, Schüsse und Knöpfe laufen in eigenen Spuren (ist eine Spur belegt, wird der Auftrag verworfen).
 - `bot.py` + `botui.py`: Bot-Fenster (Spielart Normal/Testspiel, Modus, Brawler, Zielen Autoaim/Manuell, Trophäen-Ziel, AN/AUS). Rahmenfarbe des ⚙︎: rot = aus, grün = an, gelb = an mit Trophäen-Ziel.
 - `strategy.py` + `ranges.py`: Taktik für die feste Brawl-Ball-Karte (gegnerisches Tor oben, eigenes unten; Angriff = Bildschirm oben, per `attack` änderbar). Reihenfolge: Flucht > Ball führen > **verteidigen** (Gegner trägt den Ball: Nahkämpfer greifen an, Fernkämpfer stellen sich zwischen Träger und eigenes Tor) > **begleiten** (Mitspieler trägt den Ball: vor ihm laufen statt hinterher) > Ball holen > Gegner bekämpfen > letzte Richtung > Mitte suchen. Ist die Luftlinie durch eine Mauer blockiert, läuft der Spieler den A*-Weg (`pathing.route`), sonst wird seitlich gedreht. Reichweiten aller Brawler in Kacheln; im Bild als dünne Ellipse um den Spieler.
+- `brawlers.py` + `brawlers.json`: Brawler-Datenbank (108 Brawler im Spiel): Reichweite (Kacheln), `over_walls` (geworfener Angriff fliegt über Mauern – bisher Schätzung, bitte prüfen), Leben, Schaden, Leistungsstufe, Klasse, Seltenheit, Super (im Spiel gelesen). Je Feld steht unter `sources`, woher es kommt (`list`, `game`, `guess`). Gesperrte Brawler (Spiel zeigt nur Stufe 1) haben keine Leben/Schaden-Werte. Die Taktik schießt nicht durch Mauern, wenn der Angriff nicht darüber fliegt. Neu einlesen: `.venv/bin/python tools/harvest_brawlers.py` (~3 Minuten, wählt nichts, startet keinen Kampf).
 - `recorder.py`: schreibt jeden Kampf Takt für Takt nach `logs/replays/<Zeit>.jsonl.gz` (Figuren, Ball, Gelände, Entscheidung).
 - `control.py`: Steuerschnittstelle 127.0.0.1:47321 (JSON-Zeilen); `tools/ctl.py` ist die Kurzform, z. B. `.venv/bin/python tools/ctl.py mode:Brawlball brawler:Bull move:1:0 wait:1 stop state shot:name`.
 

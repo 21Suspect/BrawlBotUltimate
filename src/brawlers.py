@@ -54,8 +54,9 @@ def shoots_over_walls(name):
     return bool(get(name)['over_walls'])
 
 
-def names():
-    return sorted((e['name'] for e in _load().values()), key=str.lower)
+def names(include_unavailable=False):
+    """Namen in Anzeigeschreibweise; Brawler, die im Spiel nicht gefunden wurden (in_game=False), nur auf Wunsch."""
+    return sorted((e['name'] for e in _load().values() if include_unavailable or e.get('in_game') is not False), key=str.lower)
 
 
 def all_keys():
@@ -66,7 +67,7 @@ def _squash(text):
     return re.sub(r'[^a-z0-9]', '', str(text or '').lower())
 
 
-def find(text):
+def find(text, min_ratio=.85):
     """Brawler-Schlüssel zu einem gelesenen Namen (z. B. 'JAE-YONG', 'L PRIMO' vom Texterkenner); None, wenn nichts passt."""
     want = _squash(text)
     if not want:
@@ -79,4 +80,32 @@ def find(text):
         r = difflib.SequenceMatcher(None, sq, want).ratio()
         if r > score:
             best, score = k, r
-    return best if score >= .85 else None
+    return best if score >= min_ratio else None
+
+
+# ---- Bereinigung von Texterkennungs-Ergebnissen (Detailseite) ----------------------------------------------------------------
+CLASSES = ('Damage Dealer', 'Schütze', 'Tank', 'Assassine', 'Artillerie', 'Kontrolle', 'Unterstützer')
+RARITIES = ('selten', 'superselten', 'episch', 'mythisch', 'legendär', 'ultra', 'chromatisch', 'starter')
+
+
+def clean_class(raw):
+    """Klasse in Normalschreibweise. Vor dem Wort steht oft ein Symbol, das der Texterkenner als Buchstabe liest ('otank', 'hunterstützer')."""
+    w = _squash(raw)
+    if not w:
+        return None
+    for c in CLASSES:
+        k = _squash(c)
+        if w.endswith(k) or difflib.SequenceMatcher(None, w, k).ratio() >= .8:
+            return c
+    return None
+
+
+def clean_rarity(raw):
+    """Seltenheit in Normalschreibweise ('aythisch' -> 'mythisch', 'ersterbrawler' -> 'starter'); None, wenn nichts passt."""
+    w = _squash(raw)
+    if len(w) < 4:
+        return None
+    if 'erster' in w:
+        return 'starter'
+    best = max(RARITIES, key=lambda r: difflib.SequenceMatcher(None, w, _squash(r)).ratio())
+    return best if difflib.SequenceMatcher(None, w, _squash(best)).ratio() >= .6 else None

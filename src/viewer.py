@@ -370,7 +370,7 @@ class Delegate(NSObject):
                 return dict(ok=False, error='nicht mit dem iPhone verbunden')
             f.result(30)
             return dict(ok=True)
-        if cmd in ('lobby', 'mode', 'brawler', 'lowest', 'ocr', 'testmatch', 'quit', 'leavetest', 'autoexit', 'bot', 'panel', 'panelshot'):
+        if cmd in ('lobby', 'mode', 'brawler', 'lowest', 'harvest', 'ocr', 'testmatch', 'quit', 'leavetest', 'autoexit', 'bot', 'panel', 'panelshot'):
             nav = self.navigator
             if cmd == 'lobby':
                 r = nav.run(lambda: dict(ok=nav.go_lobby(), screen=self.screen_key))
@@ -402,6 +402,8 @@ class Delegate(NSObject):
                 r = nav.run(nav.select_brawler, str(msg['name']))
             elif cmd == 'lowest':
                 r = nav.run(nav.select_lowest_brawler)
+            elif cmd == 'harvest':
+                r = nav.run(nav.harvest_stats, 16, lambda rec: print('[harvest]', rec, flush=True))
             else:
                 r = dict(ok=True, texts=[(t[0], round(t[1], 3), round(t[2], 3)) for t in nav.texts()])
             return r
