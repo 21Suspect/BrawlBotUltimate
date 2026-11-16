@@ -153,7 +153,7 @@ def parse_detail_stats(texts):
     lab = next((t for t in texts if _norm(t[0]) == 'power' and t[1] > .6), None)
     if lab:
         num = next((u for u in texts if u[0].strip().isdigit() and abs(u[2] - lab[2]) < .03 and 0 < lab[1] - u[1] < .08), None)
-        if num:
+        if num and 1 <= int(num[0]) <= 11:                       # Leistungsstufe 1-11 (OCR liest '11' manchmal als '17')
             out['power'] = int(num[0])
     if not out:                                                    # keine Detailseite (keine Werte-Tafel): auch keine Klasse/Seltenheit lesen
         return out
