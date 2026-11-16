@@ -78,3 +78,14 @@ class RewardScreen(unittest.TestCase):
         self.assertTrue(res['battle'])
         self.assertIsNotNone(res['me'])
         self.assertLess(tracker.detect(img)['green_frac'], tracker.GREEN_MAX)
+
+
+class RealRewardFrame(unittest.TestCase):
+    def test_real_star_drop_frame_is_not_a_battle(self):
+        from pathlib import Path
+        img = cv2.imread(str(Path(__file__).resolve().parent / 'fixtures' / 'reward_star_drop.jpg'))
+        t = tracker.Tracker()
+        for i in range(5):
+            res = t.update(img, i * .05)
+        self.assertFalse(res['battle'])
+        self.assertGreater(tracker.detect(img)['green_frac'], tracker.GREEN_MAX)
