@@ -71,6 +71,11 @@ class Pure(unittest.TestCase):
         self.assertEqual((st['hp'], st['damage'], st['rarity']), (7400, 1520, 'mythisch'))
         self.assertEqual(navigator.parse_detail_stats(fx('search_open')), {})
 
+    def test_promo_page_detected(self):
+        self.assertTrue(navigator.on_promo_page(fx('promo_page')))
+        self.assertFalse(navigator.on_promo_page(fx('search_open')))
+        self.assertFalse(navigator.on_promo_page(fx('sorted_lowest')))
+
     def test_sort_helpers(self):
         self.assertEqual(navigator.sort_label(fx('sorted_lowest')), 'wenigste trophaen')
         self.assertEqual(navigator.sort_label(fx('search_open')), 'meiste trophaen')
@@ -114,7 +119,7 @@ def done():
 class Phone:
     """Minimale Brawler-Oberfläche: Lobby -> Liste (4 Spalten x 3 Karten sichtbar, Blättern um 3 Spalten, Suche filtert) -> Detailseite -> AUSWÄHLEN -> Lobby."""
 
-    def __init__(self, kb_layout='de', label=None, search_works=True, locked=(), names=ALL, drop_taps=0, sort_works=True):
+    def __init__(self, kb_layout='de', label=None, search_works=True, locked=(), names=ALL, drop_taps=0, sort_works=True, opens_promo=False):
         self.state, self.kb, self.typed, self.page, self.selected = 'lobby', False, '', 0, None
         self.kb_layout, self.search_works, self.locked = kb_layout, search_works, set(locked)
         self.label = {'de': 'DE EN', 'fr': 'FR EN', 'us': 'EN'}[kb_layout] if label is None else label
@@ -122,6 +127,7 @@ class Phone:
         self.log = []
         self.detail = None
         self.sort, self.sort_works, self.sort_taps = 'meiste', sort_works, 0
+        self.opens_promo, self.promo = opens_promo, False       # Liste öffnet auf der Werbeseite links
         self.drop_taps = drop_taps                                # so viele Tipps auf BRAWLER gehen verloren
 
     # --- Anzeige
@@ -134,11 +140,15 @@ class Phone:
         return [(n, SLOT_X[i % 4], SLOT_Y[i // 4]) for i, n in enumerate(self.shown())]
 
     def screen_key(self):
+        if self.state == 'list' and self.promo:
+            return 'unknown'
         return {'lobby': 'lobby', 'list': 'brawlers', 'sortmenu': 'brawlers', 'detail': 'unknown'}[self.state]
 
     def texts(self):
         if self.state == 'lobby':
             return []
+        if self.state == 'list' and self.promo:
+            return fx('promo_page')
         if self.state == 'sortmenu':
             return [('Seltenheitsgrad', .40, .12, .12, .04), ('Meiste Trophäen', .41, .30, .10, .03), ('Wenigste Trophäen', .40, .38, .12, .04),
                     ('Name', .47, .52, .04, .03), ('Meiste Trophäen', .41, .03, .10, .03)]
@@ -167,7 +177,7 @@ class Phone:
         if (x, y) == navigator.BRAWLER_BTN and self.state == 'lobby' and self.drop_taps > 0:
             self.drop_taps -= 1
         elif (x, y) == navigator.BRAWLER_BTN and self.state == 'lobby':
-            self.state, self.page, self.typed = 'list', 0, ''
+            self.state, self.page, self.typed, self.promo = 'list', 0, '', self.opens_promo
         elif (x, y) == navigator.SEARCH_BTN and self.state == 'list':
             self.kb = True
         elif (x, y) == navigator.SORT_BTN and self.state == 'list':
@@ -189,7 +199,10 @@ class Phone:
     def drag(self, *a):
         self.log.append(('drag',))
         if self.state == 'list' and a[2] < a[0]:                  # nach links wischen = nächste Spalten
-            self.page += 1
+            if self.promo:
+                self.promo = False
+            else:
+                self.page += 1
         return done()
 
     def type_text(self, text, char_delay=0, inter_delay=0, layout='de'):
@@ -333,6 +346,15 @@ class Flow(unittest.TestCase):
     def test_lowest_recovers_from_lost_list_tap(self):
         ph = Phone(drop_taps=1)
         self.assertTrue(make_nav(ph).select_lowest_brawler()['ok'])
+
+    def test_list_opening_on_promo_page(self):
+        ph, r = self.run_select('Tara', opens_promo=True)
+        self.assertTrue(r['ok'], r)
+        self.assertEqual(ph.selected, 'Tara')
+        ph = Phone(opens_promo=True)
+        r = make_nav(ph).select_lowest_brawler()
+        self.assertTrue(r['ok'], r)
+        self.assertEqual(ph.selected, ALL[-1])
 
     def test_unknown_brawler(self):
         ph, r = self.run_select('Fantasiegestalt')
