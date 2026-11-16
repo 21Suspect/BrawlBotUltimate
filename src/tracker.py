@@ -28,7 +28,7 @@ BAR_MAX_W = 0.050                 # breiter als das ist kein Balken: Verlängeru
 BAR_STD_W = 0.042                 # Normbreite eines vollen Gegner-/Mitspielerbalkens
 ME_BAR_W = 0.047                  # Balkenbreite des eigenen Balkens (Bruchteil der Bildbreite)
 ME_FEET_DY = 0.168                # Standfläche unter der Namensmitte (Bruchteil der Bildhöhe)
-GREEN_MAX = 0.05                  # mehr leuchtend grüne Fläche (Anteil am Bild) ist kein Kampf: Belohnungs-/Siegerbilder mit grünem Hintergrund und grüner Schrift
+GREEN_MAX = 0.02                  # mehr leuchtend grüne Fläche (Anteil am Bild) ist kein Kampf: Belohnungs-/Siegerbilder mit grünem Hintergrund und grüner Schrift
 
 
 def _components(mask, min_w, max_w, min_h, max_h, min_ratio, min_fill):
@@ -102,7 +102,7 @@ def detect(img, hsv=None):
 
     # ---- Spieler: grüner Name mit schwarzer Umrandung ----------------------------------------
     green = ((g > 190) & (r < 90) & (b < 130) & (g - r > 120)).astype(np.uint8) * 255
-    green_frac = float((green > 0).mean())                  # Kampfbilder: < 0,5 %; grüne Belohnungsbilder (z. B. Sternbelohnung): > 10 %
+    green_frac = float((green > 0).mean())                  # Kampfbilder: < 0,5 %; grüne Belohnungsbilder (Sternbelohnung): 4-12 % je nach Glanz
     closed = cv2.morphologyEx(green, cv2.MORPH_CLOSE, np.ones((max(1, int(5 * u)), max(3, int(14 * u))), np.uint8))
     best = None
     for x, y, bw, bh in _components(closed, 40 * u, 260 * u, 6 * u, 40 * u, 2.0, .35):
