@@ -125,6 +125,47 @@ def detail_state(texts, name):
                 locked=any('freischalten' in w for w in norm) and not any(w.startswith('ausw') for w in norm))
 
 
+def parse_detail_stats(texts):
+    """Werte von der Detailseite: hp (TREFFERPUNKTE), damage (ANGRIFF; '2x 1200' -> 2400, Rohtext in attack_text), super (SUPERSKILL),
+    power (Leistungsstufe), class (z. B. KONTROLLE), rarity (z. B. MYTHISCH). Nur gefundene Felder; Zahlen gelten für die angezeigte Stufe."""
+    def below(label):
+        for t in texts:
+            if label in _norm(t[0]).replace(' ', '') and t[1] > .6 and t[4] < .06:
+                c = [u for u in texts if u is not t and abs(u[1] - t[1]) < .06 and 0 < u[2] - t[2] < .07]
+                return min(c, key=lambda u: u[2] - t[2])[0].strip() if c else None
+        return None
+
+    out = {}
+    hp = below('trefferpunkte')
+    if hp and re.sub(r'\D', '', hp):
+        out['hp'] = int(re.sub(r'\D', '', hp))
+    att = below('angriff')
+    if att:
+        out['attack_text'] = att
+        nums = [int(n) for n in re.findall(r'\d+', att.replace('.', ''))]
+        if nums:
+            m = re.match(r'\s*(\d+)\s*[x×]\s*(\d+)', att, re.I)                   # '2x 1200'
+            out['damage'] = int(m.group(1)) * int(m.group(2)) if m else max(nums)
+    sup = below('superskill')
+    if sup:
+        out['super'] = sup
+    lab = next((t for t in texts if _norm(t[0]) == 'power' and t[1] > .6), None)
+    if lab:
+        num = next((u for u in texts if u[0].strip().isdigit() and abs(u[2] - lab[2]) < .03 and 0 < lab[1] - u[1] < .08), None)
+        if num:
+            out['power'] = int(num[0])
+    if not out:                                                    # keine Detailseite (keine Werte-Tafel): auch keine Klasse/Seltenheit lesen
+        return out
+    for t in texts:
+        if t[1] < .35 and t[4] < .06:
+            w = re.sub(r'[^A-Za-zÄÖÜäöüß]', '', t[0]).lower()
+            if .245 < t[2] < .3 and w and 'class' not in out and t[3] > .04 and w not in ('ultra',):
+                out['class'] = w
+            if .3 < t[2] < .36 and w and 'rarity' not in out and t[3] > .03:
+                out['rarity'] = w
+    return out
+
+
 def ocr(img):
     """[(text, x, y, w, h)] in Bruchteilen (links oben = 0,0)."""
     import cv2
@@ -372,10 +413,15 @@ class Navigator:
     def select_brawler(self, name):
         if not self.go_lobby():
             return dict(ok=False, error=f'nicht in der Lobby (Bildschirm {self.screen()})')
-        self.tap(BRAWLER_BTN, 2.5)
-        if not self.wait_screen(('brawlers',), 5):
+        for attempt in range(3):                                     # der Tipp geht manchmal verloren oder ein Popup liegt davor
+            self.tap(BRAWLER_BTN, 2.5)
+            if self.wait_screen(('brawlers',), 5):
+                break
+            if attempt == 1:
+                self.reset_touch()
             self.go_lobby()
-            return dict(ok=False, error='Brawler-Liste nicht geöffnet')
+        else:
+            return dict(ok=False, error=f'Brawler-Liste nicht geöffnet (Bildschirm {self.screen()})')
         searched = self._search(brawler_query(name))
         if searched:
             self._close_keyboard()
@@ -396,6 +442,7 @@ class Navigator:
             shown = state['title']
             self.go_lobby()
             return dict(ok=False, error=f'Detailseite von {name!r} nicht erreicht' + (f' (zeigt {shown!r})' if shown else ''))
+        stats = parse_detail_stats(self.texts())
         if not state['match']:                                       # Karte wurde über ihren Namen gewählt; Titel passt nicht (z. B. Skin-Name): nur melden
             print(f'[nav] Detailseite zeigt {state["title"]!r} statt {name!r} – mache trotzdem weiter', flush=True)
         if state['select']:
@@ -406,7 +453,7 @@ class Navigator:
             self.go_lobby()
             return dict(ok=False, error='kein AUSWÄHLEN-Knopf' + (' (nicht freigeschaltet)' if state['locked'] else ''), screen=state['title'])
         back = self.go_lobby()
-        return dict(ok=back, brawler=name, searched=searched, verified=state['match'], **({} if back else dict(error='Lobby nach dem Auswählen nicht erreicht')))
+        return dict(ok=back, brawler=name, searched=searched, verified=state['match'], stats=stats, **({} if back else dict(error='Lobby nach dem Auswählen nicht erreicht')))
 
     # ---- Testspiel ----------------------------------------------------------------------
     def enter_testgame(self):

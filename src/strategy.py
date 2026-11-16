@@ -11,6 +11,7 @@ import math
 import cv2
 import numpy as np
 
+import brawlers
 import pathing
 import ranges
 import scene
@@ -70,6 +71,19 @@ class Strategy:
                 return False
         return True
 
+    def blocked(self, mask, me, v, d):
+        """Liegt eine Mauer zwischen Spieler und Ziel (Kachelvektor v, Abstand d)? Die letzten ~0,8 Kacheln vor dem Ziel zählen nicht
+        (Gegner stehen oft dicht an der Mauer), Strecken außerhalb des Bildes auch nicht."""
+        if mask is None or d < 1.4:
+            return False
+        ux, uy = v[0] / d, v[1] / d
+        for s in np.arange(.6, d - .8 + .01, .3):
+            fx = me['x'] + ux * s * TW
+            fy = me['y'] + uy * s * TW * VY * FY
+            if 0.0 <= fx < 1.0 and 0.0 <= fy < 1.0 and mask[min(MASK[1] - 1, int(fy * MASK[1])), min(MASK[0] - 1, int(fx * MASK[0]))]:
+                return True
+        return False
+
     def _route_dir(self, terrain, me, dest, now):
         """Richtung (Kachelvektor) zum nächsten Wegpunkt des A*-Wegs zu `dest` (Kachelvektor vom Spieler); None ohne Weg.
         Der Weg wird 0,25 s lang weiterverwendet, solange das Ziel sich kaum bewegt."""
@@ -88,10 +102,12 @@ class Strategy:
         self._route = (now, dest, d)
         return d
 
-    def steer(self, mask, me, vec, dest=None, terrain=None, now=0.0):
+    def steer(self, mask, me, vec, dest=None, terrain=None, now=0.0, full=False):
         """Gewünschte Richtung so ändern, dass vor dem Spieler keine Mauer liegt: erst A*-Weg zum Ziel (falls bekannt), sonst seitlich drehen."""
         ang = math.atan2(vec[1], vec[0])
         reach = min(2.6, max(1.0, math.hypot(*dest))) if dest else 2.6
+        if full and dest:
+            reach = max(1.0, math.hypot(*dest) - .8)                 # ganze Strecke prüfen (Sichtlinie suchen)
         if self._free(mask, me, ang, reach):
             self.side = 0
             return vec
@@ -184,6 +200,8 @@ class Strategy:
         elif ev:
             want, out['why'] = self._kite(near_d, near_v, rng, (ax, ay), now, mask, me)
             dest = near_v
+            if near_d <= rng * .97 and not brawlers.shoots_over_walls(cfg.get('brawler')) and self.blocked(mask, me, near_v, near_d):
+                want, out['why'] = near_v, 'sichtlinie'            # Mauer dazwischen: Schüsse wären verschwendet -> um die Mauer herum (A*)
         elif self.mem and now - self.mem[0] < 3.0:
             want, dest, out['why'] = (self.mem[1], self.mem[2]), (self.mem[1], self.mem[2]), 'zuletzt gesehen'
         else:                                                # nichts sichtbar: Mitte suchen, senkrecht pendeln
@@ -192,16 +210,24 @@ class Strategy:
             adv = 1.0 if t < 6 or math.sin(t / 7.0) > -.3 else -.4
             want, out['why'] = (ax * adv + px * sweep, ay * adv + py * sweep), 'suche'
 
-        # Schuss: Gegner in Reichweite -> Autoaim/Zielen; mit Ball: Richtung Gegnertor, wenn die Bahn frei ist
-        if near_d <= rng * .97:
-            out['shoot'] = near_v
-        elif carry and self._free(mask, me, math.atan2(ay, ax), min(rng, 6) + .5):
+        # Schuss: Gegner in Reichweite -> Autoaim/Zielen (Geschosse nur mit freier Bahn: Mauern stoppen sie, geworfene Angriffe nicht);
+        # mit Ball: Richtung Gegnertor, wenn die Bahn frei ist
+        over = brawlers.shoots_over_walls(cfg.get('brawler'))
+        out['blocked'] = False
+        for d_, v_, _ in ev:
+            if d_ > rng * .97:
+                break
+            if over or not self.blocked(mask, me, v_, d_):
+                out['shoot'] = v_
+                break
+            out['blocked'] = True
+        if out['shoot'] is None and carry and self._free(mask, me, math.atan2(ay, ax), min(rng, 6) + .5):
             out['shoot'] = (ax, ay)
         out['ability'] = near_d <= max(min(rng, 6.0), 4.5) * .9
         out['hurt'] = hp_low or (tr.get('hp') is not None and tr['hp'] < .65 and near_d < 6)
         out['near_d'] = near_d
         if want is not None and math.hypot(*want) > 1e-3:
-            out['move'] = self.steer(mask, me, want, dest, terrain, now)
+            out['move'] = self.steer(mask, me, want, dest, terrain, now, full=out['why'] == 'sichtlinie')
         out['dest'] = dest
         return out
 

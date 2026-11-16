@@ -1,0 +1,1116 @@
+{
+ "version": 1,
+ "updated": "2026-11-16",
+ "brawlers": {
+  "8-bit": {
+   "name": "8-Bit",
+   "range": 10,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "alli": {
+   "name": "Alli",
+   "range": 5,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "amber": {
+   "name": "Amber",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "angelo": {
+   "name": "Angelo",
+   "range": 10,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "ash": {
+   "name": "Ash",
+   "range": 4.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "barley": {
+   "name": "Barley",
+   "range": 7.33,
+   "over_walls": true,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "bea": {
+   "name": "Bea",
+   "range": 10,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "belle": {
+   "name": "Belle",
+   "range": 10,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "berry": {
+   "name": "Berry",
+   "range": 6.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "bibi": {
+   "name": "Bibi",
+   "range": 3.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "bo": {
+   "name": "Bo",
+   "range": 8.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "bolt": {
+   "name": "Bolt",
+   "range": 4,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "bonnie": {
+   "name": "Bonnie",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "brock": {
+   "name": "Brock",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "bull": {
+   "name": "Bull",
+   "range": 5.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "buster": {
+   "name": "Buster",
+   "range": 5.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "buzz": {
+   "name": "Buzz",
+   "range": 2.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "byron": {
+   "name": "Byron",
+   "range": 10,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "carl": {
+   "name": "Carl",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "charlie": {
+   "name": "Charlie",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "chester": {
+   "name": "Chester",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "chuck": {
+   "name": "Chuck",
+   "range": 6,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "clancy": {
+   "name": "Clancy",
+   "range": 7.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "colette": {
+   "name": "Colette",
+   "range": 8.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "colt": {
+   "name": "Colt",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "cordelius": {
+   "name": "Cordelius",
+   "range": 5.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "cosmo": {
+   "name": "Cosmo",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "crow": {
+   "name": "Crow",
+   "range": 8.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "damian": {
+   "name": "Damian",
+   "range": 2.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "darryl": {
+   "name": "Darryl",
+   "range": 6,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "doug": {
+   "name": "Doug",
+   "range": 3.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "draco": {
+   "name": "Draco",
+   "range": 4,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "dynamike": {
+   "name": "Dynamike",
+   "range": 7.33,
+   "over_walls": true,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "edgar": {
+   "name": "Edgar",
+   "range": 2,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "el primo": {
+   "name": "El Primo",
+   "range": 3,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "emz": {
+   "name": "Emz",
+   "range": 6.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "eve": {
+   "name": "Eve",
+   "range": 9.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "fang": {
+   "name": "Fang",
+   "range": 9.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "finx": {
+   "name": "Finx",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "frank": {
+   "name": "Frank",
+   "range": 6,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "gale": {
+   "name": "Gale",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "gene": {
+   "name": "Gene",
+   "range": 5.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "gigi": {
+   "name": "Gigi",
+   "range": 3.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "glowy": {
+   "name": "Glowy",
+   "range": 7.34,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "gray": {
+   "name": "Gray",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "griff": {
+   "name": "Griff",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "grom": {
+   "name": "Grom",
+   "range": 7.67,
+   "over_walls": true,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "gus": {
+   "name": "Gus",
+   "range": 9.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "hank": {
+   "name": "Hank",
+   "range": 4.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "jacky": {
+   "name": "Jacky",
+   "range": 3.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "jae-yong": {
+   "name": "Jae-Yong",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "janet": {
+   "name": "Janet",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "jessie": {
+   "name": "Jessie",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "juju": {
+   "name": "Juju",
+   "range": 6.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "kaze": {
+   "name": "Kaze",
+   "range": 6.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "kenji": {
+   "name": "Kenji",
+   "range": 3.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "kit": {
+   "name": "Kit",
+   "range": 3.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "larry & lawrie": {
+   "name": "Larry & Lawrie",
+   "range": 8,
+   "over_walls": true,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "leon": {
+   "name": "Leon",
+   "range": 9.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "lily": {
+   "name": "Lily",
+   "range": 2,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "lola": {
+   "name": "Lola",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "lou": {
+   "name": "Lou",
+   "range": 9.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "lumi": {
+   "name": "Lumi",
+   "range": 8,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "maisie": {
+   "name": "Maisie",
+   "range": 8.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "mandy": {
+   "name": "Mandy",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "max": {
+   "name": "Max",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "meeple": {
+   "name": "Meeple",
+   "range": 7.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "meg": {
+   "name": "Meg",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "melodie": {
+   "name": "Melodie",
+   "range": 8,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "mico": {
+   "name": "Mico",
+   "range": 4,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "mina": {
+   "name": "Mina",
+   "range": 8,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "moe": {
+   "name": "Moe",
+   "range": 7.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "mortis": {
+   "name": "Mortis",
+   "range": 2.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "mr. p": {
+   "name": "Mr. P",
+   "range": 7,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "najia": {
+   "name": "Najia",
+   "range": 5.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "nani": {
+   "name": "Nani",
+   "range": 8.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "nita": {
+   "name": "Nita",
+   "range": 6,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "nori": {
+   "name": "Nori",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "ollie": {
+   "name": "Ollie",
+   "range": 6.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "otis": {
+   "name": "Otis",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "pam": {
+   "name": "Pam",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "pearl": {
+   "name": "Pearl",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "penny": {
+   "name": "Penny",
+   "range": 8.67,
+   "over_walls": true,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "pierce": {
+   "name": "Pierce",
+   "range": 10,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "piper": {
+   "name": "Piper",
+   "range": 10,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "poco": {
+   "name": "Poco",
+   "range": 7,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "r-t": {
+   "name": "R-T",
+   "range": 10,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "rey": {
+   "name": "Rey",
+   "range": 10,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "rico": {
+   "name": "Rico",
+   "range": 9.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "rosa": {
+   "name": "Rosa",
+   "range": 3.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "ruby": {
+   "name": "Ruby",
+   "range": 9.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "ruffs": {
+   "name": "Ruffs",
+   "range": 9,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "sam": {
+   "name": "Sam",
+   "range": 3,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "sandy": {
+   "name": "Sandy",
+   "range": 6,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "shade": {
+   "name": "Shade",
+   "range": 3.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "shelly": {
+   "name": "Shelly",
+   "range": 7.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "sirius": {
+   "name": "Sirius",
+   "range": 7.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "spike": {
+   "name": "Spike",
+   "range": 7.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "sprout": {
+   "name": "Sprout",
+   "range": 5,
+   "over_walls": true,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "squeak": {
+   "name": "Squeak",
+   "range": 7.67,
+   "over_walls": true,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "starr nova": {
+   "name": "Starr Nova",
+   "range": 5.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "stu": {
+   "name": "Stu",
+   "range": 7.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "surge": {
+   "name": "Surge",
+   "range": 6.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "tara": {
+   "name": "Tara",
+   "range": 8,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "thunder frogs": {
+   "name": "Thunder Frogs",
+   "range": 8.67,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "tick": {
+   "name": "Tick",
+   "range": 8.67,
+   "over_walls": true,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "trunk": {
+   "name": "Trunk",
+   "range": 3.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "vince": {
+   "name": "Vince",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "wendy": {
+   "name": "Wendy",
+   "range": 8,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "willow": {
+   "name": "Willow",
+   "range": 7.33,
+   "over_walls": true,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  },
+  "ziggy": {
+   "name": "Ziggy",
+   "range": 7.33,
+   "over_walls": false,
+   "speed": null,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess"
+   }
+  }
+ }
+}

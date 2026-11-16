@@ -113,6 +113,44 @@ class Walls(unittest.TestCase):
             self.fail('Ball nie erreicht')
 
 
+class WallShots(unittest.TestCase):
+    # Mauer zwischen mir (.5,.8) und einem Gegner 5 Kacheln darüber
+    WALL = dict(walls=[[(.40, .56), (.60, .56), (.60, .64), (.40, .64)]], drums=[])
+
+    def enemy(self):
+        return [at(ME, 0, -5)]
+
+    def test_no_shot_through_wall_for_projectile_brawler(self):
+        d = decide(tracks(ME, enemies=self.enemy()), terrain=self.WALL, cfg=dict(brawler='brock'))
+        self.assertIsNone(d['shoot'])
+        self.assertTrue(d['blocked'])
+
+    def test_thrown_attack_shoots_over_wall(self):
+        d = decide(tracks(ME, enemies=self.enemy()), terrain=self.WALL, cfg=dict(brawler='tick'))
+        self.assertIsNotNone(d['shoot'])
+
+    def test_shoots_with_clear_line(self):
+        d = decide(tracks(ME, enemies=self.enemy()), terrain=dict(walls=[], drums=[]), cfg=dict(brawler='brock'))
+        self.assertIsNotNone(d['shoot'])
+        self.assertFalse(d['blocked'])
+
+    def test_wall_next_to_target_does_not_block(self):
+        wall = dict(walls=[[(.40, .46), (.60, .46), (.60, .52), (.40, .52)]], drums=[])     # direkt am Gegner (5 Kacheln = y .51)
+        d = decide(tracks(ME, enemies=self.enemy()), terrain=wall, cfg=dict(brawler='brock'))
+        self.assertIsNotNone(d['shoot'])
+
+    def test_second_enemy_with_clear_line_is_shot(self):
+        side = at(ME, 5, -2.0)                                  # rechts oben, an der Mauer vorbei
+        d = decide(tracks(ME, enemies=[at(ME, 0, -5), side]), terrain=self.WALL, cfg=dict(brawler='brock'))
+        self.assertIsNotNone(d['shoot'])
+        self.assertGreater(d['shoot'][0], 1)
+
+    def test_seeks_line_of_sight_around_wall(self):
+        d = decide(tracks(ME, enemies=self.enemy()), terrain=self.WALL, cfg=dict(brawler='brock'))
+        self.assertEqual(d['why'], 'sichtlinie')
+        self.assertGreater(abs(d['move'][0]), .3)               # läuft um die Mauer, nicht hinein
+
+
 class Misc(unittest.TestCase):
     def test_attack_direction_configurable(self):
         d = decide(tracks(ME, ball=ball_at(ME, 0, -.6)), cfg=dict(brawler='bull', attack=[0, 1]))

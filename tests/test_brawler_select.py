@@ -62,6 +62,15 @@ class Pure(unittest.TestCase):
         self.assertTrue(st['select'])
         self.assertFalse(navigator.detail_state(fx('detail_mrp_skin'), 'Shelly')['match'])
 
+    def test_detail_stats(self):
+        st = navigator.parse_detail_stats(fx('detail_sirius'))
+        self.assertEqual((st['hp'], st['damage'], st['power'], st['class'], st['rarity']), (6800, 2400, 11, 'kontrolle', 'ultra'))
+        self.assertEqual(st['attack_text'], '2x 1200')
+        self.assertEqual(st['super'], 'SCHATTENBESCHWÖRUNG')
+        st = navigator.parse_detail_stats(fx('detail_mrp_skin'))
+        self.assertEqual((st['hp'], st['damage'], st['rarity']), (7400, 1520, 'mythisch'))
+        self.assertEqual(navigator.parse_detail_stats(fx('search_open')), {})
+
     def test_query_and_key(self):
         self.assertEqual(navigator.brawler_query('Mr. P'), 'Mr')
         self.assertEqual(navigator.brawler_query('El Primo'), 'Primo')
@@ -97,13 +106,14 @@ def done():
 class Phone:
     """Minimale Brawler-Oberfläche: Lobby -> Liste (4 Spalten x 3 Karten sichtbar, Blättern um 3 Spalten, Suche filtert) -> Detailseite -> AUSWÄHLEN -> Lobby."""
 
-    def __init__(self, kb_layout='de', label=None, search_works=True, locked=(), names=ALL):
+    def __init__(self, kb_layout='de', label=None, search_works=True, locked=(), names=ALL, drop_taps=0):
         self.state, self.kb, self.typed, self.page, self.selected = 'lobby', False, '', 0, None
         self.kb_layout, self.search_works, self.locked = kb_layout, search_works, set(locked)
         self.label = {'de': 'DE EN', 'fr': 'FR EN', 'us': 'EN'}[kb_layout] if label is None else label
         self.names = [n for n in names if n not in self.locked] + [n for n in names if n in self.locked]
         self.log = []
         self.detail = None
+        self.drop_taps = drop_taps                                # so viele Tipps auf BRAWLER gehen verloren
 
     # --- Anzeige
     def shown(self):
@@ -140,7 +150,9 @@ class Phone:
     # --- Eingaben (wie IPhoneStream)
     def tap(self, x, y, hold=.06):
         self.log.append(('tap', round(x, 3), round(y, 3)))
-        if (x, y) == navigator.BRAWLER_BTN and self.state == 'lobby':
+        if (x, y) == navigator.BRAWLER_BTN and self.state == 'lobby' and self.drop_taps > 0:
+            self.drop_taps -= 1
+        elif (x, y) == navigator.BRAWLER_BTN and self.state == 'lobby':
             self.state, self.page, self.typed = 'list', 0, ''
         elif (x, y) == navigator.SEARCH_BTN and self.state == 'list':
             self.kb = True
@@ -193,6 +205,7 @@ class App:
 def make_nav(phone):
     nav = navigator.Navigator(App(phone))
     nav.texts = phone.texts
+    nav.wait_screen = lambda keys, timeout=8.0: nav.screen() in keys          # keine echten Wartezeiten im Test
     return nav
 
 
@@ -265,6 +278,13 @@ class Flow(unittest.TestCase):
         self.assertIn('nicht freigeschaltet', r['error'])
         self.assertIsNone(ph.selected)
         self.assertEqual(ph.state, 'lobby')
+
+    def test_lost_first_taps_on_brawler_button(self):
+        ph, r = self.run_select('Tara', drop_taps=2)
+        self.assertTrue(r['ok'], r)
+        ph, r = self.run_select('Tara', drop_taps=3)
+        self.assertFalse(r['ok'])
+        self.assertIn('nicht geöffnet', r['error'])
 
     def test_unknown_brawler(self):
         ph, r = self.run_select('Fantasiegestalt')
