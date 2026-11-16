@@ -1,0 +1,10 @@
+{
+ "bot": {
+  "test": true,
+  "mode": "Brawlball",
+  "brawler": "Surge",
+  "trophies": "",
+  "autoaim": true
+ },
+ "player_name": "YourBrawlStarsName"
+}

@@ -1,0 +1,214 @@
+"""BrawlBot-Schleife (ohne KI): Einstellungen anwenden, Spiel starten, spielen, Ergebnis verlassen, wiederholen.
+
+BotRunner(app).start(cfg) / .stop(); cfg = dict(test=bool, mode=str, brawler=str, trophies=str ('' = unbegrenzt)).
+Spielen: einfache klassische Regeln aus den Tracker-Daten (Ich, Gegner, Ball) – laufen, schießen, Fähigkeiten drücken."""
+import math
+import re
+import threading
+import time
+
+import controls
+import navigator
+import strategy
+
+PLAY_BTN = navigator.PLAY_BTN
+W, H = controls.W, controls.H
+
+
+def _vec(a, b):                                   # Bildschirmvektor in Bildpunkten von a nach b (Bruchteile -> Pixel)
+    return (b['x'] - a['x']) * W, (b['y'] - a['y']) * H
+
+
+class BotRunner:
+    def __init__(self, app):
+        self.app = app
+        self.cfg = {}
+        self.on = False
+        self.thread = None
+        self.status = 'aus'
+        self.matches = 0
+        self.trophies = None
+        self.applied = None
+        self._ctl = None
+        self.last = dict(shoot=0.0, gadget=0.0, super=0.0, hyper=0.0, move=0.0)
+        self.move_dir = None
+        self.strat = strategy.Strategy()
+        self.last_play = 0.0
+        self.dbg = None
+        self.trace = []                                  # Entscheidungsverlauf des laufenden Kampfs (1/s), geht ins Spielprotokoll
+
+    @property
+    def ctl(self):                                   # erst beim ersten Gebrauch (der iPhone-Strom entsteht nach dem Bot)
+        if self._ctl is None:
+            self._ctl = controls.Controls(self.app.stream)
+        return self._ctl
+
+    # ---- Steuerung ----------------------------------------------------------------------
+    def start(self, cfg):
+        self.cfg = dict(cfg)
+        if self.on:
+            return
+        self.on = True
+        self.status = 'startet …'
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def stop(self, why='aus'):
+        self.on = False
+        self.status = why
+        try:
+            self.ctl.release_all()
+        except Exception:
+            pass
+        self.move_dir = None
+
+    def take_trace(self):
+        t, self.trace = self.trace, []
+        return t
+
+    def set_config(self, cfg):
+        self.cfg = dict(cfg)
+
+    # ---- Hauptschleife ------------------------------------------------------------------
+    def _run(self):
+        nav = self.app.navigator
+        unknown_n = 0
+        try:
+            while self.on:
+                s = self.app.screen_key
+                if s == 'battle' and self.app.tracks is not None:
+                    self.status = f'spielt (Kampf {self.matches + 1})'
+                    self._play()
+                    time.sleep(.12)
+                    continue
+                if self.move_dir is not None:
+                    self.ctl.stop()
+                    self.move_dir = None
+                if s in ('unknown', None) and not nav.lock.locked():
+                    unknown_n += 1
+                    if unknown_n >= 6 and unknown_n % 6 == 0 and nav.lobby_by_text():   # Klassifikator kennt das Hauptmenü nicht: per Text erkennen
+                        self._lobby_step(nav)
+                        continue
+                else:
+                    unknown_n = 0
+                if nav.lock.locked() or s in ('battle', 'searching', 'match_intro', 'loading', 'result', 'result_rewards', 'unknown', None):
+                    time.sleep(.5)
+                    continue
+                if s in ('lobby', 'lobby_testgame'):
+                    self._lobby_step(nav)
+                else:
+                    time.sleep(1.0)                                 # Menü/Popup: der Auto-Verlasser bzw. go_lobby kümmert sich
+                    r = nav.run(nav.go_lobby)
+        except Exception as exc:
+            self.status = f'Fehler: {type(exc).__name__}: {exc}'
+            print('BrawlBot:', self.status, flush=True)
+        finally:
+            self.on = False
+            try:
+                self.ctl.release_all()
+            except Exception:
+                pass
+
+    def _key(self):
+        c = self.cfg
+        return (bool(c.get('test')), c.get('mode', ''), c.get('brawler', ''))
+
+    def _lobby_step(self, nav):
+        c = self.cfg
+        if self._key() != self.applied:
+            self.status = 'stellt Brawler/Modus ein …'
+            if c.get('brawler'):
+                r = nav.run(nav.select_brawler, c['brawler'])
+                if not r.get('ok'):                                  # Berührungen kommen evtl. nicht an: Touch neu aufbauen, nochmal
+                    nav.run(nav.reset_touch)
+                    r = nav.run(nav.select_brawler, c['brawler'])
+                print('Brawler wählen:', c['brawler'], '->', r, flush=True)
+                if not r.get('ok'):
+                    return self.stop(f'Brawler: {r.get("error")}')
+            if c.get('mode'):
+                r = nav.run(nav.select_mode, c['mode'])
+                if not r.get('ok'):
+                    nav.run(nav.reset_touch)
+                    r = nav.run(nav.select_mode, c['mode'])
+                if not r.get('ok'):
+                    return self.stop(f'Modus: {r.get("error")}')
+            self.applied = self._key()
+            return
+        if not c.get('test'):                                        # Trophäen-Ziel (nur im normalen Spiel)
+            t = self._read_trophies(nav)
+            if t is not None:
+                self.trophies = t
+            goal = str(c.get('trophies', '')).strip()
+            if goal.isdigit() and self.trophies is not None and self.trophies >= int(goal):
+                return self.stop(f'Ziel erreicht: {self.trophies} Trophäen')
+        self.status = 'startet Kampf …'
+        if c.get('test'):
+            r = nav.run(nav.start_testmatch)
+        else:
+            r = nav.run(self._start_normal, nav)
+        if r and r.get('ok'):
+            self.matches += 1
+        else:
+            time.sleep(2.0)
+
+    def _start_normal(self, nav):
+        if nav.screen() == 'lobby_testgame':
+            nav.leave_testgame()
+        nav.tap(PLAY_BTN, 1.0)
+        end = time.monotonic() + 90
+        while time.monotonic() < end and self.on:
+            if nav.screen() in ('searching', 'match_intro', 'battle', 'loading'):
+                return dict(ok=True)
+            time.sleep(.4)
+        return dict(ok=False)
+
+    def _read_trophies(self, nav):
+        for t in nav.texts():                                        # Zahl neben dem Pokal über dem Brawler
+            if .40 < t[1] < .58 and .10 < t[2] < .22 and re.fullmatch(r'\d{1,5}', t[0].strip()):
+                return int(t[0])
+        return None
+
+    # ---- Kampf --------------------------------------------------------------------------
+    def _play(self):
+        tr = self.app.tracks
+        now = time.monotonic()
+        if now - self.last_play > 25.0:                              # lange nicht im Kampf gewesen (Lobby, Ergebnis): neuer Kampf
+            self.strat.reset()
+            self.trace = []
+        self.last_play = now
+        if not tr or not tr.get('me'):                               # tot/Wiedereinstieg: Verlauf bleibt erhalten
+            return
+        d = self.strat.decide(tr, self.app.terrain, self.cfg, now, self.app.safety_v)
+        self.dbg = d
+        if now - self.last.get('log', 0) > 1.0:
+            self.last['log'] = now
+            me = tr['me']
+            self.trace.append(dict(t=round(now - self.strat.t0, 1) if self.strat.t0 else 0, hp=tr.get('hp') and round(tr['hp'], 2),
+                                   sicher=self.app.safety_v and round(self.app.safety_v), gegner=len(tr.get('enemies') or []),
+                                   team=len(tr.get('mates') or []), ich=[round(me['x'], 2), round(me['y'], 2)], ball=bool(tr.get('ball')),
+                                   aktion=d['why'], nah=round(d['near_d'], 1), schuss=d['shoot'] is not None))
+            del self.trace[:-400]
+            print('play hp=%s s=%s en=%d mates=%d me=(%.2f,%.2f) %s move=%s near=%.1f ball=%s shoot=%s' % (tr.get('hp') and round(tr['hp'], 2), self.app.safety_v and round(self.app.safety_v), len(tr.get('enemies') or []), len(tr.get('mates') or []), me['x'], me['y'], d['why'], None if d['move'] is None else tuple(round(v, 2) for v in d['move']), d['near_d'], bool(tr.get('ball')), d['shoot'] is not None), flush=True)
+        mv = d['move']
+        if mv is not None:
+            ang = math.atan2(mv[1], mv[0])
+            if self.move_dir is None or abs(math.remainder(ang - self.move_dir, math.tau)) > .2 or now - self.last['move'] > .4:
+                self.ctl.move(mv[0], mv[1])
+                self.move_dir, self.last['move'] = ang, now
+        elif self.move_dir is not None:
+            self.ctl.stop()
+            self.move_dir = None
+        sh = d['shoot']
+        if sh is not None and now - self.last['shoot'] > .45:
+            if self.cfg.get('autoaim', True) and d['near_d'] < 99 and not d['carry']:
+                self.ctl.autoaim_shot()                              # Standard: nur tippen, das Spiel zielt selbst
+            else:
+                self.ctl.shoot(sh[0], sh[1] * strategy.VY)           # Ball/manuell: Bildschirmrichtung
+            self.last['shoot'] = now
+        if d['ability']:
+            order = (('gadget', 8.0), ('super', 6.0), ('hyper', 11.0)) if d.get('hurt') else (('super', 6.0), ('gadget', 8.0), ('hyper', 11.0))
+            for name, every in order:
+                if now - self.last[name] > every:
+                    self.ctl.press(name)
+                    self.last[name] = now
+                    break
