@@ -4,11 +4,14 @@ BotRunner(app).start(cfg) / .stop(); cfg = dict(test=bool, mode=str, brawler=str
 Spielen: einfache klassische Regeln aus den Tracker-Daten (Ich, Gegner, Ball) – laufen, schießen, Fähigkeiten drücken."""
 import math
 import re
+import sys
 import threading
 import time
+import traceback
 
 import controls
 import navigator
+import recorder
 import strategy
 
 PLAY_BTN = navigator.PLAY_BTN
@@ -36,11 +39,12 @@ class BotRunner:
         self.last_play = 0.0
         self.dbg = None
         self.trace = []                                  # Entscheidungsverlauf des laufenden Kampfs (1/s), geht ins Spielprotokoll
+        self.rec = recorder.Recorder()                   # volle Aufzeichnung pro Takt (logs/replays) für tools/replay.py
 
     @property
     def ctl(self):                                   # erst beim ersten Gebrauch (der iPhone-Strom entsteht nach dem Bot)
         if self._ctl is None:
-            self._ctl = controls.Controls(self.app.stream)
+            self._ctl = controls.LiveControls(self.app.stream)
         return self._ctl
 
     # ---- Steuerung ----------------------------------------------------------------------
@@ -61,6 +65,7 @@ class BotRunner:
         except Exception:
             pass
         self.move_dir = None
+        self.rec.close()
 
     def take_trace(self):
         t, self.trace = self.trace, []
@@ -79,11 +84,13 @@ class BotRunner:
                 if s == 'battle' and self.app.tracks is not None:
                     self.status = f'spielt (Kampf {self.matches + 1})'
                     self._play()
-                    time.sleep(.12)
+                    time.sleep(.07)
                     continue
                 if self.move_dir is not None:
-                    self.ctl.stop()
+                    self.ctl.stop_nb()
                     self.move_dir = None
+                if self.rec.active and time.monotonic() - self.last_play > 4.0:      # Kampf vorbei: Aufzeichnung abschließen
+                    self.rec.close()
                 if s in ('unknown', None) and not nav.lock.locked():
                     unknown_n += 1
                     if unknown_n >= 6 and unknown_n % 6 == 0 and nav.lobby_by_text():   # Klassifikator kennt das Hauptmenü nicht: per Text erkennen
@@ -102,8 +109,11 @@ class BotRunner:
         except Exception as exc:
             self.status = f'Fehler: {type(exc).__name__}: {exc}'
             print('BrawlBot:', self.status, flush=True)
+            traceback.print_exc(file=sys.stdout)
+            sys.stdout.flush()
         finally:
             self.on = False
+            self.rec.close()
             try:
                 self.ctl.release_all()
             except Exception:
@@ -175,11 +185,16 @@ class BotRunner:
         if now - self.last_play > 25.0:                              # lange nicht im Kampf gewesen (Lobby, Ergebnis): neuer Kampf
             self.strat.reset()
             self.trace = []
+        if not self.rec.active:                                      # jeder Kampf bekommt seine eigene Aufzeichnung
+            self.rec.start(dict(brawler=self.cfg.get('brawler'), mode=self.cfg.get('mode'), test=bool(self.cfg.get('test')),
+                                autoaim=self.cfg.get('autoaim', True), attack=self.cfg.get('attack')), now)
         self.last_play = now
         if not tr or not tr.get('me'):                               # tot/Wiedereinstieg: Verlauf bleibt erhalten
             return
-        d = self.strat.decide(tr, self.app.terrain, self.cfg, now, self.app.safety_v)
+        terrain = self.app.terrain
+        d = self.strat.decide(tr, terrain, self.cfg, now, self.app.safety_v)
         self.dbg = d
+        self.rec.add(now, tr, terrain, d, self.app.safety_v)
         if now - self.last.get('log', 0) > 1.0:
             self.last['log'] = now
             me = tr['me']
@@ -193,22 +208,23 @@ class BotRunner:
         if mv is not None:
             ang = math.atan2(mv[1], mv[0])
             if self.move_dir is None or abs(math.remainder(ang - self.move_dir, math.tau)) > .2 or now - self.last['move'] > .4:
-                self.ctl.move(mv[0], mv[1])
+                self.ctl.move_nb(mv[0], mv[1])
                 self.move_dir, self.last['move'] = ang, now
         elif self.move_dir is not None:
-            self.ctl.stop()
+            self.ctl.stop_nb()
             self.move_dir = None
         sh = d['shoot']
         if sh is not None and now - self.last['shoot'] > .45:
             if self.cfg.get('autoaim', True) and d['near_d'] < 99 and not d['carry']:
-                self.ctl.autoaim_shot()                              # Standard: nur tippen, das Spiel zielt selbst
+                sent = self.ctl.autoaim_shot_nb()                    # Standard: nur tippen, das Spiel zielt selbst
             else:
-                self.ctl.shoot(sh[0], sh[1] * strategy.VY)           # Ball/manuell: Bildschirmrichtung
-            self.last['shoot'] = now
+                sent = self.ctl.shoot_nb(sh[0], sh[1] * strategy.VY)  # Ball/manuell: Bildschirmrichtung
+            if sent:                                                 # Spur belegt -> nächster Takt versucht es erneut
+                self.last['shoot'] = now
         if d['ability']:
             order = (('gadget', 8.0), ('super', 6.0), ('hyper', 11.0)) if d.get('hurt') else (('super', 6.0), ('gadget', 8.0), ('hyper', 11.0))
             for name, every in order:
                 if now - self.last[name] > every:
-                    self.ctl.press(name)
-                    self.last[name] = now
+                    if self.ctl.press_nb(name):
+                        self.last[name] = now
                     break

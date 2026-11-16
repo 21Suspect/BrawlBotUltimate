@@ -1,12 +1,17 @@
 """Brawl-Ball-Taktik ohne KI: aus Figuren, Ball, Mauern und Reichweite wird pro Takt eine Entscheidung (Laufrichtung, Schuss, Fähigkeiten).
 
 Alle Richtungen sind Kachelvektoren (tx nach rechts, ty nach unten) auf der Bodenebene; die schräge Kamera staucht
-senkrechte Strecken um TILE_VY (scene.py). Aktuelle Karte: Tore oben/unten, das eigene Team startet unten -> Angriffsrichtung = Bildschirm oben (0, -1);
-per Konfiguration 'attack' = [ax, ay] änderbar."""
+senkrechte Strecken um TILE_VY (scene.py). Brawl-Ball-Karte ist immer gleich: gegnerisches Tor oben, eigenes Tor unten
+-> Angriffsrichtung = Bildschirm oben (0, -1), eigenes Tor in Richtung (0, +1); per Konfiguration 'attack' = [ax, ay] änderbar.
+
+Reihenfolge der Entscheidungen: Flucht > Ball führen > Ball vom Gegner zurückholen (verteidigen) > Ballträger im Team begleiten
+> Ball holen > Gegner bekämpfen > zuletzt Gesehenes > suchen. Ist die Luftlinie zum Ziel durch eine Mauer blockiert, läuft der
+Spieler den A*-Weg (pathing.route); nur wenn auch der fehlt, wird die Richtung seitlich gedreht."""
 import math
 import cv2
 import numpy as np
 
+import pathing
 import ranges
 import scene
 
@@ -31,8 +36,10 @@ class Strategy:
         self.last_dodge = 0.0
         self.mem = None                      # (t, tx, ty) zuletzt gesehener Ball/Gegner
         self.side = 0                        # bevorzugte Ausweichseite um Hindernisse
+        self.sup_side = 1                    # Seite, auf der der Spieler den Ballträger begleitet
         self._mask_key = None
         self._mask = None
+        self._route = None                   # (t, Ziel, Richtung) des letzten A*-Wegs
 
     # ---- Hindernisse ------------------------------------------------------------------------
     def _walls(self, terrain):
@@ -63,12 +70,35 @@ class Strategy:
                 return False
         return True
 
-    def steer(self, mask, me, vec):
-        """Gewünschte Richtung so drehen, dass vor dem Spieler keine Mauer liegt."""
+    def _route_dir(self, terrain, me, dest, now):
+        """Richtung (Kachelvektor) zum nächsten Wegpunkt des A*-Wegs zu `dest` (Kachelvektor vom Spieler); None ohne Weg.
+        Der Weg wird 0,25 s lang weiterverwendet, solange das Ziel sich kaum bewegt."""
+        r = self._route
+        if r and now - r[0] < .25 and math.hypot(dest[0] - r[1][0], dest[1] - r[1][1]) < 1.0:
+            return r[2]
+        target = (min(.97, max(.03, me['x'] + dest[0] * TW)), min(.97, max(.03, me['y'] + dest[1] * TW * VY * FY)))
+        pts = pathing.route(terrain, me, target, W, H)
+        d = None
+        if pts and len(pts) > 1:
+            for p in pts[1:]:
+                v = tile_vec(me, dict(x=p[0], y=p[1]))
+                if math.hypot(*v) > .9 or p is pts[-1]:
+                    d = v
+                    break
+        self._route = (now, dest, d)
+        return d
+
+    def steer(self, mask, me, vec, dest=None, terrain=None, now=0.0):
+        """Gewünschte Richtung so ändern, dass vor dem Spieler keine Mauer liegt: erst A*-Weg zum Ziel (falls bekannt), sonst seitlich drehen."""
         ang = math.atan2(vec[1], vec[0])
-        if self._free(mask, me, ang):
+        reach = min(2.6, max(1.0, math.hypot(*dest))) if dest else 2.6
+        if self._free(mask, me, ang, reach):
             self.side = 0
             return vec
+        if dest is not None and terrain:
+            d = self._route_dir(terrain, me, dest, now)
+            if d is not None and math.hypot(*d) > 1e-3:
+                return d
         order = (1, -1) if self.side >= 0 else (-1, 1)
         for k in (25, 50, 75, 100, 130, 160):
             for sgn in order:
@@ -89,13 +119,14 @@ class Strategy:
         ax, ay = ax / n, ay / n
         px, py = -ay, ax                                     # quer zur Angriffsrichtung
         enemies = tr.get('enemies') or []
+        mates = tr.get('mates') or []
         ball = tr.get('ball')
         mask = self._walls(terrain)
-        ev = sorted(((math.hypot(*tile_vec(me, e)), tile_vec(me, e)) for e in enemies), key=lambda x: x[0])
-        near_d, near_v = ev[0] if ev else (99.0, (0.0, 0.0))
-        out = dict(move=None, shoot=None, why='', carry=False)
+        ev = sorted(((math.hypot(*tile_vec(me, e)), tile_vec(me, e), e) for e in enemies), key=lambda x: x[0])
+        near_d, near_v = (ev[0][0], ev[0][1]) if ev else (99.0, (0.0, 0.0))
+        out = dict(move=None, shoot=None, why='', carry=False, dest=None)
 
-        bd = None
+        bd = bv = None
         if ball:
             bv = tile_vec(me, ball)
             bd = math.hypot(*bv)
@@ -106,24 +137,55 @@ class Strategy:
         carry = bd is not None and bd < 1.7 and (not ev or near_d > bd - .3 or near_d > 2.5)
         out['carry'] = carry
         hp_low = (tr.get('hp') is not None and tr['hp'] < .35)
-        want = None
+
+        # Wer hat den Ball? Gegner "trägt", wenn er am Ball klebt und näher dran ist als ich; Mitspieler ebenso (und kein Gegner in der Nähe).
+        carrier = None
+        enemy_carries = mate_carries = False
+        if ball and not carry:
+            e_ball = sorted(((math.hypot(*tile_vec(e, ball)), e) for e in enemies), key=lambda x: x[0])
+            m_ball = sorted(((math.hypot(*tile_vec(m, ball)), m) for m in mates), key=lambda x: x[0])
+            if e_ball and e_ball[0][0] < 1.8 and e_ball[0][0] < bd - .3:
+                enemy_carries, carrier = True, e_ball[0][1]
+            elif m_ball and m_ball[0][0] < 1.7 and m_ball[0][0] < bd - 1.0 and (not e_ball or e_ball[0][0] > 2.5):
+                mate_carries = True
+        want = dest = None
 
         if near_d < 6.5 and ((safety is not None and safety < .25) or hp_low) and not carry:
             want, out['why'] = (-near_v[0] / max(near_d, .5) - ax * .6, -near_v[1] / max(near_d, .5) - ay * .6), 'flucht'
         elif carry:                                          # Ball führen: Richtung Gegnertor, Gegnern ausweichen
             want, out['why'] = (ax, ay), 'ball -> tor'
+            dest = (ax * 6.0, ay * 6.0)
             if near_d < 3.0:                                 # Gegner voraus: seitlich vorbei
                 side = -(near_v[0] * px + near_v[1] * py)
                 want = (ax + px * .9 * (math.copysign(1, side) if abs(side) > .3 else self.dodge),
                         ay + py * .9 * (math.copysign(1, side) if abs(side) > .3 else self.dodge))
+        elif enemy_carries:                                  # Gegner läuft mit dem Ball: zwischen ihn und mein Tor, Fernkämpfer halten Abstand
+            cv_ = tile_vec(me, carrier)
+            cd = math.hypot(*cv_)
+            bk = min(3.0, max(1.5, rng * .35))               # Blockpunkt: auf der Seite des eigenen Tors (hinter dem Träger)
+            blk = (cv_[0] - ax * bk, cv_[1] - ay * bk)
+            if rng > 6.0 and math.hypot(*blk) > 1.0 and cd > 2.0:
+                want, dest, out['why'] = blk, blk, 'verteidigen'
+            else:
+                want, out['why'] = self._kite(cd, cv_, rng, (-ax, -ay), now, mask, me)
+                dest, out['why'] = cv_, 'verteidigen ' + out['why']
+        elif mate_carries:                                   # Mitspieler hat den Ball: vor ihm laufen (Platz schaffen), nicht hinterher
+            lat = bv[0] * px + bv[1] * py
+            if abs(lat) > .5:
+                self.sup_side = -1 if lat > 0 else 1         # auf der Seite bleiben, auf der ich schon bin
+            tgt = (bv[0] + ax * 3.5 + px * self.sup_side * 2.0, bv[1] + ay * 3.5 + py * self.sup_side * 2.0)
+            out['why'] = 'begleiten'
+            if math.hypot(*tgt) > 1.0:
+                want, dest = tgt, tgt
         elif ball:
-            want, out['why'] = bv, 'ball holen'
+            want, dest, out['why'] = bv, bv, 'ball holen'
             if near_d < 99 and near_d < bd * .6 and rng >= 5:
-                want = self._kite(near_d, near_v, rng, bv, now)[0]
+                want = self._kite(near_d, near_v, rng, bv, now, mask, me)[0]
         elif ev:
-            want, out['why'] = self._kite(near_d, near_v, rng, (ax, ay), now)
+            want, out['why'] = self._kite(near_d, near_v, rng, (ax, ay), now, mask, me)
+            dest = near_v
         elif self.mem and now - self.mem[0] < 3.0:
-            want, out['why'] = (self.mem[1], self.mem[2]), 'zuletzt gesehen'
+            want, dest, out['why'] = (self.mem[1], self.mem[2]), (self.mem[1], self.mem[2]), 'zuletzt gesehen'
         else:                                                # nichts sichtbar: Mitte suchen, senkrecht pendeln
             t = now - self.t0
             sweep = 1.1 * math.sin(t / 2.2)
@@ -139,15 +201,20 @@ class Strategy:
         out['hurt'] = hp_low or (tr.get('hp') is not None and tr['hp'] < .65 and near_d < 6)
         out['near_d'] = near_d
         if want is not None and math.hypot(*want) > 1e-3:
-            out['move'] = self.steer(mask, me, want)
+            out['move'] = self.steer(mask, me, want, dest, terrain, now)
+        out['dest'] = dest
         return out
 
-    def _kite(self, d, v, rng, adv, now):
-        """Abstand zu einem Gegner halten: Fernkämpfer bleiben knapp unter ihrer Reichweite, Nahkämpfer rücken vor."""
+    def _kite(self, d, v, rng, adv, now, mask=None, me=None):
+        """Abstand zu einem Gegner halten: Fernkämpfer bleiben knapp unter ihrer Reichweite, Nahkämpfer rücken vor.
+        Ausweichseite: alle 1,4 s wechseln, aber nie in eine Mauer hinein."""
         if now - self.last_dodge > 1.4:
             self.dodge, self.last_dodge = -self.dodge, now
         ux, uy = (v[0] / d, v[1] / d) if d > 1e-3 else (1.0, 0.0)
         perp = (-uy * self.dodge, ux * self.dodge)
+        if mask is not None and me is not None and not self._free(mask, me, math.atan2(perp[1], perp[0]), 1.8):
+            self.dodge, self.last_dodge = -self.dodge, now
+            perp = (-perp[0], -perp[1])
         keep = max(2.0, rng * .8)
         if rng <= 6.0:                                       # Nahkämpfer/Tanks: ran, seitlich ausweichen
             return (ux + perp[0] * .5, uy + perp[1] * .5), 'nahkampf'

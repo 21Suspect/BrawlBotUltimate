@@ -147,3 +147,27 @@ def plan(terrain, res, w, h):
             d = sum(scene.tiles(dict(x=a[0], y=a[1]), dict(x=b[0], y=b[1]), w, h) for a, b in zip(pts, pts[1:]))
             out[kind].append(dict(pts=pts, dist=d, direct=direct, x=f['x'], y=f['y']))
     return out
+
+
+def route(terrain, me, target, w, h):
+    """Weg vom Spieler zu einem Punkt (Bruchteile) um Mauern/Tonnen. Rückgabe: Liste von Punkten (Bruchteile), erster = Spieler,
+    oder None, wenn kein Weg gefunden wurde. Gedacht für die Taktik: nur nötig, wenn die Luftlinie blockiert ist."""
+    if not me:
+        return None
+    free, gw, gh = build_grid(terrain, w, h, me)
+    ch = (w / gw) / (scene.TILE_W * w)
+    cv_ = (h / gh) / (scene.TILE_W * w * scene.TILE_VY)
+
+    def cell(p):
+        return (min(gw - 1, max(0, int(p[0] * gw))), min(gh - 1, max(0, int(p[1] * gh))))
+
+    start, goal = cell((me['x'], me['y'])), cell(target)
+    _clear(free, *start, r=2)
+    _clear(free, *goal, r=1)
+    cells = _astar(free, start, goal, ch, cv_)
+    if cells is None:
+        return None
+    cells = _smooth(free, cells)
+    pts = [((cx + .5) / gw, (cy + .5) / gh) for cx, cy in cells]
+    pts[0] = (me['x'], me['y'])
+    return pts

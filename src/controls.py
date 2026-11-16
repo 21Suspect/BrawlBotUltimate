@@ -4,7 +4,11 @@ Bildkoordinaten sind Bruchteile (0..1, links oben = 0,0) des aufrecht gedrehten 
 Finger-IDs: 0 = Bewegungs-Joystick (links), 1 = Ziel-Joystick (rechts), 2 = Knöpfe.
 Richtungen sind Bildschirmvektoren (dx nach rechts, dy nach unten); die Länge wird auf den Joystick-Radius normiert."""
 import math
+import queue
+import sys
+import threading
 import time
+import traceback
 
 W, H = 1448.0, 664.0
 MOVE_CENTER = (.147, .783)             # Bewegungs-Joystick links unten
@@ -77,3 +81,88 @@ class Controls:
 
     def release_all(self):
         self._wait(self.s.release_all())
+
+
+class _Lane:
+    """Ein Hintergrundfaden für Eingaben mit Wartezeiten (Schuss halten, Knopf drücken). Ist die Spur belegt,
+    wird der neue Auftrag verworfen: ein verspäteter Schuss ist schlechter als keiner."""
+
+    def __init__(self, name):
+        self.q = queue.Queue(maxsize=1)
+        self.busy = False
+        threading.Thread(target=self._run, name=f'lane-{name}', daemon=True).start()
+
+    def submit(self, fn, *args):
+        if self.busy:
+            return False
+        self.busy = True
+        try:
+            self.q.put_nowait((fn, args))
+        except queue.Full:
+            self.busy = False
+            return False
+        return True
+
+    def _run(self):
+        while True:
+            fn, args = self.q.get()
+            try:
+                fn(*args)
+            except Exception:                                  # Fehler zeigen, Spur bleibt benutzbar
+                traceback.print_exc(file=sys.stdout)
+                sys.stdout.flush()
+            finally:
+                self.busy = False
+
+
+class LiveControls(Controls):
+    """Nicht blockierende Steuerung für die Kampfschleife: Bewegung wird nur abgeschickt (Reihenfolge bleibt durch die Sperre
+    im Stream erhalten), Schüsse und Knöpfe laufen in eigenen Spuren. Die Entscheidungsschleife wartet nie auf das iPhone."""
+
+    def __init__(self, stream):
+        super().__init__(stream)
+        self._moving = False
+        self._move_t = 0.0
+        self._aim = _Lane('aim')
+        self._btn = _Lane('btn')
+
+    def _send(self, fingers):
+        f = self.s.touches(fingers)
+        if f is None:
+            return None
+        f.add_done_callback(self._report)
+        return f
+
+    @staticmethod
+    def _report(f):
+        if f.cancelled():
+            return
+        exc = f.exception()
+        if exc is not None:
+            print('Eingabe-Fehler:', type(exc).__name__, exc, flush=True)
+
+    def move_nb(self, dx, dy):
+        now = time.monotonic()
+        lost = self._moving and not self.s_down(F_MOVE) and now - self._move_t > .3     # Verbindung neu aufgebaut: Finger weg
+        if not self._moving or lost:
+            self._send({F_MOVE: MOVE_CENTER})
+        self._send({F_MOVE: _offset(MOVE_CENTER, dx, dy)})
+        self._moving, self._move_t = True, now
+
+    def stop_nb(self):
+        if self._moving:
+            self._send({F_MOVE: None})
+        self._moving = False
+
+    def autoaim_shot_nb(self):
+        return self._aim.submit(self.autoaim_shot)
+
+    def shoot_nb(self, dx, dy, hold=.12):
+        return self._aim.submit(self.shoot, dx, dy, hold)
+
+    def press_nb(self, name, hold=.08):
+        return self._btn.submit(self.press, name, hold)
+
+    def release_all(self):
+        self._moving = False
+        super().release_all()
