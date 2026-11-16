@@ -28,6 +28,7 @@ BAR_MAX_W = 0.050                 # breiter als das ist kein Balken: Verlängeru
 BAR_STD_W = 0.042                 # Normbreite eines vollen Gegner-/Mitspielerbalkens
 ME_BAR_W = 0.047                  # Balkenbreite des eigenen Balkens (Bruchteil der Bildbreite)
 ME_FEET_DY = 0.168                # Standfläche unter der Namensmitte (Bruchteil der Bildhöhe)
+GREEN_MAX = 0.05                  # mehr leuchtend grüne Fläche (Anteil am Bild) ist kein Kampf: Belohnungs-/Siegerbilder mit grünem Hintergrund und grüner Schrift
 
 
 def _components(mask, min_w, max_w, min_h, max_h, min_ratio, min_fill):
@@ -101,6 +102,7 @@ def detect(img, hsv=None):
 
     # ---- Spieler: grüner Name mit schwarzer Umrandung ----------------------------------------
     green = ((g > 190) & (r < 90) & (b < 130) & (g - r > 120)).astype(np.uint8) * 255
+    green_frac = float((green > 0).mean())                  # Kampfbilder: < 0,5 %; grüne Belohnungsbilder (z. B. Sternbelohnung): > 10 %
     closed = cv2.morphologyEx(green, cv2.MORPH_CLOSE, np.ones((max(1, int(5 * u)), max(3, int(14 * u))), np.uint8))
     best = None
     for x, y, bw, bh in _components(closed, 40 * u, 260 * u, 6 * u, 40 * u, 2.0, .35):
@@ -110,7 +112,7 @@ def detect(img, hsv=None):
         if best is None or bw * bh > best[2] * best[3]:
             best = (x, y, bw, bh)
     me = None
-    if best:
+    if best and green_frac <= GREEN_MAX:
         x, y, bw, bh = best
         cx, cy = x + bw / 2, y + bh / 2
         # Eigener Balken: unter dem Namen orange Munitionsbalken (Mutprobe gegen grüne Knöpfe/Effekte)
@@ -131,7 +133,7 @@ def detect(img, hsv=None):
             out.append(e)
         return sorted(out, key=lambda e: e['bar_x'])
 
-    return dict(me=me, mates=merge(mates), enemies=merge(enemies))
+    return dict(me=me, mates=merge(mates), enemies=merge(enemies), green_frac=green_frac)
 
 
 # Farben der Bodenringe unter den Figuren (HSV, OpenCV: H 0..180). Ring = tatsächliche Trefferfläche.
@@ -240,6 +242,8 @@ class Tracker:
         h, w = img.shape[:2]
         self.hsv = hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
         det = detect(img, hsv)
+        if det['green_frac'] > GREEN_MAX:                       # grünes Belohnungsbild: sofort kein Kampf mehr (nicht erst nach `hold_s`)
+            self.streak, self.battle = 0, False
         if det['me'] and (self.battle or det['me']['ammo'] >= AMMO_MIN):   # Kampfstart: Name UND orange Munitionsbalken darunter
             self.streak += 1
             self.last_me = now

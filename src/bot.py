@@ -20,6 +20,7 @@ STUCK_S = 40.0                                   # so lange ohne Fortschritt (Bi
 STUCK_WAIT_S = 120.0                             # auf Warte-Bildschirmen (Suche, Laden, Vorspann) darf es länger dauern
 WAIT_SCREENS = ('searching', 'loading', 'match_intro')
 CENTER = (.5, .5)
+UNKNOWN_ESCAPE_S = 10.0                          # so lange ein unbekannter Bildschirm (z. B. Belohnungsbild) steht, bevor go_lobby (Zurück/Schließen) versucht wird
 W, H = controls.W, controls.H
 
 
@@ -38,6 +39,7 @@ class BotRunner:
         self.trophies = None
         self.applied = None
         self._wd_sig, self._wd_t, self._wd_taps = None, time.monotonic(), 0          # Wächter gegen Festhängen
+        self._unk_t = None                               # seit wann steht ein unbekannter Bildschirm
         self.stuck_taps = 0                              # wie oft der Wächter in die Mitte getippt hat (insgesamt)
         self.lowest_at = -1                              # Kampfzahl, bei der zuletzt der niedrigste Brawler gewählt wurde
         self.active_brawler = None                       # tatsächlich gewählter Brawler (im Modus 'niedrigster' aus der Karte gelesen)
@@ -92,6 +94,7 @@ class BotRunner:
             while self.on:
                 s = self.app.screen_key
                 self._watchdog(s)
+                self._unknown_escape(s)
                 if s == 'battle' and self.app.tracks is not None:
                     self.status = f'spielt (Kampf {self.matches + 1})'
                     self._play()
@@ -129,6 +132,23 @@ class BotRunner:
                 self.ctl.release_all()
             except Exception:
                 pass
+
+    def _unknown_escape(self, s, now=None):
+        """Unbekannter Bildschirm (nicht Menü, nicht Kampf) länger als UNKNOWN_ESCAPE_S: go_lobby (Schließen/Zurück antippen). True, wenn versucht."""
+        now = time.monotonic() if now is None else now
+        nav = getattr(self.app, 'navigator', None)
+        if s not in ('unknown', None) or nav is None or nav.lock.locked():
+            self._unk_t = None
+            return False
+        if self._unk_t is None:
+            self._unk_t = now
+            return False
+        if now - self._unk_t < UNKNOWN_ESCAPE_S:
+            return False
+        self._unk_t = now
+        print(f'BrawlBot: unbekannter Bildschirm seit {UNKNOWN_ESCAPE_S:.0f} s – versuche zurück ins Hauptmenü', flush=True)
+        nav.run(nav.go_lobby)
+        return True
 
     def _watchdog(self, s, now=None):
         """Sicherung gegen Festhängen: tut sich lange nichts (gleicher Bildschirm, keine neue Runde, kein Spielen, keine laufende Navigation),

@@ -125,5 +125,27 @@ class Watchdog(unittest.TestCase):
         self.assertEqual(self.app.navigator.resets, 1)       # erst beim 3. erfolglosen Tipp
 
 
+class UnknownEscape(unittest.TestCase):
+    def setUp(self):
+        import threading
+        self.calls = []
+        self.app = FakeApp()
+        def go_lobby(s_):
+            return True
+        self.app.navigator = type('Nav', (), dict(lock=threading.Lock(), go_lobby=go_lobby, run=lambda s_, fn, *a: self.calls.append(fn.__name__)))()
+        self.b = bot.BotRunner(self.app)
+
+    def test_goes_back_after_ten_seconds_of_unknown_screen(self):
+        out = [self.b._unknown_escape('unknown', now=t) for t in (0, 5, 9.9, 10.5, 15, 21)]
+        self.assertEqual(out, [False, False, False, True, False, True])
+        self.assertEqual(self.calls, ['go_lobby', 'go_lobby'])
+
+    def test_known_screen_resets(self):
+        self.b._unknown_escape('unknown', now=0)
+        self.b._unknown_escape('lobby', now=8)
+        self.assertFalse(self.b._unknown_escape('unknown', now=12))
+        self.assertEqual(self.calls, [])
+
+
 if __name__ == '__main__':
     unittest.main()
