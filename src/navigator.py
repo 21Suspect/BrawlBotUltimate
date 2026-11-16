@@ -200,6 +200,17 @@ def first_card_name(texts):
     return best[0] if best else None
 
 
+def frame_change(a, b):
+    """Anteil der Bildpunkte (auf 181x83 verkleinert), die sich zwischen zwei Bildern deutlich unterscheiden (0..1). Billig (~1 ms);
+    unterscheidet Bildschirmwechsel (> 10 %) von Hintergrundanimation (< 3 %). Kein Bild -> 0."""
+    import cv2
+    if a is None or b is None or getattr(a, 'shape', None) is None or getattr(b, 'shape', None) is None:
+        return 0.0
+    sa = cv2.resize(a, (181, 83), interpolation=cv2.INTER_AREA)
+    sb = cv2.resize(b, (181, 83), interpolation=cv2.INTER_AREA)
+    return float((cv2.absdiff(sa, sb).max(axis=2) > 25).mean())
+
+
 def ocr(img):
     """[(text, x, y, w, h)] in Bruchteilen (links oben = 0,0)."""
     import cv2
@@ -226,19 +237,81 @@ class Navigator:
         self.lock = threading.Lock()
 
     # ---- Bausteine ----------------------------------------------------------------------
-    def tap(self, p, wait=1.2):
+    # Wartezeiten: `wait` ist nur noch die Obergrenze. Nach jeder Eingabe wird gewartet, bis sich das Bild gegenüber dem Zustand vor der
+    # Eingabe deutlich verändert hat (Bildschirmwechsel) und danach ruhig ist – nicht stur die volle Zeit. (Gemessen am iPhone: Lobby und
+    # Liste haben Hintergrundanimation mit 1-6 % Änderung je Bild und gelegentlich Ausreißern um 12 %; echte Wechsel liegen bei 35-95 %.)
+    MOVED, CALM = .22, .06
+
+    def settle(self, cap, quiet=.3, start=.6, until=None):
+        """Wartet höchstens `cap` Sekunden: kehrt zurück, sobald das Bild vom Zustand vor der Eingabe abweicht (> MOVED) und danach
+        `quiet` Sekunden ruhig war (Änderung zum Vorbild < CALM, nicht schwarz); tut sich innerhalb von `start` Sekunden nichts, kehrt es
+        auch zurück (Eingabe ohne Wirkung – der Aufrufer prüft das Ergebnis). Rückgabe True, wenn ein Wechsel erkannt wurde.
+        `until` (Funktion ohne Argumente): kehrt zurück, sobald sie wahr ist – für Bildschirme mit dauernd bewegtem Hintergrund
+        (Brawler-Detailseite, Lobby), die nie 'ruhig' werden; wird etwa alle 0,12 s geprüft."""
+        t0 = time.monotonic()
+        base = prev = self.app.last_small
+        if getattr(base, 'shape', None) is None:                    # kein Bild (Test/Start): feste kurze Pause
+            time.sleep(min(cap, .2))
+            return False
+        saw, calm_since, last_check = False, None, 0.0
+        while True:
+            if time.monotonic() - t0 >= cap:
+                return saw
+            time.sleep(.03)
+            if until is not None and time.monotonic() - last_check >= .12:
+                if until():
+                    return True
+                last_check = time.monotonic()
+            cur = self.app.last_small
+            if cur is prev:
+                continue
+            now = time.monotonic()
+            if not saw and frame_change(base, cur) > self.MOVED:
+                saw = True
+            step = frame_change(prev, cur)
+            prev = cur
+            if saw:
+                if step < self.CALM and float(cur.mean()) > 12:      # ruhig und nicht schwarz (Ladebildschirm)
+                    calm_since = calm_since or now
+                    if now - calm_since >= quiet:
+                        return True
+                else:
+                    calm_since = None
+            elif now - t0 >= start:
+                return False
+
+    def _note(self, what, t0, **kw):
+        """Zeitprotokoll der letzten Schritte (für Tempo-Messungen; Steuerbefehl 'steps')."""
+        self.steps = (getattr(self, 'steps', []) + [dict(t=round(time.monotonic() - self.t_origin, 2), what=what, s=round(time.monotonic() - t0, 2), **kw)])[-200:]
+
+    t_origin = time.monotonic()
+
+    def tap(self, p, wait=1.2, until=None):
+        t0 = time.monotonic()
         f = self.app.stream.tap(p[0], p[1])
         if f is None:
             raise RuntimeError('nicht mit dem iPhone verbunden')
         f.result(10)
-        time.sleep(wait)
+        t1 = time.monotonic()
+        saw = self.settle(wait, until=until)
+        self._note(f'tap {p[0]:.2f},{p[1]:.2f}', t0, send=round(t1 - t0, 2), cap=wait, saw=saw)
 
     def drag(self, x1, y1, x2, y2, wait=1.0, duration=.5):
         f = self.app.stream.drag(x1, y1, x2, y2, duration)
         if f is None:
             raise RuntimeError('nicht mit dem iPhone verbunden')
         f.result(10)
-        time.sleep(wait)
+        self.settle(wait)
+
+    def _in_lobby(self):
+        return self.screen() in ('lobby', 'lobby_testgame')
+
+    def _on_list(self):
+        return self.screen() == 'brawlers' or (self.screen() in ('unknown', None) and bool(sort_label(self.texts())))
+
+    def _on_detail(self):
+        st = detail_state(self.texts(), '')
+        return st['select'] or st['selected']
 
     def in_test_lobby(self):
         """Wirklich in der Testspiel-Lobby? Der Bildschirm-Erkenner verwechselt sie manchmal mit der normalen Lobby: zusätzlich
@@ -257,7 +330,12 @@ class Navigator:
 
     def texts(self):
         img = self.app.last_small
-        return ocr(img) if img is not None else []
+        if img is None:
+            return []
+        t0 = time.monotonic()
+        r = ocr(img)
+        self._note('ocr', t0)
+        return r
 
     def find(self, name, region=None):
         """Bester Texttreffer (text,x,y,w,h) für name; region=(x0,y0,x1,y1) schränkt ein."""
@@ -281,7 +359,7 @@ class Navigator:
         while time.monotonic() < end:
             if self.screen() in keys:
                 return True
-            time.sleep(.25)
+            time.sleep(.08)
         return False
 
     # ---- Lobby --------------------------------------------------------------------------
@@ -295,8 +373,11 @@ class Navigator:
     def go_lobby(self, timeout=30.0):
         end = time.monotonic() + timeout
         tries = 0
+        first = True
         while time.monotonic() < end:
-            time.sleep(.8)
+            if not first:
+                time.sleep(.25)
+            first = False
             s = self.screen()
             if s in ('lobby', 'lobby_testgame'):
                 return True
@@ -305,11 +386,11 @@ class Navigator:
             if s in ('battle', 'match_intro', 'searching') and not (s == 'battle' and self.app.tracks is None):
                 return False                                    # mitten im Spiel: nicht eingreifen (ohne Spiel-HUD ist 'battle' eine Fehlerkennung, z. B. Ereignisseite)
             if s in ('daily_reward', 'reward_drop', 'event_info', 'result_rewards'):
-                self.tap(CLOSE_X if tries % 2 == 0 else BACK)
+                self.tap(CLOSE_X if tries % 2 == 0 else BACK, until=self._in_lobby)
             elif s == 'result':
-                self.tap(HOME if tries % 2 else (.5, .92))
+                self.tap(HOME if tries % 2 else (.5, .92), until=self._in_lobby)
             else:
-                self.tap(BACK if tries % 3 != 2 else HOME)
+                self.tap(BACK if tries % 3 != 2 else HOME, until=self._in_lobby)
             tries += 1
             if tries % 4 == 0:                                  # nichts bewegt sich: Touch-Verbindung neu aufbauen
                 self.reset_touch()
@@ -324,11 +405,11 @@ class Navigator:
         if not self.in_test_lobby():                              # schon in der normalen Lobby
             return self.screen() in ('lobby', 'lobby_testgame')
         hit = self.find('verlassen', region=(.7, 0, .97, .15)) or self.find('team verlassen', region=(.7, 0, .97, .15))
-        self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2) if hit else (.883, .05), 2.5)
+        self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2) if hit else (.883, .05), 2.5, until=lambda: self.screen() == 'lobby')
         if self.screen() == 'lobby_testgame':                    # evtl. Rückfrage
             ok = self.find('verlassen', region=(.2, .3, .9, .95)) or self.find('ja', region=(.2, .3, .9, .95))
             if ok:
-                self.tap((ok[1] + ok[3] / 2, ok[2] + ok[4] / 2), 2.5)
+                self.tap((ok[1] + ok[3] / 2, ok[2] + ok[4] / 2), 2.5, until=lambda: self.screen() == 'lobby')
         return bool(self.wait_screen(('lobby',), 5)) or not self.in_test_lobby()
 
     def select_mode(self, name, tab=None):
@@ -354,7 +435,7 @@ class Navigator:
             return dict(ok=False, error=f'nicht in der Lobby (Bildschirm {self.screen()})')
         if self.mode_panel_text() and not variant and any(similar(w, self.mode_panel_text()) for w in ALIASES.get(_norm(name), (name,))) and tab is None:
             return dict(ok=True, mode=name, note='war schon eingestellt')
-        self.tap(MODE_PANEL, 2.5)
+        self.tap(MODE_PANEL, 2.5, until=lambda: self.screen() in ('events', 'event_info'))
         if self.screen() not in ('events', 'event_info'):
             if not self.wait_screen(('events',), 4):
                 return dict(ok=False, error=f'Modus-Übersicht nicht geöffnet (Bildschirm {self.screen()})')
@@ -366,13 +447,13 @@ class Navigator:
             for _ in range(4):                                     # sichtbare Karten, dann nach rechts weiterschieben
                 hit = self.find(name, region=(0, .1, 1, .9))
                 if hit:
-                    self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2 + .08), 2.0)
+                    self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2 + .08), 2.0, until=None if variant else self._in_lobby)
                     if variant:                                     # Showdown fragt nach SOLO / DUO / TRIO
                         v = self.find(variant, region=(0, .1, 1, .9))
                         if not v:
                             self.go_lobby()
                             return dict(ok=False, error=f'Variante {variant!r} nicht gefunden')
-                        self.tap((v[1] + v[3] / 2, v[2] + v[4] / 2), 3.0)
+                        self.tap((v[1] + v[3] / 2, v[2] + v[4] / 2), 3.0, until=self._in_lobby)
                     if not self.wait_screen(('lobby', 'lobby_testgame'), 6):
                         self.go_lobby()
                     ok = any(similar(w, self.mode_panel_text()) for w in ALIASES.get(_norm(name), (name,))) and (
@@ -391,26 +472,30 @@ class Navigator:
         erst die an der Leertaste abgelesene, dann die zuletzt funktionierende, dann der Rest; falsch getippter Text wird gelöscht.
         Fällt der Fokus weg, wird das Suchfeld ein zweites Mal angetippt."""
         for attempt in range(2):
-            self.tap(SEARCH_BTN, 1.2)
+            self.tap(SEARCH_BTN, 1.2, until=lambda: keyboard_open(self.texts()))
             order = []
             for lay in (detect_layout(self.texts()), getattr(self, 'kb_layout', None), 'de', 'fr', 'us'):
                 if lay and lay not in order:
                     order.append(lay)
             for layout in order:
                 self.app.stream.type_text(query, layout=layout).result(30)
-                time.sleep(.8)
-                texts = self.texts()
-                if search_shows(texts, query):
+                shown = False
+                for _ in range(8):                                   # Text erscheint nach ~0,2 s: nicht stur warten, sofort prüfen (max. ~1 s)
+                    time.sleep(.12)
+                    if search_shows(self.texts(), query):
+                        shown = True
+                        break
+                if shown:
                     self.kb_layout = layout
                     return True
                 print(f'[nav] Tastatur {layout}: {query!r} nicht im Suchfeld (Versuch {attempt + 1})', flush=True)
                 self.app.stream.clear_text(len(query) + 8).result(10)
-                time.sleep(.3)
+                time.sleep(.15)
         return False
 
     def _close_keyboard(self):
         self.app.stream.type_text('\n').result(10)                  # Eingabetaste: bestätigt die Suche, egal wo das Häkchen gerade liegt
-        time.sleep(1.2)
+        self.settle(1.2, until=lambda: not keyboard_open(self.texts()))
         for _ in range(2):                                           # Tastatur noch offen: blauen Haken drücken
             if not keyboard_open(self.texts()):
                 break
@@ -421,7 +506,7 @@ class Navigator:
         sig = lambda ts: tuple(sorted(t[0] for t in ts if .14 < t[2] < .93))
         texts = self.texts()
         for _ in range(tries):
-            time.sleep(.5)
+            time.sleep(.25)
             again = self.texts()
             if sig(again) == sig(texts):
                 return again
@@ -432,7 +517,7 @@ class Navigator:
         """Karte in der (gefilterten oder ganzen) Liste suchen, bei Bedarf bis zu `pages`-mal weiter nach rechts blättern."""
         seen = None
         for page in range(pages + 1):
-            texts = self._settled_texts()
+            texts = self.texts() if page == 0 else self._settled_texts()   # erste Seite: sofort (die Detailseite prüft die Karte danach); nach dem Blättern erst ausrutschen lassen
             hit = pick_card(texts, name)
             if hit:
                 return hit
@@ -459,8 +544,8 @@ class Navigator:
     def _open_brawler_list(self):
         """Brawler-Liste öffnen (aus der Lobby). None bei Erfolg, sonst Fehler-Dict."""
         for attempt in range(3):                                     # der Tipp geht manchmal verloren oder ein Popup liegt davor
-            self.tap(BRAWLER_BTN, 2.5)
-            if self.wait_screen(('brawlers',), 3) or self._reach_grid():
+            self.tap(BRAWLER_BTN, 2.5, until=self._on_list)
+            if self._on_list() or self._reach_grid():                # ('brawlers' meldet der Klassifikator nicht immer: Sortier-Knopf zählt auch)
                 return None
             if attempt == 1:
                 self.reset_touch()
@@ -493,11 +578,11 @@ class Navigator:
             if not self._set_sort('wenigste'):
                 self.go_lobby()
                 return dict(ok=False, error='Sortierung „Wenigste Trophäen“ nicht einstellbar')
-            texts = self._settled_texts()
+            texts = self.texts()
             if 'wenigste' not in (sort_label(texts) or ''):          # Bild hinkt hinterher / Liste nicht mehr da: erneut prüfen
                 continue
             name = first_card_name(texts)
-            self.tap(FIRST_CARD, 2.5)                                # erste Karte = wenigste Trophäen (Spalten werden von oben nach unten gefüllt)
+            self.tap(FIRST_CARD, 2.5, until=self._on_detail)         # erste Karte = wenigste Trophäen (Spalten werden von oben nach unten gefüllt)
             state = detail_state(self.texts(), name or '')
             if self.screen() != 'brawlers' and (state['select'] or state['selected'] or state['locked']):
                 break
@@ -517,7 +602,7 @@ class Navigator:
         if state['select']:
             sel = self.find('auswahlen') or next((t for t in self.texts() if _norm(t[0]).startswith('ausw')), None)
             if sel:
-                self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0)
+                self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0, until=self._in_lobby)
         back = self.go_lobby()
         return dict(ok=back, brawler=name, lowest=True, stats=stats, **({} if back else dict(error='Lobby nach dem Auswählen nicht erreicht')))
 
@@ -538,10 +623,9 @@ class Navigator:
         if not card:
             self.go_lobby()
             return dict(ok=False, error=f'Brawler {name!r} nicht gefunden' + ('' if searched else ' (Suche nicht möglich, Liste durchblättert)'))
-        if card[5]:
-            self.go_lobby()
-            return dict(ok=False, error=f'Brawler {name!r} ist nicht freigeschaltet')
-        self.tap((card[1] + card[3] / 2 - .06, card[2] - .07), 2.5)  # Karte liegt links über ihrem Namen
+        if card[5]:                                                  # sieht gesperrt aus: trotzdem antippen – die Detailseite entscheidet (die Gruppenüberschrift wird mal falsch gelesen)
+            print('[nav] Karte wirkt gesperrt, prüfe Detailseite:', card[:5], flush=True)
+        self.tap((card[1] + card[3] / 2 - .06, card[2] - .07), 2.5, until=self._on_detail)  # Karte liegt links über ihrem Namen
         state = detail_state(self.texts(), name)
         if self.screen() == 'brawlers' or not (state['select'] or state['selected'] or state['locked']):   # Tipp ging daneben
             shown = state['title']
@@ -550,13 +634,16 @@ class Navigator:
         stats = parse_detail_stats(self.texts())
         if not state['match']:                                       # Karte wurde über ihren Namen gewählt; Titel passt nicht (z. B. Skin-Name): nur melden
             print(f'[nav] Detailseite zeigt {state["title"]!r} statt {name!r} – mache trotzdem weiter', flush=True)
+        if state['locked']:
+            self.go_lobby()
+            return dict(ok=False, error=f'Brawler {name!r} ist nicht freigeschaltet')
         if state['select']:
             sel = self.find('auswahlen') or next((t for t in self.texts() if _norm(t[0]).startswith('ausw')), None)
             if sel:
-                self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0)
+                self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0, until=self._in_lobby)
         elif not state['selected']:
             self.go_lobby()
-            return dict(ok=False, error='kein AUSWÄHLEN-Knopf' + (' (nicht freigeschaltet)' if state['locked'] else ''), screen=state['title'])
+            return dict(ok=False, error='kein AUSWÄHLEN-Knopf', screen=state['title'])
         back = self.go_lobby()
         return dict(ok=back, brawler=name, searched=searched, verified=state['match'], stats=stats, **({} if back else dict(error='Lobby nach dem Auswählen nicht erreicht')))
 
@@ -567,7 +654,7 @@ class Navigator:
             return None
         hit = None
         for _ in range(3):                                        # Menü-Tipp geht manchmal verloren
-            self.tap(MENU_BTN, 2.5)
+            self.tap(MENU_BTN, 2.5, until=lambda: bool(self.find('testspiel', region=(.6, .1, 1, .95))))
             hit = self.find('testspiel', region=(.6, .1, 1, .95))
             if hit:
                 break
@@ -579,7 +666,7 @@ class Navigator:
         if not hit:
             self.go_lobby()
             return dict(ok=False, error='TESTSPIEL im Menü nicht gefunden', screen=self.screen())
-        self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2), 3.0)
+        self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2), 3.0, until=lambda: self.screen() == 'lobby_testgame')
         if not self.wait_screen(('lobby_testgame',), 6):
             return dict(ok=False, error=f'Testspiel-Lobby nicht erreicht (Bildschirm {self.screen()})')
         return None
@@ -597,7 +684,7 @@ class Navigator:
         while time.monotonic() < end:                             # Suche -> Vorspann -> Kampf
             if self.screen() in ('searching', 'match_intro', 'battle', 'loading'):
                 return dict(ok=True, screen=self.screen())
-            time.sleep(.4)
+            time.sleep(.15)
         return dict(ok=False, error=f'Kein Spielstart (Bildschirm {self.screen()})')
 
     def quit_match(self, timeout=40.0):
@@ -609,14 +696,14 @@ class Navigator:
             if s in ('lobby', 'lobby_testgame'):
                 return dict(ok=True, screen=s)
             if s in ('battle', 'match_intro') and not tapped:
-                self.tap(LEAVE_BTN, 2.0)
+                self.tap(LEAVE_BTN, 2.0, until=lambda: self.screen() not in ('battle', 'match_intro'))
                 tapped = True
                 continue
             if s in ('battle', 'match_intro') and time.monotonic() % 6 < .5:
                 self.tap(LEAVE_BTN, 1.0)                        # erster Tipp ging verloren
             elif s == 'result':
-                self.tap(RESULT_LEAVE, 2.0)
-            time.sleep(.5)
+                self.tap(RESULT_LEAVE, 2.0, until=lambda: self.screen() != 'result')
+            time.sleep(.2)
         return dict(ok=False, error=f'Kampf nicht verlassen (Bildschirm {self.screen()})')
 
     def leave_test(self):
@@ -650,7 +737,7 @@ class Navigator:
         p = (btn[1] + btn[3] / 2, btn[2] + btn[4] / 2)
         stats, img, opened = {}, None, False
         for _ in range(2):
-            self.tap(p, 1.8)
+            self.tap(p, 1.8, until=lambda: sum(1 for q in gamelog.parse_stats(self.texts(), None)['players'] if q.get('name')) >= 3)
             stats = gamelog.parse_stats(self.texts(), self.app.last_small)
             opened = sum(1 for q in stats['players'] if q.get('name')) >= 3
             if opened:
@@ -694,13 +781,13 @@ class Navigator:
                     break
                 if k >= 1:                                        # Tipp kam nicht an: Touch-Verbindung neu aufbauen
                     self.reset_touch()
-                self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2), 2.5)
+                self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2), 2.5, until=lambda: not self.end_screen())
         ok = self.go_lobby()
         if ok and to_main and self.in_test_lobby():
             ok = self.leave_testgame()
         return dict(ok=ok, screen=self.screen())
 
-    def start_watch(self, interval=1.5):
+    def start_watch(self, interval=.5):
         self.auto_exit = True
 
         def loop():
@@ -708,7 +795,7 @@ class Navigator:
             while True:
                 time.sleep(interval)
                 try:
-                    if not self.auto_exit or self.lock.locked() or self.screen() in ('battle', 'lobby', 'lobby_testgame', 'match_intro', 'searching'):
+                    if not self.auto_exit or self.lock.locked() or self.screen() not in ('result', 'result_rewards', 'unknown', None):
                         seen = 0
                         continue
                     seen = seen + 1 if self.end_screen() else 0

@@ -97,18 +97,18 @@ class BotRunner:
                     self.rec.close()
                 if s in ('unknown', None) and not nav.lock.locked():
                     unknown_n += 1
-                    if unknown_n >= 6 and unknown_n % 6 == 0 and nav.lobby_by_text():   # Klassifikator kennt das Hauptmenü nicht: per Text erkennen
+                    if unknown_n >= 4 and unknown_n % 4 == 0 and nav.lobby_by_text():   # Klassifikator kennt das Hauptmenü nicht: per Text erkennen
                         self._lobby_step(nav)
                         continue
                 else:
                     unknown_n = 0
                 if nav.lock.locked() or s in ('battle', 'searching', 'match_intro', 'loading', 'result', 'result_rewards', 'unknown', None):
-                    time.sleep(.5)
+                    time.sleep(.15)
                     continue
                 if s in ('lobby', 'lobby_testgame'):
                     self._lobby_step(nav)
                 else:
-                    time.sleep(1.0)                                 # Menü/Popup: der Auto-Verlasser bzw. go_lobby kümmert sich
+                    time.sleep(.3)                                  # Menü/Popup: der Auto-Verlasser bzw. go_lobby kümmert sich
                     r = nav.run(nav.go_lobby)
         except Exception as exc:
             self.status = f'Fehler: {type(exc).__name__}: {exc}'
@@ -175,7 +175,7 @@ class BotRunner:
         if r and r.get('ok'):
             self.matches += 1
         else:
-            time.sleep(2.0)
+            time.sleep(1.0)
 
     def _start_normal(self, nav):
         if nav.screen() == 'lobby_testgame':
@@ -185,7 +185,7 @@ class BotRunner:
         while time.monotonic() < end and self.on:
             if nav.screen() in ('searching', 'match_intro', 'battle', 'loading'):
                 return dict(ok=True)
-            time.sleep(.4)
+            time.sleep(.15)
         return dict(ok=False)
 
     def _read_trophies(self, nav):

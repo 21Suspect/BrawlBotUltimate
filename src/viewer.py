@@ -421,6 +421,18 @@ class Delegate(NSObject):
             elif cmd == 'hyper': c.hyper()
             else: c.release_all()
             return dict(ok=True)
+        if cmd == 'steps':                                            # Entwicklungshilfe: Zeitprotokoll der letzten Navigations-Schritte
+            return dict(ok=True, steps=getattr(self.navigator, 'steps', []))
+        if cmd == 'motion':                                           # Entwicklungshilfe: Bildveränderung je Bild über `secs` Sekunden (für die Wartezeiten des Navigators)
+            import navigator
+            t0, prev, out = time.monotonic(), self.last_small, []
+            while time.monotonic() - t0 < float(msg.get('secs', 5)):
+                time.sleep(.02)
+                cur = self.last_small
+                if cur is not prev:
+                    out.append((round(time.monotonic() - t0, 2), round(navigator.frame_change(prev, cur), 3)))
+                    prev = cur
+            return dict(ok=True, samples=out)
         if cmd == 'shot':
             import cv2
             img = self.last_small
