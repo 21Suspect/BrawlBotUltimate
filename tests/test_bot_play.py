@@ -69,6 +69,21 @@ class PlayTest(unittest.TestCase):
         self.assertEqual(self.app.stream.log, [])
 
 
+class PassAim(unittest.TestCase):
+    def test_pass_uses_manual_aim_even_with_autoaim(self):
+        app = FakeApp()
+        app.tracks = tracks(ME, mates=[at(ME, 3, -3)], ball=ball_at(ME, 0, -.6))
+        b = bot.BotRunner(app)
+        b.cfg = dict(brawler='Bull', autoaim=True)
+        b._play()
+        log = app.stream.log
+        self.assertTrue(wait_for(lambda: any(set(e) == {controls.F_AIM} and e[controls.F_AIM] not in (None, controls.AIM_CENTER) for e in log)),
+                        'Ziel-Joystick wurde nicht aus der Mitte gezogen')
+        pulled = [e[controls.F_AIM] for e in log if set(e) == {controls.F_AIM} and e[controls.F_AIM] not in (None, controls.AIM_CENTER)][0]
+        self.assertGreater(pulled[0], controls.AIM_CENTER[0])         # Mitspieler rechts oben
+        self.assertLess(pulled[1], controls.AIM_CENTER[1])
+
+
 class Watchdog(unittest.TestCase):
     """Wächter: tut sich lange nichts, wird in die Mitte getippt."""
 

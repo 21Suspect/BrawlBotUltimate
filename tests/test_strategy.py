@@ -151,6 +151,52 @@ class WallShots(unittest.TestCase):
         self.assertGreater(abs(d['move'][0]), .3)               # läuft um die Mauer, nicht hinein
 
 
+class Passing(unittest.TestCase):
+    BALL = staticmethod(lambda: ball_at(ME, 0, -.6))                 # Ball am Spieler -> carry
+
+    def test_passes_to_teammate_even_with_autoaim(self):
+        mate = at(ME, 3, -4)
+        d = decide(tracks(ME, mates=[mate], ball=self.BALL()), cfg=dict(brawler='bull', autoaim=True))
+        self.assertTrue(d['carry'])
+        self.assertTrue(d['passing'])
+        self.assertAlmostEqual(d['shoot'][0], 3, delta=.2)             # Richtung Mitspieler (nach rechts oben)
+        self.assertAlmostEqual(d['shoot'][1], -4, delta=.2)
+
+    def test_picks_closest_teammate(self):
+        near, far = at(ME, -2, -3), at(ME, 4, -5)
+        d = decide(tracks(ME, mates=[far, near], ball=self.BALL()), cfg=dict(brawler='brock'))
+        self.assertLess(d['shoot'][0], 0)                              # der nähere steht links
+
+    def test_wall_in_the_way_tries_next_teammate_then_goal(self):
+        wall = dict(walls=[[(.40, .56), (.60, .56), (.60, .64), (.40, .64)]], drums=[])
+        blocked_mate = at(ME, 0, -5)                                   # hinter der Mauer
+        clear_mate = at(ME, 6, -1.5)
+        d = decide(tracks(ME, mates=[blocked_mate, clear_mate], ball=self.BALL()), terrain=wall, cfg=dict(brawler='brock'))
+        self.assertTrue(d['passing'])
+        self.assertGreater(d['shoot'][0], 3)
+        d = decide(tracks(ME, mates=[blocked_mate], ball=self.BALL()), terrain=wall, cfg=dict(brawler='brock'))
+        self.assertFalse(d['passing'])
+
+    def test_no_teammate_shoots_at_goal(self):
+        d = decide(tracks(ME, ball=self.BALL()), cfg=dict(brawler='bull'))
+        self.assertFalse(d['passing'])
+        self.assertEqual(d['shoot'], (0.0, -1.0))
+
+    def test_never_kicks_the_ball_at_an_enemy(self):
+        d = decide(tracks(ME, enemies=[at(ME, 0, -9)], ball=self.BALL()), cfg=dict(brawler='brock'))
+        if d['shoot']:
+            self.assertEqual(d['shoot'], (0.0, -1.0))                  # nur Richtung Tor, nicht auf den Gegner
+
+    def test_teammate_too_far_or_too_close_is_not_a_target(self):
+        for mate in (at(ME, 0, -.5), at(ME, 0, -14)):
+            d = decide(tracks(ME, mates=[mate], ball=self.BALL()), cfg=dict(brawler='bull'))
+            self.assertFalse(d['passing'])
+
+    def test_no_pass_without_ball(self):
+        d = decide(tracks(ME, mates=[at(ME, 2, -3)], ball=ball_at(ME, 5, -9)), cfg=dict(brawler='bull'))
+        self.assertFalse(d['passing'])
+
+
 class Misc(unittest.TestCase):
     def test_attack_direction_configurable(self):
         d = decide(tracks(ME, ball=ball_at(ME, 0, -.6)), cfg=dict(brawler='bull', attack=[0, 1]))

@@ -69,7 +69,7 @@ class Recorder:
             mv = decision.get('move')
             sh = decision.get('shoot')
             row['d'] = dict(why=decision.get('why'), move=None if mv is None else [round(mv[0], 3), round(mv[1], 3)],
-                            shoot=sh is not None, carry=bool(decision.get('carry')), near=round(decision.get('near_d', 99.0), 2))
+                            shoot=sh is not None, carry=bool(decision.get('carry')), passing=bool(decision.get('passing')), near=round(decision.get('near_d', 99.0), 2))
         try:
             self.f.write(json.dumps(row) + '\n')
         except (OSError, ValueError):

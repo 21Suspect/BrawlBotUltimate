@@ -305,7 +305,7 @@ class BotRunner:
             self.move_dir = None
         sh = d['shoot']
         if sh is not None and now - self.last['shoot'] > .45:
-            if self.cfg.get('autoaim', True) and d['near_d'] < 99 and not d['carry']:
+            if self.cfg.get('autoaim', True) and d['near_d'] < 99 and not d['carry'] and not d.get('passing'):   # Pass/Ball: immer manuell zielen
                 sent = self.ctl.autoaim_shot_nb()                    # Standard: nur tippen, das Spiel zielt selbst
             else:
                 sent = self.ctl.shoot_nb(sh[0], sh[1] * strategy.VY)  # Ball/manuell: Bildschirmrichtung

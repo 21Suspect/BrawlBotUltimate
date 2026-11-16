@@ -20,6 +20,7 @@ W, H = 1448.0, 664.0
 TW, VY = scene.TILE_W, scene.TILE_VY
 FY = W / H                                   # Bruchteil der Höhe pro Bruchteil der Breite
 MASK = (290, 133)
+PASS_MIN, PASS_MAX = 1.2, 8.0           # Passweite in Kacheln: näher ist zwecklos (Mitspieler steht schon am Ball), weiter trifft kaum
 
 
 def tile_vec(a, b):
@@ -140,7 +141,7 @@ class Strategy:
         mask = self._walls(terrain)
         ev = sorted(((math.hypot(*tile_vec(me, e)), tile_vec(me, e), e) for e in enemies), key=lambda x: x[0])
         near_d, near_v = (ev[0][0], ev[0][1]) if ev else (99.0, (0.0, 0.0))
-        out = dict(move=None, shoot=None, why='', carry=False, dest=None)
+        out = dict(move=None, shoot=None, why='', carry=False, dest=None, passing=False)
 
         bd = bv = None
         if ball:
@@ -214,15 +215,24 @@ class Strategy:
         # mit Ball: Richtung Gegnertor, wenn die Bahn frei ist
         over = brawlers.shoots_over_walls(cfg.get('brawler'))
         out['blocked'] = False
-        for d_, v_, _ in ev:
-            if d_ > rng * .97:
-                break
-            if over or not self.blocked(mask, me, v_, d_):
-                out['shoot'] = v_
-                break
-            out['blocked'] = True
-        if out['shoot'] is None and carry and self._free(mask, me, math.atan2(ay, ax), min(rng, 6) + .5):
-            out['shoot'] = (ax, ay)
+        if carry:
+            # Mit dem Ball führt der Angriff den Ball: nie auf Gegner schießen. Erst zum nächsten Mitspieler passen (freie Bahn, in Reichweite),
+            # sonst Richtung Gegnertor, wenn die Bahn frei ist.
+            prange = min(rng, PASS_MAX) * .95
+            for md, mv, _m in sorted(((math.hypot(*tile_vec(me, m)), tile_vec(me, m), m) for m in mates), key=lambda x: x[0]):
+                if PASS_MIN <= md <= prange and (over or not self.blocked(mask, me, mv, md)):
+                    out['shoot'], out['passing'] = mv, True
+                    break
+            if out['shoot'] is None and self._free(mask, me, math.atan2(ay, ax), min(rng, 6) + .5):
+                out['shoot'] = (ax, ay)
+        else:
+            for d_, v_, _ in ev:
+                if d_ > rng * .97:
+                    break
+                if over or not self.blocked(mask, me, v_, d_):
+                    out['shoot'] = v_
+                    break
+                out['blocked'] = True
         out['ability'] = near_d <= max(min(rng, 6.0), 4.5) * .9
         out['hurt'] = hp_low or (tr.get('hp') is not None and tr['hp'] < .65 and near_d < 6)
         out['near_d'] = near_d
