@@ -5,14 +5,10 @@ from AppKit import (NSApplication, NSTextAlignmentCenter, NSBackingStoreBuffered
                     NSFontAttributeName, NSForegroundColorAttributeName, NSParagraphStyleAttributeName)
 from Foundation import NSMakeRect, NSObject, NSTimer
 
+import ranges
+
 MODES = ['Brawlball', 'Juwelenjagd', 'Solo Showdown', 'Duo Showdown', 'Trio Showdown', 'Kopfgeldjagd', 'Tresorraub']
-BRAWLERS = ['Shelly', 'Nita', 'Colt', 'Bull', 'Brock', 'El Primo', 'Barley', 'Poco', 'Rosa', 'Jessie', 'Dynamike', 'Tick',
-            '8-Bit', 'Rico', 'Darryl', 'Penny', 'Carl', 'Jacky', 'Gus', 'Bo', 'Emz', 'Stu', 'Piper', 'Pam', 'Frank',
-            'Bibi', 'Bea', 'Nani', 'Edgar', 'Griff', 'Grom', 'Bonnie', 'Mortis', 'Tara', 'Gene', 'Max', 'Mr. P', 'Sprout',
-            'Byron', 'Squeak', 'Lou', 'Ruffs', 'Buzz', 'Fang', 'Eve', 'Janet', 'Otis', 'Sam', 'Buster', 'Chester', 'Gray',
-            'Mandy', 'R-T', 'Willow', 'Maisie', 'Hank', 'Cordelius', 'Doug', 'Pearl', 'Chuck', 'Charlie', 'Mico', 'Kit',
-            'Larry & Lawrie', 'Melodie', 'Angelo', 'Draco', 'Lily', 'Berry', 'Clancy', 'Moe', 'Kenji', 'Spike', 'Crow',
-            'Leon', 'Sandy', 'Amber', 'Meg', 'Surge', 'Colette', 'Gale', 'Belle', 'Ash', 'Lola', 'Fang']
+BRAWLERS = ranges.brawler_names()                  # alle Brawler (Quelle: ranges.RANGES); eigene Namen lassen sich im Feld trotzdem eintippen
 
 
 def make_combo(panel, items, value, y):
@@ -57,7 +53,7 @@ class BotPanel(NSObject):
         label('Modus', 336)
         self.mode = make_combo(self, MODES, cfg['mode'], 306)
         label('Brawler', 276)
-        self.brawler = make_combo(self, sorted(set(BRAWLERS)), cfg['brawler'], 246)
+        self.brawler = make_combo(self, BRAWLERS, cfg['brawler'], 246)
         label('Zielen', 216)
         self.aim = NSSegmentedControl.segmentedControlWithLabels_trackingMode_target_action_(
             ['Autoaim (nur tippen)', 'Manuell zielen'], 0, self, 'onChange:')

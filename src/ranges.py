@@ -22,3 +22,8 @@ DEFAULT = 7.0
 def attack_range(name):
     """Reichweite in Kacheln für einen Brawler-Namen (Groß-/Kleinschreibung egal); unbekannt -> DEFAULT."""
     return RANGES.get(str(name or '').strip().lower(), DEFAULT)
+
+
+def brawler_names():
+    """Alle bekannten Brawler in Anzeigeschreibweise, alphabetisch ('el primo' -> 'El Primo', 'r-t' -> 'R-T'). Quelle für die Auswahlliste im Bot-Fenster."""
+    return sorted((k.title() for k in RANGES), key=str.lower)

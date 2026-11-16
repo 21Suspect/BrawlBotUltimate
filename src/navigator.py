@@ -36,6 +36,95 @@ def similar(a, b):
     return bool(a and b) and (a in b or b in a or difflib.SequenceMatcher(None, a, b).ratio() >= .8)
 
 
+# ---- Brawler-Auswahl: reine Hilfsfunktionen über Texterkennungs-Ergebnisse [(text, x, y, w, h)] ------------------------
+LAYOUT_LABELS = {'deen': 'de', 'de': 'de', 'fren': 'fr', 'fr': 'fr', 'en': 'us', 'enus': 'us', 'engb': 'us', 'enuk': 'us'}
+
+
+def brawler_key(name):
+    """Name ohne Leerzeichen/Satzzeichen zum Vergleichen ('Mr. P' -> 'mrp', 'R-T' -> 'rt', 'El Primo' -> 'elprimo')."""
+    return _norm(name).replace(' ', '')
+
+
+def brawler_query(name):
+    """Suchtext fürs Suchfeld: das längste Wort aus Buchstaben (Satzzeichen lassen sich je nach Tastaturbelegung nicht sicher tippen)."""
+    words = re.findall(r'[A-Za-z]+', name)
+    return max(words, key=len) if words else name.strip()
+
+
+def detect_layout(texts):
+    """Tastaturbelegung aus der Sprachanzeige auf der Leertaste ('DE EN' -> 'de', 'FR EN' -> 'fr'); None, wenn nicht lesbar/keine Tastatur."""
+    for t in texts:
+        if t[2] > .85 and .55 < t[1] < .85:
+            lay = LAYOUT_LABELS.get(_norm(t[0]).replace(' ', ''))
+            if lay:
+                return lay
+    return None
+
+
+def keyboard_open(texts):
+    """Bildschirmtastatur offen? (Taste '123' unten links.)"""
+    return any(t[0].strip() == '123' and t[1] < .25 and t[2] > .8 for t in texts)
+
+
+def search_shows(texts, query):
+    """Steht der Suchtext im Suchfeld? Gelesen wird oben im Suchfeld (die Lupe kommt oft als O/Q davor mit), in der Eingabeleiste über
+    der Tastatur (nur genau der Text) und im Wortvorschlag. Karten- und Tastennamen zählen nicht."""
+    want = brawler_key(query)
+    for t in texts:
+        w = brawler_key(t[0])
+        if not w:
+            continue
+        if t[2] < .1 and t[1] > .66 and want in w:
+            return True
+        if (.36 < t[2] < .58 or t[2] > .86) and w == want:
+            return True
+    return False
+
+
+def pick_card(texts, name):
+    """Karte des Brawlers in der Liste: Name auf der Karte (rechts unten). Rückgabe (text, x, y, w, h, locked) oder None.
+    locked = Karte steht in der Gruppe 'BRAWLER ZUM FREISCHALTEN' (nicht freigeschaltet, nicht wählbar)."""
+    want = brawler_key(name)
+    lock_x = next((t[1] for t in texts if t[2] < .2 and 'freischalten' in _norm(t[0])), None)
+    best = None
+    for t in texts:
+        if not (.14 < t[2] < .93 and .08 < t[1] < .97) or t[4] > .06:
+            continue
+        w = brawler_key(t[0])
+        if not w:
+            continue
+        exact = w == want
+        if not exact and not (len(want) > 3 and difflib.SequenceMatcher(None, w, want).ratio() >= .85):
+            continue
+        locked = lock_x is not None and t[1] >= lock_x - .03
+        key = (exact, not locked, -t[2], -t[1])                  # exakt vor ähnlich, freigeschaltet vor gesperrt, oben/links zuerst
+        if best is None or key > best[0]:
+            best = (key, t + (locked,))
+    return best[1] if best else None
+
+
+def detail_state(texts, name):
+    """Detailseite eines Brawlers: dict(title=gelesener Name, match=Seite gehört zu name, select=AUSWÄHLEN da, selected=schon gewählt,
+    locked=gesperrt). Der große Titel zeigt bei Brawlern mit getragenem Skin den Skin-Namen ('Mr. P' -> 'MR. FLY'): match gilt darum
+    auch, wenn der Brawler-Name im Beschreibungstext steht."""
+    want = brawler_key(name)
+    title = None
+    for t in texts:
+        if t[1] < .45 and .15 < t[2] < .3 and t[4] > .035:       # großer Name links oben
+            w = brawler_key(t[0])
+            if w and (title is None or t[4] > title[1]):
+                title = (t[0], t[4], w)
+    norm = [_norm(t[0]).replace(' ', '') for t in texts]
+    match = bool(title) and (title[2] == want or (len(want) > 3 and difflib.SequenceMatcher(None, title[2], want).ratio() >= .8))
+    if not match and len(want) >= 3:                               # Beschreibungstext (Zeilen links, y .45-.75) nennt den Brawler
+        body = ''.join(brawler_key(t[0]) for t in texts if t[1] < .45 and .45 < t[2] < .75)
+        match = want in body
+    return dict(title=title[0] if title else None, match=match,
+                select=any(w.startswith('ausw') and 'ausg' not in w for w in norm),
+                selected=any(w.startswith('ausgew') for w in norm),
+                locked=any('freischalten' in w for w in norm) and not any(w.startswith('ausw') for w in norm))
+
+
 def ocr(img):
     """[(text, x, y, w, h)] in Bruchteilen (links oben = 0,0)."""
     import cv2
@@ -69,8 +158,8 @@ class Navigator:
         f.result(10)
         time.sleep(wait)
 
-    def drag(self, x1, y1, x2, y2, wait=1.0):
-        f = self.app.stream.drag(x1, y1, x2, y2, .5)
+    def drag(self, x1, y1, x2, y2, wait=1.0, duration=.5):
+        f = self.app.stream.drag(x1, y1, x2, y2, duration)
         if f is None:
             raise RuntimeError('nicht mit dem iPhone verbunden')
         f.result(10)
@@ -222,34 +311,63 @@ class Navigator:
         return dict(ok=False, error=f'Modus {name!r} nicht gefunden')
 
     # ---- Brawler ------------------------------------------------------------------------
-    def _typed_tokens(self):
-        """Normalisierte Wörter im unteren Bildschirmteil (Eingabeleiste + Wortvorschlag der Tastatur); Tastenbeschriftungen fallen weg."""
-        out = []
-        for t in self.texts():
-            if t[2] < .4:
-                continue
-            w = _norm(t[0]).replace(' ', '')
-            if len(w) >= 2 and not w.isdigit() and w not in ('fren', 'en', 'fr', 'de'):
-                out.append(w)
-        return out
-
-    def _type_checked(self, query):
-        """Tippt query und prüft per Texterkennung, ob es im Suchfeld steht; bei falschem Text (das iPhone hat mal QWERTZ,
-        mal AZERTY) Feld leeren und andere Tastaturbelegung versuchen. Merkt sich die passende Belegung."""
-        want = _norm(query).replace(' ', '')
-        first = getattr(self, 'kb_layout', 'fr')
-        for layout in [first] + [l for l in ('fr', 'de', 'us') if l != first]:
-            self.app.stream.type_text(query, layout=layout).result(30)
-            time.sleep(.7)
-            toks = self._typed_tokens()
-            if want in toks:
-                self.kb_layout = layout
-                return True
-            best = max(toks, key=lambda w: difflib.SequenceMatcher(None, w, want).ratio(), default='')
-            print(f'[nav] Tastatur {layout}: {best!r} statt {want!r}', flush=True)
-            self.app.stream.clear_text(len(query) + 8).result(10)
-            time.sleep(.3)
+    def _search(self, query):
+        """Suchtext ins Suchfeld oben tippen und prüfen, dass er dort ankam. Die Tastaturbelegung des iPhones wechselt (QWERTZ/AZERTY):
+        erst die an der Leertaste abgelesene, dann die zuletzt funktionierende, dann der Rest; falsch getippter Text wird gelöscht.
+        Fällt der Fokus weg, wird das Suchfeld ein zweites Mal angetippt."""
+        for attempt in range(2):
+            self.tap(SEARCH_BTN, 1.2)
+            order = []
+            for lay in (detect_layout(self.texts()), getattr(self, 'kb_layout', None), 'de', 'fr', 'us'):
+                if lay and lay not in order:
+                    order.append(lay)
+            for layout in order:
+                self.app.stream.type_text(query, layout=layout).result(30)
+                time.sleep(.8)
+                texts = self.texts()
+                if search_shows(texts, query):
+                    self.kb_layout = layout
+                    return True
+                print(f'[nav] Tastatur {layout}: {query!r} nicht im Suchfeld (Versuch {attempt + 1})', flush=True)
+                self.app.stream.clear_text(len(query) + 8).result(10)
+                time.sleep(.3)
         return False
+
+    def _close_keyboard(self):
+        self.app.stream.type_text('\n').result(10)                  # Eingabetaste: bestätigt die Suche, egal wo das Häkchen gerade liegt
+        time.sleep(1.2)
+        for _ in range(2):                                           # Tastatur noch offen: blauen Haken drücken
+            if not keyboard_open(self.texts()):
+                break
+            self.tap(KEYBOARD_OK_SOFT, 1.2)
+
+    def _settled_texts(self, tries=3):
+        """Texte der Liste, nachdem das Blättern ausgelaufen ist (zweimal hintereinander gleiche Kartennamen)."""
+        sig = lambda ts: tuple(sorted(t[0] for t in ts if .14 < t[2] < .93))
+        texts = self.texts()
+        for _ in range(tries):
+            time.sleep(.5)
+            again = self.texts()
+            if sig(again) == sig(texts):
+                return again
+            texts = again
+        return texts
+
+    def _find_card(self, name, pages):
+        """Karte in der (gefilterten oder ganzen) Liste suchen, bei Bedarf bis zu `pages`-mal weiter nach rechts blättern."""
+        seen = None
+        for page in range(pages + 1):
+            texts = self._settled_texts()
+            hit = pick_card(texts, name)
+            if hit:
+                return hit
+            sig = tuple(sorted(t[0] for t in texts if .14 < t[2] < .93))
+            if sig == seen:                                          # Seite hat sich nicht verändert: Ende der Liste
+                return None
+            seen = sig
+            if page < pages:
+                self.drag(.86, .5, .3, .5, .6, duration=1.2)         # Raster läuft seitwärts (Spalten zu je 3 Karten): ~3 Spalten nach links; langsam, damit nichts nachrutscht
+        return None
 
     def select_brawler(self, name):
         if not self.go_lobby():
@@ -258,40 +376,37 @@ class Navigator:
         if not self.wait_screen(('brawlers',), 5):
             self.go_lobby()
             return dict(ok=False, error='Brawler-Liste nicht geöffnet')
-        self.tap(SEARCH_BTN, 1.2)
-        words = re.findall(r'[A-Za-z]+', name)                       # Satzzeichen/Ziffern lassen sich je nach Tastaturbelegung nicht sicher tippen
-        query = max(words, key=len) if words else name
-        if not self._type_checked(query):
+        searched = self._search(brawler_query(name))
+        if searched:
+            self._close_keyboard()
+        else:                                                        # Eingabe klappt nicht: Tastatur schließen, die ganze Liste durchblättern
+            print(f'[nav] Suche für {name!r} fehlgeschlagen – blättere durch die Liste', flush=True)
+            if keyboard_open(self.texts()):
+                self._close_keyboard()
+        card = self._find_card(name, pages=10 if searched else 20)
+        if not card:
             self.go_lobby()
-            return dict(ok=False, error=f'Eingabe {query!r} kam nicht richtig im Suchfeld an')
-        time.sleep(.4)
-        self.app.stream.type_text('\n').result(10)                  # Eingabetaste: bestätigt die Suche, egal wo das Häkchen gerade liegt
-        time.sleep(1.2)
-        for _ in range(2):                                           # Tastatur noch offen (Taste '123' sichtbar): blauen Haken drücken
-            if not any(t[0].strip() == '123' for t in self.texts()):
-                break
-            self.tap(KEYBOARD_OK_SOFT, 1.2)
-        self.tap(FIRST_CARD, 2.5)                                    # nach der Suche steht der Treffer als erste Karte oben links
-        if self.screen() == 'brawlers':                              # Tipp ging daneben: Karte über ihren Namen suchen
-            hit = self.find(name, region=(0, .15, 1, .62))
-            if not hit:
-                self.go_lobby()
-                return dict(ok=False, error=f'Brawler {name!r} nicht gefunden')
-            self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2 - .08), 2.5)  # Karte liegt über dem Namen
-        want = _norm(name).replace(' ', '')
-        shown = [_norm(t[0]).replace(' ', '') for t in self.texts()]
-        if not any(w and (w == want or (len(want) > 2 and want in w) or (len(want) > 3 and difflib.SequenceMatcher(None, w, want).ratio() >= .8)) for w in shown):
-            print(f'[nav] Karte {name!r} nicht eindeutig gelesen: {shown[:12]}', flush=True)
-        sel = self.find('auswahlen')                                 # "AUSWÄHLEN"
-        if not sel:
-            sel = next((t for t in self.texts() if similar('auswahlen', t[0]) or _norm(t[0]).startswith('ausw')), None)
-        if not sel:
-            shown = ' '.join(t[0] for t in self.texts())[:120]
+            return dict(ok=False, error=f'Brawler {name!r} nicht gefunden' + ('' if searched else ' (Suche nicht möglich, Liste durchblättert)'))
+        if card[5]:
             self.go_lobby()
-            return dict(ok=False, error='kein AUSWÄHLEN-Knopf (nicht freigeschaltet oder schon gewählt?)', screen=shown)
-        self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0)
+            return dict(ok=False, error=f'Brawler {name!r} ist nicht freigeschaltet')
+        self.tap((card[1] + card[3] / 2 - .06, card[2] - .07), 2.5)  # Karte liegt links über ihrem Namen
+        state = detail_state(self.texts(), name)
+        if self.screen() == 'brawlers' or not (state['select'] or state['selected'] or state['locked']):   # Tipp ging daneben
+            shown = state['title']
+            self.go_lobby()
+            return dict(ok=False, error=f'Detailseite von {name!r} nicht erreicht' + (f' (zeigt {shown!r})' if shown else ''))
+        if not state['match']:                                       # Karte wurde über ihren Namen gewählt; Titel passt nicht (z. B. Skin-Name): nur melden
+            print(f'[nav] Detailseite zeigt {state["title"]!r} statt {name!r} – mache trotzdem weiter', flush=True)
+        if state['select']:
+            sel = self.find('auswahlen') or next((t for t in self.texts() if _norm(t[0]).startswith('ausw')), None)
+            if sel:
+                self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0)
+        elif not state['selected']:
+            self.go_lobby()
+            return dict(ok=False, error='kein AUSWÄHLEN-Knopf' + (' (nicht freigeschaltet)' if state['locked'] else ''), screen=state['title'])
         back = self.go_lobby()
-        return dict(ok=back, brawler=name, **({} if back else dict(error='Lobby nach dem Auswählen nicht erreicht')))
+        return dict(ok=back, brawler=name, searched=searched, verified=state['match'], **({} if back else dict(error='Lobby nach dem Auswählen nicht erreicht')))
 
     # ---- Testspiel ----------------------------------------------------------------------
     def enter_testgame(self):
