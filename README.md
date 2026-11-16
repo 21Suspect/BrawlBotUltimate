@@ -2,6 +2,13 @@
 
 Mac-App, die den iPhone-Bildschirm per USB spiegelt und Brawl Stars automatisch spielt – ohne KI-Modell (klassische Bildverarbeitung, OpenCV/numpy, macOS-Texterkennung).
 
+## Bilder
+![Erkennung im Kampf](docs/screenshots/tracking.jpg)
+*Erkennung auf einem gespeicherten Kampfbild (Overlay ⌘O): Mauern (weiß), Tonnen (lila), Spieler (grün) und Gegner (rot) mit Trefferoval, Wege mit Abständen in Kacheln, Reichweite des Brawlers als dünne Ellipse, oben der Sicherheitsfaktor. Aus dem Bild gerendert mit denselben Erkennern wie in der App, nicht live aufgenommen – in diesem Bild werden Mitspieler und Ball nicht erkannt, und die kleine lila Fläche rechts neben dem Ball ist eine falsch erkannte Tonne.*
+
+![Bot-Fenster](docs/screenshots/settings.png)
+*Bot-Fenster (⚙︎-Knopf): Spielart, Modus, Brawler, Zielen, Trophäen-Ziel und der AN/AUS-Schalter (rot = aus, grün = an, gelb = an mit Trophäen-Ziel).*
+
 ## Ordner
 ```
 BrawlBot.app            Start per Doppelklick (kein Terminal-Fenster)
