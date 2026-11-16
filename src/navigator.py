@@ -432,6 +432,9 @@ class Navigator:
             if self.dismiss_popup():                                # Verbindungs-Hinweis liegt vor dem Bildschirm
                 tries += 1
                 continue
+            if s not in ('battle', 'match_intro', 'searching') and self.leave_result():   # Ergebnisbild (auch wenn der Klassifikator 'unbekannt' sagt)
+                tries = 0
+                continue
             if s in ('battle', 'match_intro', 'searching') and not (s == 'battle' and self.app.tracks is None):
                 return False                                    # mitten im Spiel: nicht eingreifen (ohne Spiel-HUD ist 'battle' eine Fehlerkennung, z. B. Ereignisseite)
             if s in ('daily_reward', 'reward_drop', 'event_info', 'result_rewards'):
@@ -870,23 +873,30 @@ class Navigator:
                                       dict(ergebnis=title, kämpfe_bisher=getattr(bot, 'matches', None)))
             print('Spielprotokoll (ohne Tabelle):', path.name, flush=True)
 
-    def exit_result(self, to_main=True):
+    def leave_result(self):
+        """Ergebnisbild (Sieg/Niederlage/Platz) verlassen: Statistik lesen, dann WEITER/VERLASSEN tippen, bis es weg ist. True, wenn ein
+        Ergebnisbild da war. Wird auch von go_lobby benutzt – sonst tippt go_lobby auf dem Ergebnisbild nur Zurück/Home ins Leere."""
         info = {}
         texts = self.texts()
         hit = self.end_screen(info)
-        if hit:
-            print('Ergebnis:', info.get('title'), flush=True)
-            try:
-                self.capture_stats(info.get('title'), texts)
-            except Exception as exc:                              # Protokoll ist nur eine Zugabe: nie das Verlassen verhindern
-                print(f'Statistik-Protokoll fehlgeschlagen: {type(exc).__name__}: {exc}', flush=True)
-            for k in range(4):                                    # VERLASSEN tippen, bis das Ergebnisbild weg ist
-                hit = self.end_screen()
-                if not hit:
-                    break
-                if k >= 1:                                        # Tipp kam nicht an: Touch-Verbindung neu aufbauen
-                    self.reset_touch()
-                self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2), 2.5, until=lambda: not self.end_screen())
+        if not hit:
+            return False
+        print('Ergebnis:', info.get('title'), flush=True)
+        try:
+            self.capture_stats(info.get('title'), texts)
+        except Exception as exc:                                  # Protokoll ist nur eine Zugabe: nie das Verlassen verhindern
+            print(f'Statistik-Protokoll fehlgeschlagen: {type(exc).__name__}: {exc}', flush=True)
+        for k in range(4):                                        # VERLASSEN tippen, bis das Ergebnisbild weg ist
+            hit = self.end_screen()
+            if not hit:
+                break
+            if k >= 1:                                            # Tipp kam nicht an: Touch-Verbindung neu aufbauen
+                self.reset_touch()
+            self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2), 2.5, until=lambda: not self.end_screen())
+        return True
+
+    def exit_result(self, to_main=True):
+        self.leave_result()
         ok = self.go_lobby()
         if ok and to_main and self.in_test_lobby():
             ok = self.leave_testgame()

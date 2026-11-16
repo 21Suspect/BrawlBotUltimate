@@ -448,6 +448,44 @@ class PopupFlow(unittest.TestCase):
         self.assertAlmostEqual(st['taps'][0][1], .725, delta=.03)
 
 
+class ResultScreen(unittest.TestCase):
+    """Echtes Ergebnisbild (NIEDERLAGE, Noch ein Spiel / Weiter), das der Klassifikator als 'unbekannt' meldet: go_lobby muss WEITER tippen,
+    nicht ins Leere Zurück/Home (dort blieb der Bot hängen)."""
+
+    def setUp(self):
+        p = mock.patch.object(navigator.time, 'sleep', lambda s: None)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def make(self):
+        ph = Phone()
+        st = dict(result=True, taps=[])
+        orig = ph.tap
+
+        def tap(x, y, hold=.06):
+            st['taps'].append((round(x, 2), round(y, 2)))
+            if st['result'] and abs(x - .86) < .05 and abs(y - .91) < .04:
+                st['result'] = False                       # WEITER getroffen
+            return orig(x, y, hold)
+        ph.tap = tap
+        nav = make_nav(ph)
+        nav.texts = lambda: fx('result_real_game') if st['result'] else ph.texts()
+        nav.capture_stats = lambda title, texts: False     # Statistik hier nicht Thema
+        ph.screen_key = lambda: 'unknown' if st['result'] else 'lobby'
+        return nav, st
+
+    def test_end_screen_found_on_real_page(self):
+        nav, st = self.make()
+        self.assertIsNotNone(nav.end_screen())
+
+    def test_go_lobby_taps_weiter_first(self):
+        nav, st = self.make()
+        self.assertTrue(nav.go_lobby())
+        self.assertFalse(st['result'])
+        self.assertAlmostEqual(st['taps'][0][0], .86, delta=.05)
+        self.assertNotIn(tuple(round(v, 2) for v in navigator.BACK), st['taps'])
+
+
 class BotPopup(unittest.TestCase):
     def test_bot_checks_unknown_screen_and_rate_limits(self):
         import threading
