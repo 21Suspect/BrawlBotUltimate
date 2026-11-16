@@ -308,10 +308,10 @@ class Delegate(NSObject):
                 continue
             try:
                 hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
-                self.terrain = dict(walls=scene.find_walls(small, hsv), drums=scene.find_drums(small, hsv))
+                self.terrain = scene.find_terrain(small, hsv)
                 nowb = time.monotonic()
                 prev = (self.ball_last['x'], self.ball_last['y']) if self.ball_last and nowb - self.ball_t < 1.0 else None
-                ball = scene.find_ball(small, hsv, prev)
+                ball = scene.find_ball(small, hsv, prev, flipper=(self.terrain or {}).get('map') == 'flipper')
                 if ball and self.ball_last and nowb - self.ball_t < .5:     # Ball glätten
                     for k in ('x', 'y', 'r'):
                         ball[k] = .6 * ball[k] + .4 * self.ball_last[k]

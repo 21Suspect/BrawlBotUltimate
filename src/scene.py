@@ -64,6 +64,65 @@ def find_walls(img, hsv=None):
     return polys
 
 
+def find_star_blocks(img, hsv=None):
+    """Flipper-Karte ('Pinball'): Hindernisse sind magentarote Blöcke mit gelbem Stern (Oberseite) und bernsteinfarbener Vorderseite.
+    Rückgabe wie find_walls: Liste von Umrissen (Bruchteile), Oberseite + Vorderseite. Nur Gebilde mit Stern zählen (die rosa/roten
+    Bahnen am Rand und rote Lebensbalken haben keinen)."""
+    h, w = img.shape[:2]
+    u = w / REF_W
+    if hsv is None:
+        hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    crimson = cv2.inRange(hsv, (160, 110, 100), (179, 255, 235))
+    star = cv2.inRange(hsv, (17, 200, 225), (26, 255, 255))
+    k = max(3, int(5 * u)) | 1
+    top = cv2.morphologyEx(crimson | star, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
+    top = cv2.morphologyEx(top, cv2.MORPH_OPEN, np.ones((max(3, k - 2), max(3, k - 2)), np.uint8))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(top, connectivity=8)
+    keep = np.zeros_like(top)
+    for i in range(1, n):
+        x, y, bw, bh, area = stats[i]
+        edge = y <= 1 or x <= 1 or x + bw >= w - 1
+        if bw < 30 * u or (bh < 24 * u and not edge) or bh < 10 * u or bw > 900 * u or bh > 600 * u:
+            continue
+        box = (labels[y:y + bh, x:x + bw] == i)
+        if area / float(bw * bh) < .4:
+            continue
+        stars = int((star[y:y + bh, x:x + bw] > 0)[box].sum()) / float(area)
+        reds = int((crimson[y:y + bh, x:x + bw] > 0)[box].sum()) / float(area)
+        if area < 800 * u * u or reds < .35 or not (.08 <= stars <= .5):  # Sternblock: ~65 % magentarot + ~24 % gelber Stern (gemessen); nur Rot (Bahnen,
+            continue                                                       # Figuren) oder nur Gelb (Kisten der anderen Karte) zählt nicht
+        keep[labels == i] = 255
+    fh = int(0.55 * TILE_W * w * TILE_VY)                            # Höhe der Vorderseite unter der Oberseite
+    shifted = np.zeros_like(keep)
+    shifted[fh:] = keep[:h - fh]
+    body = cv2.bitwise_or(keep, shifted)
+    cnts, _ = cv2.findContours(body, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    polys = []
+    for c in cnts:
+        if cv2.contourArea(c) < 600 * u * u:
+            continue
+        c = cv2.approxPolyDP(c, 3 * u, True)[:, 0, :]
+        cx, cy = float(c[:, 0].mean()) / w, float(c[:, 1].mean()) / h
+        if cx < .05 or cx > .95:
+            continue
+        if cy > .66 and (cx > .80 or cx < .18):                       # Bedienelemente (Joystick, Knöpfe)
+            continue
+        polys.append([(float(px) / w, float(py) / h) for px, py in c])
+    return polys
+
+
+def find_terrain(img, hsv=None):
+    """Mauern und Tonnen des Bildes. Auf der Flipper-Karte (mindestens 2 Sternblöcke) gibt es keine Tonnen: die blau/lila Flächen dort sind
+    Bodenmarkierungen und würden sonst als Tonnen erkannt."""
+    if hsv is None:
+        hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    stars = find_star_blocks(img, hsv)
+    walls = find_walls(img, hsv)
+    if len(stars) >= 2:
+        return dict(walls=walls + stars, drums=[], map='flipper')
+    return dict(walls=walls + stars, drums=find_drums(img, hsv), map='standard')
+
+
 def find_drums(img, hsv=None):
     """Blaue/lila Tonnen -> Liste von dict(x, y, rx, ry) (Standfläche-Mitte und Oval)."""
     h, w = img.shape[:2]
@@ -89,7 +148,65 @@ def find_drums(img, hsv=None):
 
 
 # ---- Ball ----------------------------------------------------------------------------------
-def find_ball(img, hsv=None, prev=None):
+BUTTON_ZONES = ((.811, .889), (.738, .753), (.678, .886))        # Gadget, Super, Hypercharge: runde Knöpfe sehen wie ein Ball aus
+BUTTON_R = .05                                                    # Radius (Bruchteil der Bildbreite)
+
+
+def _on_button(cx, cy, w, h):
+    return any(math.hypot(cx / w - bx, (cy / h - by) * h / w) < BUTTON_R for bx, by in BUTTON_ZONES)
+
+
+def find_ball_pink(img, hsv=None, prev=None):
+    """Ball der Flipper-Karte: rosa Kugel mit dunklem Rand und weißen Bögen daneben (zum Teil von Büschen verdeckt).
+    -> dict(x, y, r) oder None. Rosa Fläche H 140-172, rund (Seitenverhältnis .5-1.9), ~24-52 Pixel (bei 1448 Breite); die rosa Figuren sind größer,
+    die rosa Bahnen am Rand lang gestreckt; zusätzlich müssen weiße Bogenstücke in der Nähe liegen."""
+    h, w = img.shape[:2]
+    u = w / REF_W
+    if hsv is None:
+        hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    m = cv2.inRange(hsv, (138, 45, 150), (166, 235, 255))                 # H <= 166: die magentaroten Blockoberseiten (H ~167) gehören nicht dazu
+    white = (hsv[:, :, 1] < 45) & (hsv[:, :, 2] > 235)
+    n, _, stats, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+    best, best_score = None, 0.0
+    for i in range(1, n):
+        x, y, bw, bh, area = stats[i]
+        if not (33 * u <= bw <= 72 * u and 33 * u <= bh <= 72 * u) or not (.5 <= bw / bh <= 1.9) or area < 280 * u * u:
+            continue
+        if area / float(bw * bh) < .38:                              # (zum Teil von Büschen verdeckt: weniger gefüllt)
+            continue
+        cx, cy, r = x + bw / 2, y + bh / 2, (bw + bh) / 4
+        if _on_button(cx, cy, w, h) or (cy < .12 * h and (cx < .26 * w or cx > .70 * w)):
+            continue
+        x0, x1, y0, y1 = int(max(0, cx - 3 * r)), int(min(w, cx + 3 * r)), int(max(0, cy - 3 * r)), int(min(h, cy + 3 * r))
+        arcs = int(white[y0:y1, x0:x1].sum())
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        dd = np.hypot(xx - cx, yy - cy)
+        ring = int((hsv[y0:y1, x0:x1, 2][(dd > r * .9) & (dd < r * 1.5)] < 60).sum())
+        if ring > 120 * (r / 18.0) ** 2:                              # Kugel hat nur einen dünnen dunklen Rand; Figuren/Schatten ringsum sind viel dunkler
+            continue
+        if arcs < 25 * u * u * 4:
+            continue
+        score = min(1.0, area / (r * r * 3.0)) + min(1.0, arcs / 400.0)
+        if prev is not None:
+            d = math.hypot((cx / w - prev[0]) * w, (cy / h - prev[1]) * h) / (w * .1)
+            score += .35 * max(0.0, 1.0 - d)
+        if score > best_score:
+            best, best_score = (cx, cy, r), score
+    if best is None:
+        return None
+    return dict(x=best[0] / w, y=best[1] / h, r=best[2] / w)
+
+
+def find_ball(img, hsv=None, prev=None, flipper=None):
+    """Ball -> dict(x, y, r) oder None. flipper=True: erst die rosa Kugel der Flipper-Karte, dann der Standard-Ball; False: nur Standard-Ball
+    (auf anderen Karten gibt es rosa Figuren/Gegenstände, die sonst fälschlich als Ball gelten); None: wie True."""
+    if hsv is None:
+        hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    pink = find_ball_pink(img, hsv, prev) if flipper is not False else None
+    return pink if pink else find_ball_classic(img, hsv, prev)
+
+
+def find_ball_classic(img, hsv=None, prev=None):
     """Ball -> dict(x, y, r) oder None. Dicker schwarzer Rand + schwarze Fünfecke: dunkle Fläche von Ballgröße
     (rund, ~37-59 px bei 1448 Breite) mit hellem, wenig gesättigtem Inneren. Zwei Dunkelschwellen (V<90, V<110),
     großzügige Maße; prev=(x, y) in Bruchteilen bevorzugt Kandidaten nahe der letzten Ballposition."""
@@ -112,7 +229,7 @@ def find_ball(img, hsv=None, prev=None):
             cx, cy, r = x + bw / 2, y + bh / 2, (bw + bh) / 4
             if cy < .21 * h and (cx < .26 * w or cx > .74 * w):      # Spielstand-Symbole oben in den Ecken
                 continue
-            if cx > .80 * w and cy > .62 * h:                        # Knöpfe unten rechts
+            if (cx > .80 * w and cy > .62 * h) or _on_button(cx, cy, w, h):   # Knöpfe unten rechts, Super/Gadget
                 continue
             gy, gx = np.mgrid[y:y + bh, x:x + bw]
             inner = (gx - cx) ** 2 + (gy - cy) ** 2 <= (.8 * r) ** 2

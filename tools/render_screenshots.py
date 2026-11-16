@@ -32,8 +32,8 @@ def analyse(img, brawler='Bull'):
     res = tk.update(img, 0.0)
     res = tk.update(img, 0.05)
     hsv = tk.hsv
-    terrain = dict(walls=scene.find_walls(img, hsv), drums=scene.find_drums(img, hsv))
-    res['ball'] = scene.find_ball(img, hsv)
+    terrain = scene.find_terrain(img, hsv)
+    res['ball'] = scene.find_ball(img, hsv, flipper=terrain.get('map') == 'flipper')
     res['dist'] = scene.distances(res, w, h)
     res['paths'] = pathing.plan(terrain, res, w, h) if res['me'] else None
     if res['paths']:
