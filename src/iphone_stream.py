@@ -371,7 +371,9 @@ class PhoneStream:
         from pymobiledevice3.remote.core_device.hid_service import TouchscreenContact
         await self.server._ensure_hid()
         if not hasattr(self, '_down'):
-            self._down, self._tlock = {}, asyncio.Lock()
+            self._down = {}
+        if not hasattr(self, '_tlock'):                              # reset_hid() legt _down an, bevor je ein Touch lief: Sperre unabhängig davon anlegen
+            self._tlock = asyncio.Lock()
         async with self._tlock:
             lifted = []
             for i, p in fingers.items():
