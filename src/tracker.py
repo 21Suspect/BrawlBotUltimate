@@ -51,13 +51,15 @@ def _figure(w, h, cx_px, cy_px, bw_px):
     return dict(x=cx_px / w, y=fy / h, rx=RX * bw_px / w, ry=RY * bw_px / h, bar_x=cx_px / w, bar_y=cy_px / h)
 
 
-def _bars(img, mask, u, min_avg_dark=.4):
+def _bars(img, mask, u, min_avg_dark=.4, white=None):
     """Alle Lebensbalken einer Farbe: Liste von (x1, x2, y, hoehe) in Pixeln."""
     h, w = img.shape[:2]
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((max(2, int(3 * u)), max(3, int(5 * u))), np.uint8))
     found = []
     for x, y, bw, bh in _components(mask, 14 * u, 170 * u, 4 * u, 20 * u, 3.0, .35):
-        if y < .14 * h and (x < .16 * w or x > .84 * w):         # Porträts / Spielstand in den oberen Ecken
+        if y > .92 * h:                                          # ganz unten: Büsche/Kulisse neben dem 'Verl.'-Knopf (der selbst weiße Schrift hat)
+            continue
+        if y < .25 * h and (x < .20 * w or x > .80 * w):         # Porträts (mit blauem/rotem Rahmen und Namen darunter) / Spielstand in den oberen Ecken
             continue
         o = max(1, int(1.5 * u))
         up = img[max(0, y - 2 * o):max(1, y - o + 1), x:x + bw].max(axis=2)
@@ -75,10 +77,16 @@ def _bars(img, mask, u, min_avg_dark=.4):
         x1 = max(0, x - int(2 * u))
         if x2 - x1 > BAR_MAX_W * w:
             x2 = x1 + int(BAR_STD_W * w)
+        if white is not None:                                    # über jedem echten Balken steht die Lebenszahl (weiß mit dunklem Rand)
+            y0, y1 = max(0, int(y - 30 * u)), max(0, int(y - 2 * u))
+            if int(white[y0:y1, x1:min(w, x2)].sum()) < LABEL_MIN_WHITE:
+                continue
         found.append((x1, x2, y, bh))
     return found
 
 
+USE_RING_ONLY = False              # Figuren nur über den Bodenring: in Messungen mehr falsche (Büsche, Blockkanten) als richtige Treffer -> aus
+LABEL_MIN_WHITE = 12              # so viele weiße Pixel (Zahl/Name) müssen über einem Balken stehen, sonst ist es kein Lebensbalken (Büsche, Kulisse)
 RING_MIN_Y = .12                  # Ringe oberhalb dieser Bildhöhe (Spielstand, Porträts, Bahnen) zählen nicht
 
 
@@ -106,12 +114,14 @@ def detect(img, hsv=None):
     """Ein Bild auswerten -> dict(me, mates, enemies). Jede Figur: x, y, rx, ry, bar_x, bar_y (Bruchteile)."""
     h, w = img.shape[:2]
     u = w / REF_W
+    hsv_all = hsv if hsv is not None else cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     b, g, r = img[:, :, 0].astype(np.int16), img[:, :, 1].astype(np.int16), img[:, :, 2].astype(np.int16)
 
     # ---- Gegner: roter Balken --------------------------------------------------------------
+    white = (hsv_all[:, :, 2] >= 210) & (hsv_all[:, :, 1] <= 80)
     red = ((r > 170) & (g < 75) & (b < 120) & (r - g > 130) & (r - b > 100)).astype(np.uint8) * 255
     enemies = []
-    for x1, x2, y, bh in _bars(img, red, u):
+    for x1, x2, y, bh in _bars(img, red, u, white=white):
         bw = max(x2 - x1, BAR_MIN_W * w)
         enemies.append(_figure(w, h, (x1 + x2) / 2, y + bh / 2, bw))
 
@@ -119,7 +129,7 @@ def detect(img, hsv=None):
     blue = ((b > 200) & (g > 120) & (g < 225) & (r < 110) & (b - r > 120)).astype(np.uint8) * 255
     blue |= cv2.inRange(hsv if hsv is not None else cv2.cvtColor(img, cv2.COLOR_BGR2HSV), (84, 100, 140), (100, 215, 255))   # blassere Cyan-Töne (Mitspieler)
     mates = []
-    for x1, x2, y, bh in _bars(img, blue, u, .5):
+    for x1, x2, y, bh in _bars(img, blue, u, .5, white=white):
         bw = max(x2 - x1, BAR_MIN_W * w)
         mates.append(_figure(w, h, (x1 + x2) / 2, y + bh / 2, bw))
 
@@ -158,7 +168,7 @@ def detect(img, hsv=None):
 
     mates, enemies = merge(mates), merge(enemies)
     hsv_ = hsv if hsv is not None else cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    for kind, lst in (('mates', mates), ('enemies', enemies)):         # Figuren ohne lesbaren Balken über ihren Bodenring ergänzen
+    for kind, lst in ((('mates', mates), ('enemies', enemies)) if USE_RING_ONLY else ()):         # Figuren ohne lesbaren Balken über ihren Bodenring ergänzen
         for c in _ring_candidates(hsv_, kind, w, h):
             if any(abs(c['x'] - f['x']) < .06 and abs(c['y'] - f['y']) < .09 for f in lst):
                 continue
@@ -173,9 +183,12 @@ RING_ASPECT = 0.66                # Ringhöhe / Ringbreite (am Spiel gemessen)
 RING_HSV = {'me': ((52, 120, 148), (66, 200, 255)), 'mates': ((84, 100, 140), (100, 215, 255))}
 AMMO_MIN = 20.0                   # orange Pixel (auf 2000 px Breite bezogen) unter dem eigenen Namen für den Kampfstart
 HOLD_S = 0.35                     # verlorene Mitspieler/Gegner so lange unverändert weiter anzeigen (Bilder ohne Balken)
+DEAD_CLEAR_S = 1.0                # so lange ohne eigene Figur -> alle Gedächtnisspuren löschen
 MEMORY_S = 2.0                    # Gegner, die aus dem Blick geraten sind: so lange mit hochgerechneter Position merken (stale=True)
 PREDICT_S = 1.0                   # Hochrechnung der Bewegung höchstens so weit
 MAX_V = .6                        # größte angenommene Geschwindigkeit (Bruchteile der Bildbreite je Sekunde)
+CONFIRM_HITS = 3                  # so oft (oder 2x über CONFIRM_S) muss eine Figur gesehen werden, bevor sie erscheint
+CONFIRM_S = .12
 RING_HITS = 4                     # reine Ring-Figuren brauchen mehr Bestätigungen als Balken-Figuren
 SMOOTH = 0.65                     # Anteil der neuen Messung bei der Glättung
 KEYS = ('x', 'y', 'rx', 'ry', 'bar_x', 'bar_y')
@@ -265,7 +278,7 @@ class Tracker:
                 if dist < gate and dist < bd:
                     best, bd = j, dist
             if best is None:
-                tracks.append(dict(d, seen=now, hits=1, vx=0.0, vy=0.0, ring_only=ring_only))
+                tracks.append(dict(d, seen=now, first=now, hits=1, vx=0.0, vy=0.0, ring_only=ring_only))
                 taken.add(len(tracks) - 1)
             else:
                 t = tracks[best]
@@ -282,12 +295,13 @@ class Tracker:
         fresh, stale = [], []
         for t in tracks:
             age = now - t['seen']
-            need = RING_HITS if t.get('ring_only') else 3
-            if age <= HOLD_S and (t['seen'] == now or t['hits'] >= 3) and t['hits'] >= (need if t.get('ring_only') else 1):
+            need = RING_HITS if t.get('ring_only') else CONFIRM_HITS
+            confirmed = t['hits'] >= need or (not t.get('ring_only') and t['hits'] >= 2 and t['seen'] - t.get('first', t['seen']) >= CONFIRM_S)     # erst anzeigen, wenn mehrfach gesehen (kein Aufblitzen für ein Bild)
+            if age <= HOLD_S and confirmed:
                 fresh.append(t)
             elif age > HOLD_S and t['hits'] >= 4 and not t.get('ring_only'):
                 stale.append(t)
-        fresh.sort(key=lambda t: (t['seen'] == now, t['hits']), reverse=True)
+        fresh.sort(key=lambda t: (min(t['hits'], 20), t['seen'] == now), reverse=True)     # eingespielte Figuren vor neuen (ein Phantom darf keinen Platz stehlen)
         stale.sort(key=lambda t: t['seen'], reverse=True)
         out = [{k: t[k] for k in KEYS} for t in fresh[:cap]]
         for t in stale[:max(0, cap - len(out))]:
@@ -329,6 +343,8 @@ class Tracker:
             if s:
                 self._update_me(s, now)
         res['me'] = {k: self.me[k] for k in KEYS} if self.me is not None and now - self.me_seen < .6 else None
+        if now - self.me_seen > DEAD_CLEAR_S:                   # Figur lange weg (tot, Respawn-Anzeige): keine Geister aus dem Gedächtnis zeigen
+            self.tracks = {'mates': [], 'enemies': []}
         res['mates'] = self._assoc('mates', det['mates'], now, w, h, 2)
         res['enemies'] = self._assoc('enemies', det['enemies'], now, w, h, 3)
         return res

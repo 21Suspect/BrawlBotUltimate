@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -69,9 +70,18 @@ class EnemyMemory(unittest.TestCase):
 
 
 class RingOnly(unittest.TestCase):
-    def test_mate_with_empty_bar_found_by_ring(self):
+    """Ring-Figuren sind abgeschaltet (USE_RING_ONLY): in Messungen mehr Büsche/Blockkanten als echte Figuren."""
+
+    def test_disabled_by_default(self):
         img = cv2.imread(str(FIX / 'flipper_battle.jpg'))
         d = tracker.detect(img)
+        self.assertFalse(tracker.USE_RING_ONLY)
+        self.assertFalse(any(m.get('ring_only') for m in d['mates'] + d['enemies']))
+
+    def test_mate_with_empty_bar_found_by_ring_when_enabled(self):
+        img = cv2.imread(str(FIX / 'flipper_battle.jpg'))
+        with mock.patch.object(tracker, 'USE_RING_ONLY', True):
+            d = tracker.detect(img)
         ring = [m for m in d['mates'] if m.get('ring_only')]
         self.assertTrue(any(abs(m['x'] * 1448 - 587) < 25 and abs(m['y'] * 664 - 258) < 25 for m in ring), d['mates'])
 
@@ -87,6 +97,64 @@ class RingOnly(unittest.TestCase):
         img = np.zeros((664, 1448, 3), np.uint8)
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
         self.assertEqual(tracker._ring_candidates(hsv, 'enemies', 1448, 664), [])
+
+
+class RealFrames(unittest.TestCase):
+    """Echte Spielbilder, auf denen das Tracking früher Figuren erfand (Bildfolgen aus der App, logs/burst)."""
+
+    def detect(self, name):
+        img = cv2.imread(str(FIX / name))
+        return tracker.detect(img), img.shape
+
+    def test_hud_portrait_frame_is_not_a_teammate(self):
+        d, (h, w, _) = self.detect('track_hud_portrait.jpg')       # blauer Rahmen des Gegner-Porträts oben rechts hielt als Balken her
+        self.assertTrue(all(m['x'] < .85 or m['bar_y'] > .25 for m in d['mates']), d['mates'])
+        self.assertLessEqual(len(d['mates']), 2)
+        self.assertEqual(len(d['enemies']), 0)
+
+    def test_bushes_and_leave_button_at_bottom_are_not_teammates(self):
+        d, (h, w, _) = self.detect('track_bushes_bottom.jpg')      # Büsche unten (blaugrün) + weißer 'Verl.'-Knopf
+        self.assertEqual(len(d['mates']), 1)
+        m = d['mates'][0]
+        self.assertAlmostEqual(m['x'] * w, 688, delta=25)           # 'Bot 4 7400'
+        self.assertLess(m['bar_y'] * h, .92 * h)
+        self.assertEqual(len(d['enemies']), 1)                      # Gegner oben ('6600')
+
+    def test_normal_frame_finds_real_figures(self):
+        d, (h, w, _) = self.detect('track_normal.jpg')
+        self.assertIsNotNone(d['me'])
+        self.assertEqual(len(d['mates']), 1)
+        self.assertGreaterEqual(len(d['enemies']), 1)
+
+    def test_new_track_not_shown_for_a_single_frame(self):
+        img = cv2.imread(str(FIX / 'track_normal.jpg'))
+        t = tracker.Tracker()
+        t.battle, t.streak = True, 2                               # Kampf läuft schon (Munition im Bild reicht sonst nicht zum Start)
+        r1 = t.update(img, 0.0)                                    # erste Sichtung
+        self.assertEqual((len(r1['mates']), len(r1['enemies'])), (0, 0))
+        t.update(img, .05)
+        r3 = t.update(img, .10)                                    # dritte Sichtung: jetzt bestätigt
+        self.assertEqual(len(r3['mates']), 1)
+        self.assertGreaterEqual(len(r3['enemies']), 1)
+
+    def test_no_ghosts_while_dead(self):
+        good = cv2.imread(str(FIX / 'track_normal.jpg'))
+        dead = cv2.imread(str(FIX / 'track_dead.jpg'))
+        t = tracker.Tracker()
+        t.battle, t.streak = True, 2
+        for i in range(6):
+            t.update(good, i * .05)
+        self.assertEqual(len(t.update(good, .3)['mates']), 1)
+        res = None
+        for i in range(8):                                         # Respawn-Anzeige, Figur nicht zu sehen
+            res = t.update(dead, .5 + i * .2)
+        self.assertIsNone(res['me'])
+        self.assertEqual((res['mates'], res['enemies']), ([], []))
+
+    def test_hud_exclusion_zone(self):
+        d, _ = self.detect('track_hud_portrait.jpg')
+        for m in d['mates'] + d['enemies']:
+            self.assertFalse(m['bar_y'] < .25 and (m['bar_x'] < .20 or m['bar_x'] > .80))
 
 
 class TerrainMem(unittest.TestCase):

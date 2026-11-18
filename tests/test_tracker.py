@@ -7,8 +7,10 @@ from tests.helpers import ROOT  # noqa: F401
 import tracker
 
 
-def frame_with_bar(color, x=900, y=500, w=2000, h=920, bw=84, bh=9):
+def frame_with_bar(color, x=900, y=500, w=2000, h=920, bw=84, bh=9, label=True):
     img = np.full((h, w, 3), 100, np.uint8)
+    if label:                                                          # Lebenszahl (weiß) über dem Balken, wie im Spiel
+        cv2.rectangle(img, (x + 10, y - 26), (x + 70, y - 8), (255, 255, 255), -1)
     cv2.rectangle(img, (x - 3, y - 3), (x + bw + 3, y + bh + 3), (20, 20, 20), -1)     # dunkler Rand
     cv2.rectangle(img, (x, y), (x + bw, y + bh), color, -1)
     return img

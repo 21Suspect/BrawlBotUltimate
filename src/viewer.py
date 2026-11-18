@@ -436,6 +436,20 @@ class Delegate(NSObject):
             return dict(ok=True, total=list(self.motion.total), me=me and [me['x'], me['y']], t=time.monotonic(), battle=self.tracks is not None)
         if cmd == 'steps':                                            # Entwicklungshilfe: Zeitprotokoll der letzten Navigations-Schritte
             return dict(ok=True, steps=getattr(self.navigator, 'steps', []))
+        if cmd == 'burst':                                            # Entwicklungshilfe: jedes neue Analysebild (so schnell wie die App es sieht) als JPEG sichern -> Tracking offline prüfen
+            import cv2
+            folder = Path(msg.get('dir') or (LOGS / 'burst' / time.strftime('%H%M%S')))
+            folder.mkdir(parents=True, exist_ok=True)
+            n, k, t0, prev, secs, every = 0, 0, time.monotonic(), None, float(msg.get('secs', 10)), max(1, int(msg.get('every', 1)))
+            while time.monotonic() - t0 < secs and n < int(msg.get('max', 400)):
+                cur = self.last_small
+                if cur is not None and cur is not prev:
+                    prev, k = cur, k + 1
+                    if k % every == 0:                                       # every=3: jedes dritte neue Bild (längere Zeitspanne bei gleicher Bildzahl)
+                        cv2.imwrite(str(folder / f'{n:04d}_{int((time.monotonic() - t0) * 1000):06d}.jpg'), cur, [cv2.IMWRITE_JPEG_QUALITY, 88])
+                        n += 1
+                time.sleep(.005)
+            return dict(ok=True, dir=str(folder), frames=n)
         if cmd == 'motion':                                           # Entwicklungshilfe: Bildveränderung je Bild über `secs` Sekunden (für die Wartezeiten des Navigators)
             import navigator
             t0, prev, out = time.monotonic(), self.last_small, []
