@@ -321,7 +321,7 @@ class Tracker:
         det = detect(img, hsv)
         if det['green_frac'] > GREEN_MAX:                       # grünes Belohnungsbild: sofort kein Kampf mehr (nicht erst nach `hold_s`)
             self.streak, self.battle = 0, False
-        if det['me'] and (self.battle or det['me']['ammo'] >= AMMO_MIN):   # Kampfstart: Name UND orange Munitionsbalken darunter
+        if det['me'] and (self.battle or det['me']['ammo'] >= AMMO_MIN):   # Kampfstart: Name UND orange Munitionsbalken darunter (Menü-Bilder fängt die Bildschirmerkennung in viewer.classify_screen ab)
             self.streak += 1
             self.last_me = now
         elif det['me'] and self.battle:
