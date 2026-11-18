@@ -314,8 +314,8 @@ class Delegate(NSObject):
                 continue
             try:
                 hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
-                self.terrain = self.terrain_mem.update(small, hsv)
-                self.motion.update(small)                          # Eigenbewegung (Hintergrundverschiebung) mitzählen
+                dx, dy, _resp = self.motion.update(small)          # Eigenbewegung (Hintergrundverschiebung) mitzählen
+                self.terrain = self.terrain_mem.update(small, hsv, shift=(dx, dy), occ=scene.occlusion_boxes(self.tracks))   # verdeckte Mauern aus dem vorigen Bild ergänzen
                 self.motion_t = time.monotonic()
                 nowb = time.monotonic()
                 prev = (self.ball_last['x'], self.ball_last['y']) if self.ball_last and nowb - self.ball_t < 1.0 else None
@@ -639,6 +639,8 @@ class Delegate(NSObject):
                         small_tag(f'{dd:.1f}', tx, ty, 26, NSColor.whiteColor().CGColor(),
                                   NSColor.colorWithCalibratedWhite_alpha_(0, .65).CGColor())
             for kind, f in figures(tr):
+                if f.get('stale'):                                   # nur gemerkt/hochgerechnet (siehe tracker.MEMORY_S): nicht als echte Figur zeichnen
+                    continue
                 c = FIGURE_RGB[kind]
                 cx, cy = x0 + f['x'] * pw, y0 + (1 - f['y']) * ph          # Mittelpunkt der Standfläche
                 rx, ry = max(f['rx'] * pw, 4), max(f['ry'] * ph, 3)         # ovale Trefferfläche

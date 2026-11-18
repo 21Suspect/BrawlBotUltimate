@@ -174,6 +174,52 @@ class TerrainMem(unittest.TestCase):
         mem.reset()
         self.assertIsNone(mem.kind)
 
+    def test_walls_hidden_by_name_tag_are_filled_from_previous_frame(self):
+        img = cv2.imread(str(FIX / 'flipper_battle.jpg'))
+        covered = img.copy()
+        cv2.rectangle(covered, (360, 410), (470, 445), (255, 255, 255), -1)        # Namens-/Lebensblock über einem Mauerblock
+        occ = [(360 / 1448, 400 / 664, 470 / 1448, 450 / 664)]
+
+        def cover(terrain):
+            m = scene.raster_polys(terrain['walls'], 1448, 664)
+            return float((m[420:440, 380:450] > 0).mean())
+        mem = scene.TerrainMemory()
+        mem.update(img)
+        filled = mem.update(covered, occ=occ)
+        self.assertGreater(cover(filled), .8)
+        plain = scene.TerrainMemory()
+        plain.update(img)
+        self.assertLess(cover(plain.update(covered)), .2)                   # ohne Bereichsangabe fehlt der Block
+
+    def test_fill_follows_camera_shift(self):
+        img = cv2.imread(str(FIX / 'flipper_battle.jpg'))
+        M = np.float32([[1, 0, 20], [0, 1, 0]])
+        moved = cv2.warpAffine(img, M, (1448, 664), borderMode=cv2.BORDER_REPLICATE)
+        cv2.rectangle(moved, (380, 410), (490, 445), (255, 255, 255), -1)          # Block (395,434) liegt jetzt um 20 px weiter rechts
+        mem = scene.TerrainMemory()
+        mem.update(img)
+        t = mem.update(moved, shift=(20.0, 0.0), occ=[(380 / 1448, 400 / 664, 490 / 1448, 450 / 664)])
+        m = scene.raster_polys(t['walls'], 1448, 664)
+        self.assertGreater(float((m[420:440, 400:470] > 0).mean()), .7)
+
+    def test_no_fill_on_dark_frames_or_without_previous(self):
+        img = cv2.imread(str(FIX / 'flipper_battle.jpg'))
+        mem = scene.TerrainMemory()
+        t = mem.update(img, occ=[(.2, .5, .4, .7)])                       # erstes Bild: nichts zu ergänzen
+        self.assertEqual(len(t['walls']), len(scene.find_terrain(img)['walls']))
+        dark = (img * .1).astype(np.uint8)
+        t2 = mem.update(dark, occ=[(.2, .5, .4, .7)])
+        self.assertIsInstance(t2['walls'], list)
+
+    def test_occlusion_boxes(self):
+        tr = dict(me=dict(bar_x=.5, bar_y=.4), mates=[dict(bar_x=.2, bar_y=.6)], enemies=[dict(bar_x=.8, bar_y=.3)])
+        boxes = scene.occlusion_boxes(tr)
+        self.assertEqual(len(boxes), 3)
+        for b in boxes:
+            self.assertLess(b[0], b[2])
+            self.assertLess(b[1], b[3])
+        self.assertEqual(scene.occlusion_boxes(None), [])
+
     def test_standard_map_not_flagged_flipper(self):
         img = np.full((664, 1448, 3), (70, 140, 60), np.uint8)
         mem = scene.TerrainMemory()

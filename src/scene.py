@@ -314,6 +314,44 @@ def safety(dist_mates, dist_enemies, hp=None):
     return 100.0 * (1 - danger) * base
 
 
+def raster_polys(polys, w=362, h=166):
+    """Umrisse (Bruchteile) -> Maske (h, w) uint8 0/255."""
+    m = np.zeros((h, w), np.uint8)
+    for poly in polys:
+        if len(poly) >= 3:
+            cv2.fillPoly(m, [np.array([[p[0] * w, p[1] * h] for p in poly], np.int32)], 255)
+    return m
+
+
+def mask_polys(mask, min_area=12):
+    """Maske -> Umrisse (Bruchteile)."""
+    h, w = mask.shape[:2]
+    cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    out = []
+    for c in cnts:
+        if cv2.contourArea(c) < min_area:
+            continue
+        c = cv2.approxPolyDP(c, 1.2, True)[:, 0, :]
+        if len(c) >= 3:
+            out.append([(float(x) / w, float(y) / h) for x, y in c])
+    return out
+
+
+def occlusion_boxes(tr):
+    """Bildbereiche, die Name/Lebensbalken/Zahlen verdecken (Bruchteile x0, y0, x1, y1): über dem eigenen Spieler (Name, Leben, Munition) und
+    über jedem Mitspieler/Gegner (Zahl + Balken). Dahinter liegende Mauern sieht der Erkenner dort nicht."""
+    boxes = []
+    me = (tr or {}).get('me')
+    if me:
+        boxes.append((me['bar_x'] - .06, me['bar_y'] - .075, me['bar_x'] + .06, me['bar_y'] + .06))
+    for kind in ('mates', 'enemies'):
+        for f in (tr or {}).get(kind) or []:
+            boxes.append((f['bar_x'] - .04, f['bar_y'] - .07, f['bar_x'] + .04, f['bar_y'] + .025))
+    return boxes
+
+
+
+
 class TerrainMemory:
     """Gelände über mehrere Bilder: die Kartenart wird per Abstimmung bestimmt und bleibt für den ganzen Kampf (kein Hin- und Herspringen zwischen
     'flipper' und 'standard' auf dunklen Respawn-Bildern). Auf Bildern, die nicht zur festgestellten Karte passen (z. B. violett abgedunkelt nach dem
@@ -329,8 +367,40 @@ class TerrainMemory:
         self.votes = []
         self.kind = None
         self.last = None
+        self.prev_mask = None
 
-    def update(self, img, hsv=None):
+    def update(self, img, hsv=None, shift=None, occ=None):
+        """shift = (dx, dy) Hintergrundverschiebung seit dem vorigen Bild in Bildpunkten (motion.py), occ = verdeckte Bereiche (occlusion_boxes):
+        dort wird die Mauermaske des vorigen Bildes (um shift verschoben) übernommen – Name/Lebensbalken des Spielers verdecken sonst Mauern darüber."""
+        t = self._update_kind(img, hsv)
+        return self._fill_occluded(t, img, shift, occ)
+
+    def _fill_occluded(self, t, img, shift, occ):
+        H, W = img.shape[:2]
+        mw, mh = 362, 166
+        cur = raster_polys(t['walls'], mw, mh)
+        prev = self.prev_mask
+        out_walls = t['walls']
+        if prev is not None and occ and not self.dark_frame(img):
+            dx, dy = (shift or (0.0, 0.0))
+            M = np.float32([[1, 0, dx * mw / W], [0, 1, dy * mh / H]])
+            moved = cv2.warpAffine(prev, M, (mw, mh), flags=cv2.INTER_NEAREST)
+            om = np.zeros((mh, mw), np.uint8)
+            for x0, y0, x1, y1 in occ:
+                cv2.rectangle(om, (int(max(0, x0) * mw), int(max(0, y0) * mh)), (int(min(1, x1) * mw), int(min(1, y1) * mh)), 255, -1)
+            fill = cv2.bitwise_and(cv2.bitwise_and(moved, om), cv2.bitwise_not(cur))
+            fill = cv2.morphologyEx(fill, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+            if fill.any():
+                out_walls = t['walls'] + mask_polys(fill)
+                cur = cv2.bitwise_or(cur, fill)
+        self.prev_mask = cur
+        return dict(t, walls=out_walls)
+
+    @staticmethod
+    def dark_frame(img):
+        return float(img.mean()) < 40
+
+    def _update_kind(self, img, hsv=None):
         t = find_terrain(img, hsv)
         self.votes = (self.votes + [t['map']])[-self.VOTES:]
         if self.kind is None and self.votes.count('flipper') >= self.NEED:
