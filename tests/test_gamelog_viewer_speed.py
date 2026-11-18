@@ -144,12 +144,12 @@ class SpeedTool(unittest.TestCase):
             copy = Path(tmp) / 'brawlers.json'
             shutil.copy(brawlers.PATH, copy)
             with mock.patch.object(brawlers, 'PATH', copy):
-                ms.store({'Kaze': 4.1234, 'Fantasie': 3.0, 'Bolt': None})
+                ms.store({'Kaze': 4.1234, 'Fantasie': 3.0, 'Najia': None})
             data = json.loads(copy.read_text())['brawlers']
             self.assertEqual(data['kaze']['speed'], 4.12)
             self.assertEqual(data['kaze']['sources']['speed'], 'game')
             self.assertNotIn('fantasie', data)
-            self.assertIsNone(data['bolt'].get('speed'))
+            self.assertIsNone(data['najia'].get('speed'))
 
 
 if __name__ == '__main__':
