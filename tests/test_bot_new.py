@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -267,21 +268,33 @@ class GameSummary(unittest.TestCase):
             self.assertEqual(meta['game_id'], info['id'])
             self.assertEqual(len(rows), 1)
 
-    def test_deaths_counted_when_figure_returns_after_gap(self):
+    def test_death_counted_only_with_respawn_overlay(self):
         b, app = make_bot()
+        overlay = [False]
+        app.navigator = types.SimpleNamespace(lock=__import__('threading').Lock(),
+                                              texts=lambda: [('Zurück in:', .4, .3, .2, .05)] if overlay[0] else [('Bot 3', .1, .1, .1, .05)])
         clock = [100.0]
         with mock.patch.object(bot.time, 'monotonic', lambda: clock[0]), contextlib.redirect_stdout(io.StringIO()):
             app.tracks = tracks(ME, ball=ball_at(ME, 0, -5))
             b._play()
-            app.tracks = tracks(None)
+            app.tracks = tracks(None)                                  # Figur nicht erkannt, aber kein Respawn-Hinweis: kein Tod
+            for _ in range(8):
+                clock[0] += 1.0
+                b._play()
+            self.assertEqual(b.game['deaths'], 0)
+            overlay[0] = True                                          # jetzt 'Zurück in: 5'
+            for _ in range(6):
+                clock[0] += 1.0
+                b._play()
+            self.assertEqual(b.game['deaths'], 1)                      # nur einmal je Leben
+            app.tracks = tracks(ME, ball=ball_at(ME, 0, -5))           # wieder da
             clock[0] += 1.0
             b._play()
-            clock[0] += 6.0
-            b._play()
-            app.tracks = tracks(ME, ball=ball_at(ME, 0, -5))
-            clock[0] += .5
-            b._play()
-        self.assertEqual(b.game['deaths'], 1)
+            app.tracks = tracks(None)
+            for _ in range(4):
+                clock[0] += 1.0
+                b._play()
+        self.assertEqual(b.game['deaths'], 2)                          # zweites Leben, Hinweis noch sichtbar
 
     def test_score_read_and_used_as_lead(self):
         b, app = make_bot()

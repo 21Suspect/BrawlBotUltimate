@@ -268,7 +268,7 @@
    "name": "Bolt",
    "range": 4,
    "over_walls": false,
-   "speed": 2.04,
+   "speed": 1.6,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -341,7 +341,7 @@
    "name": "Bull",
    "range": 5.33,
    "over_walls": false,
-   "speed": 1.67,
+   "speed": 1.4,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -462,7 +462,7 @@
    "name": "Charlie",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.2,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -472,7 +472,8 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "game"
    },
    "hp": 7400,
    "damage": 1600,
@@ -1232,7 +1233,7 @@
    "name": "Jessie",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 1.98,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1242,7 +1243,8 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "game"
    },
    "hp": 6600,
    "damage": 2120,
@@ -1278,7 +1280,7 @@
    "name": "Kaze",
    "range": 6.67,
    "over_walls": false,
-   "speed": 5.18,
+   "speed": 2.06,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2502,7 +2504,7 @@
    "name": "Willow",
    "range": 7.33,
    "over_walls": true,
-   "speed": null,
+   "speed": 1.7,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2512,7 +2514,8 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "game"
    },
    "hp": 7200,
    "damage": 2400,

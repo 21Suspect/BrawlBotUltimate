@@ -22,6 +22,7 @@ import control                                                     # noqa: E402
 import motion                                                      # noqa: E402
 
 W, H = 1448.0, 664.0
+MAX_PLAUSIBLE = 8.0                                                # Kacheln/s: schneller läuft kein Brawler, darüber ist es ein Messfehler
 DIRS = ((0.0, -1.0), (1.0, -1.0), (-1.0, -1.0))                     # nach oben, schräg rechts/links (Spawn liegt unten)
 
 
@@ -38,17 +39,45 @@ def speed_from_samples(a, b):
     return math.hypot(tx, ty) / dt
 
 
-def measure_current(dirs=DIRS, run=1.4, settle=.5):
-    """Läuft im aktuellen Kampf: pro Richtung messen, das beste (nicht an Wand gestoppte) Ergebnis nehmen."""
+def speed_from_series(samples, lo=.5, hi=1.2):
+    """Zeitreihe von 'world'-Antworten -> Kacheln/s. Robuste Steigung der Weltposition (Theil-Sen): Median der Geschwindigkeiten über alle Paare von
+    Messungen im Abstand lo..hi Sekunden, getrennt für x und y (Kacheln). Einzelne Messfehler und kurze Wandstopps verschieben den Median kaum.
+    None, wenn zu wenig Messungen mit Figur."""
+    pts = [x for x in samples if x.get('me')]
+    sx, sy = [], []
+    for i, a in enumerate(pts):
+        for b in pts[i + 1:]:
+            dt = b['t'] - a['t']
+            if dt < lo:
+                continue
+            if dt > hi:
+                break
+            dx = (b['me'][0] - a['me'][0]) * W - (b['total'][0] - a['total'][0])
+            dy = (b['me'][1] - a['me'][1]) * H - (b['total'][1] - a['total'][1])
+            tx, ty = motion.to_tiles(dx, dy, W)
+            sx.append(tx / dt)
+            sy.append(ty / dt)
+    if len(sx) < 6:
+        return None
+    sx.sort()
+    sy.sort()
+    v = math.hypot(sx[len(sx) // 2], sy[len(sy) // 2])
+    return v if v <= MAX_PLAUSIBLE else None
+
+
+def measure_current(dirs=DIRS, run=2.0, settle=.4, hz=8):
+    """Läuft im aktuellen Kampf: pro Richtung `run` s lang die Weltposition abtasten, das beste Ergebnis nehmen."""
     best = None
     for d in dirs:
         control.send({'cmd': 'move', 'dx': d[0], 'dy': d[1]})
         time.sleep(settle)                                         # Anlaufen
-        a = control.send({'cmd': 'world'})
-        time.sleep(run)
-        b = control.send({'cmd': 'world'})
+        series = []
+        end = time.monotonic() + run
+        while time.monotonic() < end:
+            series.append(control.send({'cmd': 'world'}))
+            time.sleep(1.0 / hz)
         control.send({'cmd': 'stop'})
-        v = speed_from_samples(a, b)
+        v = speed_from_series(series)
         if v is not None and (best is None or v > best):
             best = v
         time.sleep(.3)

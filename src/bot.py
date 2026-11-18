@@ -62,6 +62,7 @@ class BotRunner:
         self._cmd_since = None
         self._pass = None
         self._me_lost_t = None
+        self._death_seen, self._death_chk = False, 0.0
         self._recoveries = []
         self.ready = None
         self.game = dict(id='-', start='', files=[], presses=collections.Counter(), passes=dict(tried=0, ok=0, lost=0), stuck=0, deaths=0, score=[None, None], brawler=None)
@@ -298,6 +299,7 @@ class BotRunner:
         self._pass = None
         self._wp.clear()
         self._me_lost_t = None
+        self._death_seen = False
         self.rec.close()
 
     def game_summary(self):
@@ -344,6 +346,20 @@ class BotRunner:
         if len(self._recoveries) >= 3:
             self.stop('Eingabe fällt aus (Touch dreimal neu aufgebaut)')
         return True
+
+    def _count_death(self, now):
+        """Tod = Einblendung 'Zurück in: n' (Respawn). Nur dann gezählt, nicht schon, wenn die Figur kurz nicht erkannt wird (Texterkennung höchstens 1x/s)."""
+        nav = getattr(self.app, 'navigator', None)
+        if self._death_seen or nav is None or now - self._death_chk < 1.0 or self._me_lost_t is None or now - self._me_lost_t < .8:
+            return
+        self._death_chk = now
+        try:
+            texts = nav.texts()
+        except Exception:
+            return
+        if any('zuruck in' in navigator._norm(t[0]) for t in texts):
+            self.game['deaths'] += 1
+            self._death_seen = True
 
     def _update_score(self, now):
         img = getattr(self.app, 'last_small', None)
@@ -465,10 +481,10 @@ class BotRunner:
         if not tr or not tr.get('me'):                               # tot/Wiedereinstieg: Verlauf bleibt erhalten
             if self._me_lost_t is None:
                 self._me_lost_t = now
+            self._count_death(now)
             return
-        if self._me_lost_t is not None and now - self._me_lost_t > 3.0:
-            self.game['deaths'] += 1                                 # Figur war länger weg und ist wieder da: gestorben und neu gestartet
         self._me_lost_t = None
+        self._death_seen = False
         self._update_score(now)
         terrain = self.app.terrain
         cfg = self.effective_cfg()                                   # Reichweite/Wandflug/Leben des echten Brawlers

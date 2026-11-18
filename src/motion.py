@@ -12,6 +12,7 @@ import scene
 
 SMALL = (362, 166)                      # Arbeitsgröße (1448x664 / 4)
 FIELD = (.12, .14, .88, .72)            # x0, y0, x1, y1 des ausgewerteten Bereichs (Bruchteile)
+MAX_STEP = (.08, .12)                   # größte plausible Verschiebung zwischen zwei Bildern (Bruchteile von Breite/Höhe); mehr = Ausreißer/Szenenwechsel
 MIN_RESPONSE = .12                      # darunter ist die Messung unsicher (zu wenig Struktur / zu viel Bewegung im Bild)
 
 
@@ -53,7 +54,7 @@ class MotionEstimator:
         self.n_total += 1
         fx, fy = w / SMALL[0], h / SMALL[1]                                   # Arbeitsgröße -> Vollbild
         dx, dy = sx * fx, sy * fy
-        if resp < MIN_RESPONSE or abs(dx) > .25 * w or abs(dy) > .25 * h:    # unsicher oder Szenenwechsel
+        if resp < MIN_RESPONSE or abs(dx) > MAX_STEP[0] * w or abs(dy) > MAX_STEP[1] * h:    # unsicher oder Szenenwechsel
             self.last = (0.0, 0.0, resp)
             return self.last
         self.total[0] += dx
