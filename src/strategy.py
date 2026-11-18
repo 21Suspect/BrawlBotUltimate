@@ -163,7 +163,10 @@ class Strategy:
         n = math.hypot(ax, ay) or 1.0
         ax, ay = ax / n, ay / n
         px, py = -ay, ax                                     # quer zur Angriffsrichtung
+        classic = bool(cfg.get('classic'))                    # Vergleichsmodus: Taktik wie vor den Änderungen (feste Schwellen, kein Rückzug/Halten/Drehlimit, keine gemerkten Gegner)
         enemies = tr.get('enemies') or []
+        if classic:
+            enemies = [e for e in enemies if not e.get('stale')]
         mates = tr.get('mates') or []
         ball = tr.get('ball')
         mask = self._walls(terrain)
@@ -188,10 +191,12 @@ class Strategy:
         frag = min(1.0, max(0.0, (8000 - pool) / 4000.0))
         hp_flee = .30 + .15 * frag + (.07 if lead >= 1 else 0) - (.05 if lead <= -1 else 0)       # in Führung nichts riskieren, im Rückstand mehr wagen
         safety_flee = .25 + .10 * frag + (.05 if lead >= 1 else 0)
+        if classic:
+            hp_flee, safety_flee = .35, .25
         hp_low = (tr.get('hp') is not None and tr['hp'] < hp_flee)
         near_e = [x for x in ev if x[0] < 7.0]
         near_m = [md for md in (math.hypot(*tile_vec(me, m)) for m in mates) if md < 7.0]
-        outnumbered = len(near_e) >= 2 and len(near_e) > len(near_m) + 1 and not hp_low
+        outnumbered = len(near_e) >= 2 and len(near_e) > len(near_m) + 1 and not hp_low and not classic
 
         # Wer hat den Ball? Gegner "trägt", wenn er am Ball klebt und näher dran ist als ich; Mitspieler ebenso (und kein Gegner in der Nähe).
         carrier = None
@@ -205,7 +210,7 @@ class Strategy:
                 mate_carries = True
         want = dest = None
 
-        holding = lambda mode: self.hold_mode == mode and now < self.hold_until and not carry
+        holding = lambda mode: self.hold_mode == mode and now < self.hold_until and not carry and not classic
         flee_now = near_d < 6.5 and ((safety is not None and safety < safety_flee) or hp_low) and not carry
         if holding('flucht') and near_d < 8.5:
             flee_now = True
@@ -288,9 +293,9 @@ class Strategy:
                 mv = tile_vec(me, m)
                 md = math.hypot(*mv)
                 back = max(0.0, -(mv[0] * ax + mv[1] * ay))      # Kacheln hinter mir (Richtung eigenes Tor)
-                if back > PASS_BACK_MAX:
+                if back > PASS_BACK_MAX and not classic:
                     continue
-                cands.append((md + 2.0 * back, md, mv, m))      # nächster Mitspieler, Rückpässe werden bestraft
+                cands.append((md if classic else md + 2.0 * back, md, mv, m))      # nächster Mitspieler, Rückpässe werden bestraft
             for _sc, md, mv, m in sorted(cands, key=lambda c: c[0]):
                 if PASS_MIN <= md <= prange and (over or not self.blocked(mask, me, mv, md)):
                     out['shoot'], out['passing'], out['pass_to'] = mv, True, (round(m['x'], 3), round(m['y'], 3))
@@ -313,7 +318,7 @@ class Strategy:
         if want is not None and math.hypot(*want) > 1e-3:
             out['move'] = self.steer(mask, me, want, dest, terrain, now, full=out['why'] == 'sichtlinie')
         out['dest'] = dest
-        if out['move'] is not None:
+        if out['move'] is not None and not classic:
             out['move'] = self._limit_turn(out['move'], now, out['why'])
         else:
             self.prev_dir = None

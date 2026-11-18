@@ -171,6 +171,27 @@ class FleeHold(unittest.TestCase):
         self.assertGreater(d['move'][1], 0)
 
 
+class ClassicMode(unittest.TestCase):
+    """cfg['classic']: Taktik wie vor den Änderungen (zum Vergleichen)."""
+
+    def test_no_retreat_no_stale_no_turn_limit(self):
+        enemies = [at(ME, 0, -4), at(ME, 2, -4), at(ME, -2, -4)]
+        d = decide(tracks(ME, enemies=enemies, hp=.8), cfg=dict(brawler='bull', classic=True))
+        self.assertNotEqual(d['why'], 'rückzug')
+        d = decide(tracks(ME, enemies=[dict(at(ME, 0, -3), stale=True)], hp=.2), cfg=dict(brawler='bull', classic=True))
+        self.assertNotEqual(d['why'], 'flucht')                                   # gemerkte Gegner existieren im Vergleichsmodus nicht
+        st = strategy.Strategy()
+        st.decide(tracks(ME, ball=ball_at(ME, 0, -6)), None, dict(brawler='bull', classic=True), 100.0, 80.0)
+        d = st.decide(tracks(ME, ball=ball_at(ME, 0, 6)), None, dict(brawler='bull', classic=True), 100.07, 80.0)
+        self.assertGreater(d['move'][1], 0)                                       # sofort umgedreht
+
+    def test_fixed_flee_threshold(self):
+        d = decide(tracks(ME, enemies=[at(ME, 0, -3)], hp=.40), cfg=dict(brawler='nani', classic=True))
+        self.assertNotEqual(d['why'], 'flucht')                                   # neue Taktik würde bei Nani (zerbrechlich) hier fliehen
+        d = decide(tracks(ME, enemies=[at(ME, 0, -3)], hp=.30), cfg=dict(brawler='nani', classic=True))
+        self.assertEqual(d['why'], 'flucht')
+
+
 class LeadContext(unittest.TestCase):
     def test_ctx_optional_and_none_lead(self):
         d = strategy.Strategy().decide(tracks(ME, ball=ball_at(ME, 0, -4)), None, dict(brawler='bull'), 1.0, 80.0)
