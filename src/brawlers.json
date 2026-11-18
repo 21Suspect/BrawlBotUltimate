@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-16",
+ "updated": "2026-11-18",
  "brawlers": {
   "8-bit": {
    "name": "8-Bit",
@@ -268,7 +268,7 @@
    "name": "Bolt",
    "range": 4,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.04,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -278,7 +278,8 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "game"
    },
    "hp": 10000,
    "damage": 2960,
@@ -340,7 +341,7 @@
    "name": "Bull",
    "range": 5.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 1.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -350,7 +351,8 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "game"
    },
    "hp": 10000,
    "damage": 4400,
@@ -1276,7 +1278,7 @@
    "name": "Kaze",
    "range": 6.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 5.18,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1286,7 +1288,8 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "game"
    },
    "hp": 8200,
    "damage": 1500,
