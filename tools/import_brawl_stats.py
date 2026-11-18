@@ -101,6 +101,23 @@ def collect(folder=None, limit=None):
     return data
 
 
+RANGE_TOLERANCE = .2                                               # Kacheln: kleinere Abweichungen sind nur Rundung (Webseite: eine Nachkommastelle)
+
+
+def apply_web_ranges(db):
+    """Wo die Reichweite der Webseite (Hauptangriff) deutlich von der Liste abweicht, gilt die Webseite; die alte Zahl bleibt als range_list."""
+    changed = []
+    for key, e in db.items():
+        rw = e.get('range_web')
+        if rw is None or abs(e['range'] - rw) <= RANGE_TOLERANCE:
+            continue
+        e.setdefault('range_list', e['range'])
+        e['range'] = rw
+        e.setdefault('sources', {})['range'] = 'web'
+        changed.append(key)
+    return changed
+
+
 def merge(web, db):
     """Internetwerte in die Datenbank einarbeiten. Rückgabe (aktualisiert, unbekannte Namen)."""
     upd, unknown = [], []
@@ -143,6 +160,9 @@ def main(argv=None):
     path = brawlers.PATH
     data = json.loads(path.read_text())
     upd, unknown = merge(web, data['brawlers'])
+    ranges_changed = apply_web_ranges(data['brawlers'])
+    if ranges_changed:
+        print('Reichweite nach Webseite:', ', '.join(f"{data['brawlers'][k]['name']} {data['brawlers'][k]['range_list']}->{data['brawlers'][k]['range']}" for k in ranges_changed))
     print(f'{len(web)} Brawler gelesen, {len(upd)} eingetragen, unbekannt: {unknown}')
     if not a.dry_run:
         data['updated'] = time.strftime('%Y-%m-%d')

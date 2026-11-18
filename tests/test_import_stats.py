@@ -91,9 +91,23 @@ class StoredData(unittest.TestCase):
         self.assertGreater(checked, 70)
         self.assertLessEqual(bad, 4)
 
-    def test_main_attack_range_mostly_agrees_with_web(self):
-        diff = [k for k in self.in_game() if brawlers.get(k).get('range_web') and abs(brawlers.get(k)['range'] - brawlers.get(k)['range_web']) > .5]
-        self.assertLessEqual(len(diff), 12)                               # bekannte Abweichungen (Assassinen mit zwei Angriffsformen) – siehe README
+    def test_ranges_follow_web_where_they_differed(self):
+        for k in self.in_game():
+            e = brawlers.get(k)
+            if e.get('range_web') is not None:
+                self.assertLessEqual(abs(e['range'] - e['range_web']), ib.RANGE_TOLERANCE + 1e-9, k)
+        self.assertEqual(brawlers.attack_range('Kaze'), 2.7)
+        self.assertEqual(brawlers.get('Kaze')['range_list'], 6.67)
+        self.assertEqual(brawlers.get('Kaze')['sources']['range'], 'web')
+        self.assertEqual(brawlers.attack_range('Bull'), 5.33)             # kein Unterschied: Liste bleibt (genauere Nachkommastellen)
+        self.assertEqual(brawlers.get('Bull')['sources']['range'], 'list')
+
+    def test_apply_web_ranges_function(self):
+        db = {'a': dict(range=8.0, range_web=3.0, sources={}), 'b': dict(range=7.67, range_web=7.7, sources={}), 'c': dict(range=5.0, sources={})}
+        self.assertEqual(ib.apply_web_ranges(db), ['a'])
+        self.assertEqual((db['a']['range'], db['a']['range_list'], db['a']['sources']['range']), (3.0, 8.0, 'web'))
+        self.assertEqual(db['b']['range'], 7.67)
+        self.assertEqual(ib.apply_web_ranges(db), [])                     # zweites Mal: nichts mehr zu ändern
 
 
 if __name__ == '__main__':

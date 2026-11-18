@@ -39,11 +39,11 @@
   },
   "alli": {
    "name": "Alli",
-   "range": 5,
+   "range": 2.7,
    "over_walls": false,
    "speed": 2.67,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "hp": "game",
     "damage": "game",
@@ -70,7 +70,8 @@
    "reload": 2.1,
    "range_web": 2.7,
    "attack_text": "Alli dashes forward, swiping as she goes. When in a bush or water, Alli will leap forward instead.",
-   "super_text": "Alli gains stealth (pulsing invisibility). Attacking does not break stealth. The next main attack she does will deal increased damage based on the enemy's current health percent. The higher their current health, the more damage Alli will deal!"
+   "super_text": "Alli gains stealth (pulsing invisibility). Attacking does not break stealth. The next main attack she does will deal increased damage based on the enemy's current health percent. The higher their current health, the more damage Alli will deal!",
+   "range_list": 5
   },
   "amber": {
    "name": "Amber",
@@ -1282,11 +1283,11 @@
   },
   "fang": {
    "name": "Fang",
-   "range": 9.33,
+   "range": 2.7,
    "over_walls": false,
    "speed": 2.67,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "hp": "game",
     "damage": "game",
@@ -1311,7 +1312,8 @@
    "reload": 1.0,
    "range_web": 2.7,
    "attack_text": "Fang unleashes a swift kick with a hidden trick. If the kick misses the target, his shoe will fly off his foot!",
-   "super_text": "Fang flies into a nasty kick that, upon contact, can chain a further 3 consecutive kicks to nearby enemies."
+   "super_text": "Fang flies into a nasty kick that, upon contact, can chain a further 3 consecutive kicks to nearby enemies.",
+   "range_list": 9.33
   },
   "finx": {
    "name": "Finx",
@@ -1663,11 +1665,11 @@
   },
   "hank": {
    "name": "Hank",
-   "range": 4.67,
+   "range": 3.3,
    "over_walls": false,
    "speed": 2.5,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "hp": "game",
     "damage": "game",
@@ -1692,7 +1694,8 @@
    "reload": 0.2,
    "range_web": 3.3,
    "attack_text": "The longer you hold, the deadlier the blast.",
-   "super_text": "Hank launches Fish Torpedoes in all directions, and he heals for a part of his missing health."
+   "super_text": "Hank launches Fish Torpedoes in all directions, and he heals for a part of his missing health.",
+   "range_list": 4.67
   },
   "jacky": {
    "name": "Jacky",
@@ -1764,11 +1767,11 @@
   },
   "janet": {
    "name": "Janet",
-   "range": 8.33,
+   "range": 4.0,
    "over_walls": false,
    "speed": 2.5,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "hp": "game",
     "damage": "game",
@@ -1795,7 +1798,8 @@
    "reload": 1.5,
    "range_web": 4.0,
    "attack_text": "Janet sings a loud note. The longer she holds the note, the more focused it will become and the farther it will fly.",
-   "super_text": "Janet uses her jetpack to take to the skies for a moment, where she attacks opponents from above for the full duration."
+   "super_text": "Janet uses her jetpack to take to the skies for a moment, where she attacks opponents from above for the full duration.",
+   "range_list": 8.33
   },
   "jessie": {
    "name": "Jessie",
@@ -1867,11 +1871,11 @@
   },
   "kaze": {
    "name": "Kaze",
-   "range": 6.67,
+   "range": 2.7,
    "over_walls": false,
    "speed": 2.85,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "hp": "game",
     "damage": "game",
@@ -1898,15 +1902,16 @@
    "reload": 1.0,
    "range_web": 2.7,
    "attack_text": "Super",
-   "super_text": "Kaze throws her fans, creating a deadly storm of fans in an area. Enemies within the Fan Storm can't see outside of it. The Fan Storm will also deal damage to an enemy if they touch it."
+   "super_text": "Kaze throws her fans, creating a deadly storm of fans in an area. Enemies within the Fan Storm can't see outside of it. The Fan Storm will also deal damage to an enemy if they touch it.",
+   "range_list": 6.67
   },
   "kenji": {
    "name": "Kenji",
-   "range": 3.67,
+   "range": 2.7,
    "over_walls": false,
    "speed": 2.85,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "hp": "game",
     "damage": "game",
@@ -1933,7 +1938,8 @@
    "reload": 1.0,
    "range_web": 2.7,
    "attack_text": "Kenji's basic attacks alternate between a Dash and a Slash. Dash deals damages to all enemies in a straight line and Slash deals damage to all enemies in a wide area in front of him.",
-   "super_text": "Kenji targets an area with precise slices, dealing heavy damage and gaining invulnerability for the duration of the Super."
+   "super_text": "Kenji targets an area with precise slices, dealing heavy damage and gaining invulnerability for the duration of the Super.",
+   "range_list": 3.67
   },
   "kit": {
    "name": "Kit",
@@ -1970,11 +1976,11 @@
   },
   "larry & lawrie": {
    "name": "Larry & Lawrie",
-   "range": 8,
+   "range": 7.3,
    "over_walls": true,
    "speed": 2.67,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "hp": "game",
     "damage": "game",
@@ -2001,7 +2007,8 @@
    "reload": 2.2,
    "range_web": 7.3,
    "attack_text": "Shoot a ticket bundle over obstacles that explodes twice after landing, damaging nearby enemies.",
-   "super_text": "Throw a signal to summon your twin Lawrie for help. He will seek out any trouble makers and serve justice with his taser gun."
+   "super_text": "Throw a signal to summon your twin Lawrie for help. He will seek out any trouble makers and serve justice with his taser gun.",
+   "range_list": 8
   },
   "leon": {
    "name": "Leon",
@@ -2452,11 +2459,11 @@
   },
   "moe": {
    "name": "Moe",
-   "range": 7.67,
+   "range": 5.0,
    "over_walls": false,
    "speed": 2.67,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "hp": "game",
     "damage": "game",
@@ -2483,7 +2490,8 @@
    "reload": 1.5,
    "range_web": 5.0,
    "attack_text": "Moe throws a rock that bounces once, breaking into a smaller rock. Each rock smashes into stones on impact. Rocks and stones both deal damage.",
-   "super_text": "Moe gets into his trusty Driller, drilling to targeted location, dealing damage and knocking Brawlers up at the destination. He gains a new attack in his Driller form."
+   "super_text": "Moe gets into his trusty Driller, drilling to targeted location, dealing damage and knocking Brawlers up at the destination. He gains a new attack in his Driller form.",
+   "range_list": 7.67
   },
   "mortis": {
    "name": "Mortis",
@@ -2557,11 +2565,11 @@
   },
   "najia": {
    "name": "Najia",
-   "range": 5.33,
+   "range": 6.0,
    "over_walls": false,
    "speed": 2.67,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "super": "game",
     "class": "game",
@@ -2580,7 +2588,8 @@
    "reload": 0.8,
    "range_web": 6.0,
    "attack_text": "Najia hurls a jar containing a deadly 'snake'! While the jar is in flight, the snake can be released in any direction. The jar deals damage while the snake poisons its target. Snake poison can stack, dealing increased damage over time! Her jar pierces Brawlers!",
-   "super_text": "Najia unleashes 3 of her paper snakes, which slither a set distance and will poison any enemies in an area when they explode. The snakes can also be thrown from a jar to a target location!"
+   "super_text": "Najia unleashes 3 of her paper snakes, which slither a set distance and will poison any enemies in an area when they explode. The snakes can also be thrown from a jar to a target location!",
+   "range_list": 5.33
   },
   "nani": {
    "name": "Nani",
@@ -2654,11 +2663,11 @@
   },
   "nori": {
    "name": "Nori",
-   "range": 8.33,
+   "range": 3.7,
    "over_walls": false,
    "speed": 2.85,
    "sources": {
-    "range": "list",
+    "range": "web",
     "over_walls": "guess",
     "super": "game",
     "class": "game",
@@ -2677,7 +2686,8 @@
    "reload": 0.1,
    "range_web": 3.7,
    "attack_text": "Nori slashes forward. Charging his attack casts his fishing rod. The longer the charge, the farther he casts. He can pull himself to a wall or Brawler - dashing through Brawlers and dealing damage. At max charge, he will jump over walls! Nori catches fish by hitting Brawlers with his main attack. Fish are used for various abilities!",
-   "super_text": "Star Powers"
+   "super_text": "Star Powers",
+   "range_list": 8.33
   },
   "ollie": {
    "name": "Ollie",

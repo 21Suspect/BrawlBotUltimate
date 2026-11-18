@@ -15,7 +15,7 @@ class Db(unittest.TestCase):
             self.assertIsInstance(e['range'], (int, float))
             self.assertGreater(e['range'], 1)
             self.assertIsInstance(e['over_walls'], bool)
-            self.assertIn(e['sources'].get('range'), ('list', 'game'))
+            self.assertIn(e['sources'].get('range'), ('list', 'game', 'web'))
             self.assertIn(e['sources'].get('over_walls'), ('guess', 'game'))
             self.assertEqual(e['name'].lower(), k)
 
