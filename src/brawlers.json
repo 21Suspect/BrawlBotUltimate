@@ -6,7 +6,7 @@
    "name": "8-Bit",
    "range": 10,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.0,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -16,7 +16,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10400,
    "damage": 4080,
@@ -24,13 +28,20 @@
    "super": "Schadensbooster",
    "class": "Damage Dealer",
    "rarity": "superselten",
-   "power": 11
+   "power": 11,
+   "speed_units": 600,
+   "base_hp": 5200,
+   "base_attack": 340,
+   "reload": 1.4,
+   "range_web": 10.0,
+   "attack_text": "Shoots a burst of Blaster Beams that damage any opponent they hit. The beams have a slight spread.",
+   "super_text": "Deploys a turret that increases the damage output of all friendly Brawlers in its area of effect."
   },
   "alli": {
    "name": "Alli",
    "range": 5,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -40,7 +51,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7800,
    "damage": 2600,
@@ -48,13 +63,20 @@
    "super": "Stalkerin",
    "class": "Assassine",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3900,
+   "base_attack": 1300,
+   "reload": 2.1,
+   "range_web": 2.7,
+   "attack_text": "Alli dashes forward, swiping as she goes. When in a bush or water, Alli will leap forward instead.",
+   "super_text": "Alli gains stealth (pulsing invisibility). Attacking does not break stealth. The next main attack she does will deal increased damage based on the enemy's current health percent. The higher their current health, the more damage Alli will deal!"
   },
   "amber": {
    "name": "Amber",
    "range": 8.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -64,7 +86,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6800,
    "damage": 3600,
@@ -72,13 +98,20 @@
    "super": "Feuerfläschchen",
    "class": "Kontrolle",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3400,
+   "base_attack": 210,
+   "reload": 0.2,
+   "range_web": 8.3,
+   "attack_text": "Amber blows a flaming inferno at her opponents. It looks awesome, but watch out or you'll get seared!",
+   "super_text": "Amber throws a flask of her fire fluid that she can then light up with her firebreathing. Bushes and opposing Brawlers will be toast! (One flask at a time!)"
   },
   "angelo": {
    "name": "Angelo",
    "range": 10,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -88,7 +121,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6200,
    "damage": 4000,
@@ -96,13 +133,20 @@
    "super": "Willkommenim Sumpf",
    "class": "Schütze",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 3100,
+   "base_attack": 2000,
+   "reload": 0.1,
+   "range_web": 10.0,
+   "attack_text": "Hold the aim to charge up your shots.",
+   "super_text": "Star Powers"
   },
   "ash": {
    "name": "Ash",
    "range": 4.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -112,7 +156,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 11800,
    "damage": 1600,
@@ -120,13 +168,20 @@
    "super": "Kleine Helfer",
    "class": "Tank",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 5900,
+   "base_attack": 800,
+   "reload": 1.4,
+   "range_web": 4.7,
+   "attack_text": "Ash angrily smashes down with his broom. Get out of the way or you might bite the dust!",
+   "super_text": "Robotic rats for cleaning up? That's right, they explode on contact, dealing damage to opponents and greatly increasing Ash's Rage level."
   },
   "barley": {
    "name": "Barley",
    "range": 7.33,
    "over_walls": true,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -136,7 +191,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 5400,
    "damage": 1600,
@@ -144,13 +203,20 @@
    "super": "Brennt Im Abgang",
    "class": "Artillerie",
    "rarity": "selten",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 2700,
+   "base_attack": 800,
+   "reload": 2.0,
+   "range_web": 7.3,
+   "attack_text": "Barley lobs a bottle, breaking it on the ground. Enemies take damage from the splash, and more damage over time if they stay in the puddle.",
+   "super_text": "Barley hurls a flurry of fiery bottles, covering a huge area in flames. This one's on the house!"
   },
   "bea": {
    "name": "Bea",
    "range": 10,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -160,7 +226,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 5600,
    "damage": 1600,
@@ -168,13 +238,20 @@
    "super": "Stahlschwarm",
    "class": "Schütze",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 2800,
+   "base_attack": 800,
+   "reload": 0.9,
+   "range_web": 10.0,
+   "attack_text": "Bea sends out a long range shot that, upon landing, Supercharges her next shot to deal epic damage!",
+   "super_text": "Bea deploys a swarm of drones that move and turn like jets. They slow down any opponents caught in their path."
   },
   "belle": {
    "name": "Belle",
    "range": 10,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -184,7 +261,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 5800,
    "damage": 2280,
@@ -192,13 +273,20 @@
    "super": "Zielschuss",
    "class": "Schütze",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 2900,
+   "base_attack": 1040,
+   "reload": 1.4,
+   "range_web": 10.0,
+   "attack_text": "Belle shoots a long range Electro-Bolt, dealing damage to any target hit. After a short delay, the bolt will jump to any nearby target, deal damage and jump to the next one.",
+   "super_text": "Belle fires a spotting shot that marks any opponent it hits. The marked opponent takes extra damage from any source. Only one target can be marked at a time."
   },
   "berry": {
    "name": "Berry",
    "range": 6.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -208,7 +296,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 5200,
    "damage": 1320,
@@ -216,35 +308,20 @@
    "super": "Süsser Wirbel",
    "class": "Unterstützer",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 2600,
+   "base_attack": 660,
+   "reload": 2.4,
+   "range_web": 6.3,
+   "attack_text": "Berry throws melted ice cream at a targeted area, damaging enemies and healing allies on impact and over time.",
+   "super_text": "Berry dashes forward, spinning and dropping melted ice cream around him, damaging enemies and healing allies on impact and over time."
   },
   "bibi": {
    "name": "Bibi",
    "range": 3.67,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 10000,
-   "damage": 2800,
-   "attack": "2800",
-   "super": "Kaugummiball",
-   "class": "Tank",
-   "rarity": "episch"
-  },
-  "bo": {
-   "name": "Bo",
-   "range": 8.67,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -254,7 +331,44 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 10000,
+   "damage": 2800,
+   "attack": "2800",
+   "super": "Kaugummiball",
+   "class": "Tank",
+   "rarity": "episch",
+   "speed_units": 855,
+   "base_hp": 5000,
+   "base_attack": 1400,
+   "reload": 0.8,
+   "range_web": 3.7,
+   "attack_text": "Bibi swings her baseball bat. Once her Home Run bar is fully charged, her next swing will knock back enemies!",
+   "super_text": "Bibi bats a bouncing ball of bubble gum that can go through enemies, and even hit the same target multiple times!"
+  },
+  "bo": {
+   "name": "Bo",
+   "range": 8.67,
+   "over_walls": false,
+   "speed": 2.5,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7600,
    "damage": 4200,
@@ -262,13 +376,20 @@
    "super": "Fuchsfalle",
    "class": "Kontrolle",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3800,
+   "base_attack": 700,
+   "reload": 1.7,
+   "range_web": 8.7,
+   "attack_text": "Bo releases a trio of exploding arrows, tearing up enemies like an eagle's talons.",
+   "super_text": "Bo hides explosive traps in the ground. When triggered by an enemy, the traps explode after a short delay, knocking back and damaging enemies."
   },
   "bolt": {
    "name": "Bolt",
    "range": 4,
    "over_walls": false,
-   "speed": 1.6,
+   "speed": 1.82,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -279,7 +400,10 @@
     "class": "game",
     "rarity": "game",
     "power": "game",
-    "speed": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10000,
    "damage": 2960,
@@ -287,13 +411,19 @@
    "super": "Schnellgang",
    "class": "Tank",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 545,
+   "base_hp": 5000,
+   "base_attack": 900,
+   "reload": 2.2,
+   "attack_text": "Bolt can deal damage by rolling into other Brawlers! The faster his speed, the higher his damage. With his main attack Bolt vents excess heat, dealing double damage and gaining speed!",
+   "super_text": "Bolt goes into overdrive, gaining speed and damage reduction, leaving a damaging trail behind him."
   },
   "bonnie": {
    "name": "Bonnie",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.1,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -303,7 +433,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10000,
    "damage": 2440,
@@ -311,13 +445,20 @@
    "super": "Sternenwerfer",
    "class": "Schütze",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 630,
+   "base_hp": 5000,
+   "base_attack": 1220,
+   "reload": 1.0,
+   "range_web": 9.0,
+   "attack_text": "Bonnie shoots a HUGE tooth from Clyde towards her enemies.",
+   "super_text": "Clyde launches Bonnie into the air. She can fly over obstacles and deals damage to nearby enemies on landing."
   },
   "brock": {
    "name": "Brock",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -327,7 +468,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6000,
    "damage": 2320,
@@ -335,13 +480,20 @@
    "super": "Raketenregen",
    "class": "Schütze",
    "rarity": "selten",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3000,
+   "base_attack": 1160,
+   "reload": 1.9,
+   "range_web": 9.0,
+   "attack_text": "Brock lets fly with a single Rockin' Rocket that really goes the distance.",
+   "super_text": "Brock fires a rocket barrage that takes out enemies and obstacles. He only wants to see you bathing in the Rocket Rain!"
   },
   "bull": {
    "name": "Bull",
    "range": 5.33,
    "over_walls": false,
-   "speed": 1.4,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -352,7 +504,10 @@
     "class": "game",
     "rarity": "game",
     "power": "game",
-    "speed": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10000,
    "damage": 4400,
@@ -360,13 +515,20 @@
    "super": "Bulldozer",
    "class": "Tank",
    "rarity": "selten",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 5000,
+   "base_attack": 440,
+   "reload": 1.6,
+   "range_web": 5.3,
+   "attack_text": "Bull's double-barreled shotgun deals heavy damage. It has very short range, so Bull likes to get up close and personal.",
+   "super_text": "Bull puts his head down and bulldozes through obstacles, damaging opponents along the way and slowing nearby enemies at the end. He's always been headstrong!"
   },
   "buster": {
    "name": "Buster",
    "range": 5.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -376,7 +538,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10000,
    "damage": 2760,
@@ -384,13 +550,20 @@
    "super": "Montage",
    "class": "Tank",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 5000,
+   "base_attack": 1380,
+   "reload": 1.8,
+   "range_web": 5.3,
+   "attack_text": "Buster shoots a cone of light from his projector, damaging all enemies within range.",
+   "super_text": "Buster projects a shield in front of him, blocking all enemy projectiles and reflecting the energy back towards enemies."
   },
   "buzz": {
    "name": "Buzz",
    "range": 2.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -400,7 +573,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10000,
    "damage": 4200,
@@ -408,13 +585,20 @@
    "super": "Torpedowurf",
    "class": "Assassine",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 5000,
+   "base_attack": 420,
+   "reload": 1.0,
+   "range_web": 2.7,
+   "attack_text": "Buzz blows on his lifeguard whistle, piercing nearby ears five times in an arc.",
+   "super_text": "Buzz throws out his torpedo buoy. If it hits an opponent or a wall, Buzz hauls himself over there, stunning nearby opponents where he lands. The stun time increases based on distance travelled."
   },
   "byron": {
    "name": "Byron",
    "range": 10,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -424,7 +608,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 5200,
    "damage": 2280,
@@ -432,13 +620,20 @@
    "super": "Volle Behandlung",
    "class": "Unterstützer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 2600,
+   "base_attack": 380,
+   "reload": 1.4,
+   "range_web": 10.0,
+   "attack_text": "Shoots a long range dart that can hit both opponents and friendlies. Opponents will take damage over time and friendlies will heal over time.",
+   "super_text": "Throws a vial that heals friendlies and damages opponents."
   },
   "carl": {
    "name": "Carl",
    "range": 8.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -448,7 +643,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8400,
    "damage": 1640,
@@ -456,13 +655,20 @@
    "super": "Schleudergefahr",
    "class": "Damage Dealer",
    "rarity": "superselten",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 4200,
+   "base_attack": 820,
+   "reload": 2.0,
+   "range_web": 8.3,
+   "attack_text": "Carl throws his Pickaxe like a boomerang. After he catches the returning Pickaxe, he can throw it again.",
+   "super_text": "Carl goes into a crazy spin for a few seconds, flailing around and damaging nearby opponents."
   },
   "charlie": {
    "name": "Charlie",
    "range": 9,
    "over_walls": false,
-   "speed": 2.2,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -473,7 +679,10 @@
     "class": "game",
     "rarity": "game",
     "power": "game",
-    "speed": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7400,
    "damage": 1600,
@@ -481,13 +690,20 @@
    "super": "Kokon",
    "class": "Kontrolle",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3700,
+   "base_attack": 800,
+   "reload": 2.0,
+   "range_web": 9.0,
+   "attack_text": "Charlie slings her yo-yo forward, damaging the first enemy hit and then returning back to her.",
+   "super_text": "Charlie throws forward a bundle of hair wrapping around an enemy on hit, disabling them until the hairy cocoon is destroyed."
   },
   "chester": {
    "name": "Chester",
    "range": 8.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -497,7 +713,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7600,
    "damage": 5360,
@@ -505,13 +725,20 @@
    "super": "Schachtelteufel",
    "class": "Damage Dealer",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3800,
+   "base_attack": 670,
+   "reload": 1.9,
+   "range_web": 8.3,
+   "attack_text": "Chester shoots a sequence of bells from his cap, first one, then two, then three, and lastly four bells.",
+   "super_text": "Star Powers"
   },
   "chuck": {
    "name": "Chuck",
    "range": 6,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -521,7 +748,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8800,
    "damage": 3240,
@@ -529,13 +760,20 @@
    "super": "Tschu-Tschu!",
    "class": "Kontrolle",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 4400,
+   "base_attack": 540,
+   "reload": 2.0,
+   "range_web": 6.0,
+   "attack_text": "Shoots a cloud of steam from Chuck's hat, piercing and damaging enemies. Deals more damage the closer Chuck is to an enemy.",
+   "super_text": "Dash to the nearest Post in line of sight, damaging enemies on the way. While no Posts are in line of sight, throw a new Post to the ground."
   },
   "clancy": {
    "name": "Clancy",
    "range": 7.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -545,7 +783,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7600,
    "damage": 1400,
@@ -553,13 +795,20 @@
    "super": "Sturzflut",
    "class": "Damage Dealer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3800,
+   "base_attack": 700,
+   "reload": 1.8,
+   "range_web": 7.7,
+   "attack_text": "Clancy's attacks upgrade each stage. STAGE 1: Clancy fires one paintball. STAGE 2: Clancy fires a second paintball each attack! STAGE 3: Clancy fires 2 additional paintballs diagonally each attack!",
+   "super_text": "Star Powers"
   },
   "colette": {
    "name": "Colette",
    "range": 8.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -569,7 +818,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7200,
    "damage": 1000,
@@ -577,73 +830,20 @@
    "super": "Zinsenzerstörung",
    "class": "Damage Dealer",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3600,
+   "base_attack": 1100,
+   "reload": 1.6,
+   "range_web": 8.7,
+   "attack_text": "Colette fires a shot that takes what you owe! And the more you have, the more you owe.",
+   "super_text": "Colette makes a dash forth and back, dealing taxing damage to everyone in her path, based on their maximum health."
   },
   "colt": {
    "name": "Colt",
    "range": 9,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 6200,
-   "damage": 4320,
-   "attack": "6x 720",
-   "super": "Kugelhagel",
-   "class": "Damage Dealer",
-   "rarity": "selten"
-  },
-  "cordelius": {
-   "name": "Cordelius",
-   "range": 5.33,
-   "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 7000,
-   "damage": 3200,
-   "attack": "2x 1600",
-   "super": "Hier Regiere Ich",
-   "class": "Assassine",
-   "rarity": "legendär"
-  },
-  "cosmo": {
-   "name": "Cosmo",
-   "range": 9,
-   "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "super": "Anziehungskraft",
-   "class": "Kontrolle",
-   "rarity": "mythisch"
-  },
-  "crow": {
-   "name": "Crow",
-   "range": 8.67,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -653,7 +853,104 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 6200,
+   "damage": 4320,
+   "attack": "6x 720",
+   "super": "Kugelhagel",
+   "class": "Damage Dealer",
+   "rarity": "selten",
+   "speed_units": 750,
+   "base_hp": 3100,
+   "base_attack": 360,
+   "reload": 1.3,
+   "range_web": 9.0,
+   "attack_text": "Colt shoots six straight long-range shots out of his revolvers.",
+   "super_text": "Colt rattles off a massive burst of bullets that shoot extra far and destroy cover."
+  },
+  "cordelius": {
+   "name": "Cordelius",
+   "range": 5.33,
+   "over_walls": false,
+   "speed": 2.85,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 7000,
+   "damage": 3200,
+   "attack": "2x 1600",
+   "super": "Hier Regiere Ich",
+   "class": "Assassine",
+   "rarity": "legendär",
+   "speed_units": 855,
+   "base_hp": 3500,
+   "base_attack": 800,
+   "reload": 1.2,
+   "range_web": 5.3,
+   "attack_text": "Cordelius shoots two mushrooms with his gardening tool, damaging enemies on hit.",
+   "super_text": "Star Powers"
+  },
+  "cosmo": {
+   "name": "Cosmo",
+   "range": 9,
+   "over_walls": false,
+   "speed": 2.5,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "super": "Anziehungskraft",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "speed_units": 750,
+   "base_hp": 3400,
+   "base_attack": 1000,
+   "reload": 2.0,
+   "range_web": 9.0,
+   "attack_text": "Super",
+   "super_text": "Cosmo fires a positive magnet that attaches to an enemy. Teammate's projectiles then gain extreme homing towards the target."
+  },
+  "crow": {
+   "name": "Crow",
+   "range": 8.67,
+   "over_walls": false,
+   "speed": 2.85,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 5600,
    "damage": 1920,
@@ -661,13 +958,20 @@
    "super": "Sturzflug",
    "class": "Assassine",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 2800,
+   "base_attack": 320,
+   "reload": 1.6,
+   "range_web": 8.7,
+   "attack_text": "Crow throws a triple threat of daggers. Enemies hit by the poisoned blades will take damage over time and have all healing effects reduced for the duration.",
+   "super_text": "Crow takes to the skies, throwing a ring of poisoned daggers around him both on take-off and landing."
   },
   "damian": {
    "name": "Damian",
    "range": 2.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -677,7 +981,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 11200,
    "damage": 1600,
@@ -685,13 +993,20 @@
    "super": "Moshpit",
    "class": "Tank",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 5600,
+   "base_attack": 700,
+   "reload": 1.2,
+   "range_web": 2.7,
+   "attack_text": "Damian throws a vicious punch. After 2 punches in a row, his next attack is an explosive kick that knocks back enemies and sets them on fire. After a delay, this fire explodes and spreads to nearby enemies.",
+   "super_text": "Star Powers"
   },
   "darryl": {
    "name": "Darryl",
    "range": 6,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -701,7 +1016,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 11000,
    "damage": 4800,
@@ -709,13 +1028,20 @@
    "super": "Fassrolle",
    "class": "Tank",
    "rarity": "superselten",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 5500,
+   "base_attack": 240,
+   "reload": 1.8,
+   "range_web": 6.0,
+   "attack_text": "Darryl's double barrel shotguns fire two staggered blasts of heavy close-range damage.",
+   "super_text": "Darryl rolls forward inside his barrel, knocking back enemies, reducing incoming damage and bouncing off walls. His Super recharges over time!"
   },
   "doug": {
    "name": "Doug",
    "range": 3.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -725,7 +1051,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10400,
    "damage": 2400,
@@ -733,13 +1063,20 @@
    "super": "Nachschlag",
    "class": "Unterstützer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 5200,
+   "base_attack": 1200,
+   "reload": 1.5,
+   "range_web": 3.3,
+   "attack_text": "Fresh food for friends, expired for others. Heals allies and damages enemies.",
+   "super_text": "Star Powers"
   },
   "draco": {
    "name": "Draco",
    "range": 4,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -749,7 +1086,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 11200,
    "damage": 1400,
@@ -757,35 +1098,20 @@
    "super": "Solodrache",
    "class": "Tank",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 5600,
+   "base_attack": 700,
+   "reload": 1.0,
+   "range_web": 4.0,
+   "attack_text": "Draco thrusts his lance forward, piercing and damaging enemies in front of him, dealing more damage at max range.",
+   "super_text": "Draco mounts up on his fire breathing dragon, gaining increased movement speed and damage reduction."
   },
   "dynamike": {
    "name": "Dynamike",
    "range": 7.33,
    "over_walls": true,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 6000,
-   "damage": 3200,
-   "attack": "2x 1600",
-   "super": "Donnertonne",
-   "class": "Artillerie",
-   "rarity": "superselten"
-  },
-  "edgar": {
-   "name": "Edgar",
-   "range": 2,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -795,7 +1121,44 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 6000,
+   "damage": 3200,
+   "attack": "2x 1600",
+   "super": "Donnertonne",
+   "class": "Artillerie",
+   "rarity": "superselten",
+   "speed_units": 800,
+   "base_hp": 3000,
+   "base_attack": 800,
+   "reload": 1.4,
+   "range_web": 7.3,
+   "attack_text": "Mike tosses two sticks of dynamite, passing over any obstacles in the way. The fuses are cut as short as Mike's explosive temper!",
+   "super_text": "A big-bada-barrel of dynamite blows up cover. Any surviving enemies get knocked back on impact!"
+  },
+  "edgar": {
+   "name": "Edgar",
+   "range": 2,
+   "over_walls": false,
+   "speed": 2.85,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7400,
    "damage": 2160,
@@ -803,13 +1166,20 @@
    "super": "Schwungsprung",
    "class": "Assassine",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 3700,
+   "base_attack": 540,
+   "reload": 0.7,
+   "range_web": 2.0,
+   "attack_text": "Hits enemies with quick punches, healing himself for each landed punch.",
+   "super_text": "Edgar jumps over any obstacle and gets a temporary speed boost. His Super will slowly charge over time."
   },
   "el primo": {
    "name": "El Primo",
    "range": 3,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -819,7 +1189,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 13000,
    "damage": 3040,
@@ -827,13 +1201,20 @@
    "super": "Flying Elbow Drop",
    "class": "Tank",
    "rarity": "selten",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 6500,
+   "base_attack": 380,
+   "reload": 0.8,
+   "range_web": 3.0,
+   "attack_text": "El Primo fires off a furious flurry of four fiery fists. That's a spicy jalapeno knuckle sandwich!",
+   "super_text": "Leaping high, El Primo drops an Intergalactic Elbow that knocks around enemies and destroys cover!"
   },
   "emz": {
    "name": "Emz",
    "range": 6.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -843,7 +1224,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7800,
    "damage": 1120,
@@ -851,13 +1236,20 @@
    "super": "Kaustisches Charisma",
    "class": "Kontrolle",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3900,
+   "base_attack": 560,
+   "reload": 2.0,
+   "range_web": 6.7,
+   "attack_text": "Emz gives you a blast of her hair spray! It's strong enough to melt your face.",
+   "super_text": "Emz creates a cloud of toxicity around herself, slowing down the movement of enemies and damaging them."
   },
   "eve": {
    "name": "Eve",
    "range": 9.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -867,7 +1259,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6200,
    "damage": 1280,
@@ -875,35 +1271,20 @@
    "super": "Babyboom",
    "class": "Damage Dealer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3100,
+   "base_attack": 400,
+   "reload": 1.6,
+   "range_web": 9.3,
+   "attack_text": "Eve shoots three eggs in a row, with each one being bigger and dealing more damage than the previous egg.",
+   "super_text": "Eve releases a big egg, which incubates a group of hatchlings. Hatchlings attach to enemies and deal damage over time."
   },
   "fang": {
    "name": "Fang",
    "range": 9.33,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 9600,
-   "damage": 2720,
-   "attack": "2720",
-   "super": "Snea-K.-O.",
-   "class": "Assassine",
-   "rarity": "mythisch"
-  },
-  "finx": {
-   "name": "Finx",
-   "range": 8.33,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -913,7 +1294,44 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 9600,
+   "damage": 2720,
+   "attack": "2720",
+   "super": "Snea-K.-O.",
+   "class": "Assassine",
+   "rarity": "mythisch",
+   "speed_units": 800,
+   "base_hp": 4800,
+   "base_attack": 1360,
+   "reload": 1.0,
+   "range_web": 2.7,
+   "attack_text": "Fang unleashes a swift kick with a hidden trick. If the kick misses the target, his shoe will fly off his foot!",
+   "super_text": "Fang flies into a nasty kick that, upon contact, can chain a further 3 consecutive kicks to nearby enemies."
+  },
+  "finx": {
+   "name": "Finx",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": 2.67,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7400,
    "damage": 1800,
@@ -921,13 +1339,20 @@
    "super": "Zeitkrümmung",
    "class": "Kontrolle",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3700,
+   "base_attack": 900,
+   "reload": 1.3,
+   "range_web": 8.3,
+   "attack_text": "Finx fires 3 long range projectiles, with the outer ones dealing 50% of the damage of the center projectile.",
+   "super_text": "Finx warps time in an area, decreasing the projectile speed of enemy Brawlers caught in the Super, while increasing the projectile speed of any teammates and himself. Finx's projectiles will also get a damage buff."
   },
   "frank": {
    "name": "Frank",
    "range": 6,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -937,7 +1362,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 13600,
    "damage": 2320,
@@ -945,13 +1374,20 @@
    "super": "Lähmender Hieb",
    "class": "Tank",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 6800,
+   "base_attack": 1160,
+   "reload": 0.8,
+   "range_web": 6.0,
+   "attack_text": "Frank takes a while to wind up his hammer blow, but the hit is so hard it sends a shockwave. His attack speed goes up when his health goes down.",
+   "super_text": "Frank's greatest hit sends a shockwave that destroys environment and stuns enemies for a while."
   },
   "gale": {
    "name": "Gale",
    "range": 8.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -961,7 +1397,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8000,
    "damage": 3600,
@@ -969,13 +1409,20 @@
    "super": "Orkanone",
    "class": "Kontrolle",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 4000,
+   "base_attack": 300,
+   "reload": 1.2,
+   "range_web": 8.3,
+   "attack_text": "Gale blasts a large snow ball wall at his enemies!",
+   "super_text": "Gale delivers an almighty gust of wind and snow, pushing back all enemies caught in its path."
   },
   "gene": {
    "name": "Gene",
    "range": 5.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -985,7 +1432,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7600,
    "damage": 2000,
@@ -993,35 +1444,20 @@
    "super": "Zauberhand",
    "class": "Kontrolle",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3800,
+   "base_attack": 1000,
+   "reload": 2.0,
+   "range_web": 5.7,
+   "attack_text": "Gene shoots a solid ball of magical smoke from his lamp. If the ball doesn't hit a target, it splits up and spreads the damage in a cone.",
+   "super_text": "Gene launches a magical hand from his lamp. If the hand hits an enemy, they get pulled back to Gene's location!"
   },
   "gigi": {
    "name": "Gigi",
    "range": 3.33,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 8200,
-   "damage": 1200,
-   "attack": "1200",
-   "super": "Schattenpuppe",
-   "class": "Assassine",
-   "rarity": "mythisch"
-  },
-  "glowy": {
-   "name": "Glowy",
-   "range": 7.34,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1031,7 +1467,44 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 8200,
+   "damage": 1200,
+   "attack": "1200",
+   "super": "Schattenpuppe",
+   "class": "Assassine",
+   "rarity": "mythisch",
+   "speed_units": 855,
+   "base_hp": 4100,
+   "base_attack": 600,
+   "reload": 0.2,
+   "range_web": 3.3,
+   "attack_text": "Gigi spins, dealing damage to all enemies around her, and gains movement speed while spinning.",
+   "super_text": "Star Powers"
+  },
+  "glowy": {
+   "name": "Glowy",
+   "range": 7.34,
+   "over_walls": false,
+   "speed": 2.67,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7800,
    "damage": 1100,
@@ -1039,13 +1512,20 @@
    "super": "Terror Aus Der Tiefe",
    "class": "Unterstützer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3900,
+   "base_attack": 280,
+   "reload": 1.7,
+   "range_web": 7.3,
+   "attack_text": "Glowy fires a glowbeam. If it hits, it creates a tether which damages enemies and heals teammates. Glowy can be tethered to one enemy and one teammate at the same time. If the tethered target is too far away or out of Glowy's line of sight, the tether breaks.",
+   "super_text": "Glowy reveals his face, causing any enemies facing him to become feared, and run away! He will also fire damaging and slowing projectiles."
   },
   "gray": {
    "name": "Gray",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1055,7 +1535,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6800,
    "damage": 2560,
@@ -1063,13 +1547,20 @@
    "super": "Dimensionale Türen",
    "class": "Unterstützer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3400,
+   "base_attack": 1280,
+   "reload": 1.4,
+   "range_web": 9.0,
+   "attack_text": "Are the bullets even real?",
+   "super_text": "Gray creates a set of doors for him and his teammates, useful for quick escapes and sneaky attacks!"
   },
   "griff": {
    "name": "Griff",
    "range": 8.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1079,7 +1570,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7400,
    "damage": 5040,
@@ -1087,13 +1582,20 @@
    "super": "Häckselgeld",
    "class": "Kontrolle",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3700,
+   "base_attack": 280,
+   "reload": 1.6,
+   "range_web": 8.3,
+   "attack_text": "Angry Griff pelts opponents with coins. He throws three salvos that spread out in a cone.",
+   "super_text": "Griff throws a bunch of sharp-edged banknotes in a wide cone. Too valuable to just give away, they return to him, and may cause paper cuts twice to the same target. Opponents further away take more damage."
   },
   "grom": {
    "name": "Grom",
    "range": 7.67,
    "over_walls": true,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1103,7 +1605,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6000,
    "damage": 2080,
@@ -1111,13 +1617,20 @@
    "super": "Grombombe",
    "class": "Artillerie",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3000,
+   "base_attack": 1040,
+   "reload": 2.0,
+   "range_web": 7.7,
+   "attack_text": "Grom hurls Bud, his exploding walkie-talkie! The blast moves in the shape of a cross, hurting enemies caught in its path.",
+   "super_text": "Grom launches a devastating bomb with Bud's help! The Grom Bomb inflicts huge damage, breaks walls and the force from its blast pushes all enemies backwards."
   },
   "gus": {
    "name": "Gus",
    "range": 9.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1127,7 +1640,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6600,
    "damage": 2160,
@@ -1135,57 +1652,20 @@
    "super": "Unhetmlicher Bursche",
    "class": "Unterstützer",
    "rarity": "superselten",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3300,
+   "base_attack": 1080,
+   "reload": 1.5,
+   "range_web": 9.3,
+   "attack_text": "Gus shoots balloons at enemies. After several hits, a spirit will drop. Collected spirits will restore some health to Gus or his teammates.",
+   "super_text": "Gus uses Spooky (a balloon creation and also his best friend), to create a shield around himself or one of his teammates and pushes nearby enemies back"
   },
   "hank": {
    "name": "Hank",
    "range": 4.67,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 12000,
-   "damage": 4200,
-   "attack": "4200",
-   "super": "Fischtorpedos",
-   "class": "Tank",
-   "rarity": "episch"
-  },
-  "jacky": {
-   "name": "Jacky",
-   "range": 3.33,
-   "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 10400,
-   "damage": 2480,
-   "attack": "2480",
-   "super": "Bohr, Ey!",
-   "class": "Tank",
-   "rarity": "superselten"
-  },
-  "jae-yong": {
-   "name": "Jae-Yong",
-   "range": 8.33,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1195,7 +1675,77 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 12000,
+   "damage": 4200,
+   "attack": "4200",
+   "super": "Fischtorpedos",
+   "class": "Tank",
+   "rarity": "episch",
+   "speed_units": 750,
+   "base_hp": 5500,
+   "base_attack": 2100,
+   "reload": 0.2,
+   "range_web": 3.3,
+   "attack_text": "The longer you hold, the deadlier the blast.",
+   "super_text": "Hank launches Fish Torpedoes in all directions, and he heals for a part of his missing health."
+  },
+  "jacky": {
+   "name": "Jacky",
+   "range": 3.33,
+   "over_walls": false,
+   "speed": 2.67,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 10400,
+   "damage": 2480,
+   "attack": "2480",
+   "super": "Bohr, Ey!",
+   "class": "Tank",
+   "rarity": "superselten",
+   "speed_units": 800,
+   "base_hp": 5200,
+   "base_attack": 1240,
+   "reload": 1.8,
+   "range_web": 3.3,
+   "attack_text": "Jacky hops on her Jackhammer to shake the ground all around. Enemies caught too close will get a pounding!",
+   "super_text": "Jacky drills a hole in the ground, pulling in foes to introduce them to her Jackhammer!"
+  },
+  "jae-yong": {
+   "name": "Jae-Yong",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": 2.67,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7400,
    "damage": 1700,
@@ -1203,13 +1753,20 @@
    "super": "Work-Life-Balance",
    "class": "Unterstützer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3700,
+   "base_attack": 750,
+   "reload": 1.5,
+   "range_web": 8.3,
+   "attack_text": "Fires a piercing projectile, with different effects depending on Jae-yong's mode. WORK: Deals less damage, but creates slipstreams with projectiles that give speed boosts to teammates and himself PARTY: Heals teammates with a piercing, damaging projectile.",
+   "super_text": "Switch between Jae-yong's Work & Party modes! Switching modes changes Jae-yong's main attack and activates the matching ability. WORK: Gives all nearby teammates a temporary movement speed boost. PARTY: Heals all nearby teammates."
   },
   "janet": {
    "name": "Janet",
    "range": 8.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1219,7 +1776,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6800,
    "damage": 2200,
@@ -1227,13 +1788,20 @@
    "super": "Crescendo",
    "class": "Schütze",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3400,
+   "base_attack": 1100,
+   "reload": 1.5,
+   "range_web": 4.0,
+   "attack_text": "Janet sings a loud note. The longer she holds the note, the more focused it will become and the farther it will fly.",
+   "super_text": "Janet uses her jetpack to take to the skies for a moment, where she attacks opponents from above for the full duration."
   },
   "jessie": {
    "name": "Jessie",
    "range": 9,
    "over_walls": false,
-   "speed": 1.98,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1244,7 +1812,10 @@
     "class": "game",
     "rarity": "game",
     "power": "game",
-    "speed": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6600,
    "damage": 2120,
@@ -1252,13 +1823,20 @@
    "super": "Ramschi!",
    "class": "Kontrolle",
    "rarity": "superselten",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3300,
+   "base_attack": 1060,
+   "reload": 1.8,
+   "range_web": 9.0,
+   "attack_text": "Super",
+   "super_text": "Jessie deploys a gun turret that automatically shoots at enemies. It's made of 100% recycled materials!"
   },
   "juju": {
    "name": "Juju",
    "range": 6.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1267,20 +1845,31 @@
     "attack": "game",
     "super": "game",
     "class": "game",
-    "rarity": "game"
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7000,
    "damage": 2000,
    "attack": "2000",
    "super": "Aus Dem Jenseits",
    "class": "Artillerie",
-   "rarity": "mythisch"
+   "rarity": "mythisch",
+   "speed_units": 750,
+   "base_hp": 3100,
+   "base_attack": 1000,
+   "reload": 1.6,
+   "range_web": 6.3,
+   "attack_text": "Juju throws projectiles empowered by the environment she is standing on, giving them different properties! Ground: More damage Grass: More range Water: Has a slowing effect",
+   "super_text": "Juju summons Gris-Gris. This spooky voodoo doll drags itself to the nearest enemy and throws damaging needles at them."
   },
   "kaze": {
    "name": "Kaze",
    "range": 6.67,
    "over_walls": false,
-   "speed": 2.06,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1291,7 +1880,10 @@
     "class": "game",
     "rarity": "game",
     "power": "game",
-    "speed": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8200,
    "damage": 1500,
@@ -1299,13 +1891,20 @@
    "super": "Fächersturm",
    "class": "Assassine",
    "rarity": "ultra",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 4100,
+   "base_attack": 750,
+   "reload": 1.0,
+   "range_web": 2.7,
+   "attack_text": "Super",
+   "super_text": "Kaze throws her fans, creating a deadly storm of fans in an area. Enemies within the Fan Storm can't see outside of it. The Fan Storm will also deal damage to an enemy if they touch it."
   },
   "kenji": {
    "name": "Kenji",
    "range": 3.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1315,7 +1914,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8000,
    "damage": 1500,
@@ -1323,35 +1926,20 @@
    "super": "Messermeister",
    "class": "Assassine",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 4000,
+   "base_attack": 750,
+   "reload": 1.0,
+   "range_web": 2.7,
+   "attack_text": "Kenji's basic attacks alternate between a Dash and a Slash. Dash deals damages to all enemies in a straight line and Slash deals damage to all enemies in a wide area in front of him.",
+   "super_text": "Kenji targets an area with precise slices, dealing heavy damage and gaining invulnerability for the duration of the Super."
   },
   "kit": {
    "name": "Kit",
    "range": 3.67,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 6200,
-   "damage": 2000,
-   "attack": "2000",
-   "super": "Trag Mich",
-   "class": "Unterstützer",
-   "rarity": "legendär"
-  },
-  "larry & lawrie": {
-   "name": "Larry & Lawrie",
-   "range": 8,
-   "over_walls": true,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1361,7 +1949,44 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 6200,
+   "damage": 2000,
+   "attack": "2000",
+   "super": "Trag Mich",
+   "class": "Unterstützer",
+   "rarity": "legendär",
+   "speed_units": 855,
+   "base_hp": 3100,
+   "base_attack": 1000,
+   "reload": 0.8,
+   "range_web": 3.7,
+   "attack_text": "Claw nearby enemies in a cone.",
+   "super_text": "Jump and attach to the back of another Brawler. Heals allies and damages enemies over time."
+  },
+  "larry & lawrie": {
+   "name": "Larry & Lawrie",
+   "range": 8,
+   "over_walls": true,
+   "speed": 2.67,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6000,
    "damage": 1400,
@@ -1369,13 +1994,20 @@
    "super": "Verstärkung Rufen",
    "class": "Artillerie",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3000,
+   "base_attack": 700,
+   "reload": 2.2,
+   "range_web": 7.3,
+   "attack_text": "Shoot a ticket bundle over obstacles that explodes twice after landing, damaging nearby enemies.",
+   "super_text": "Throw a signal to summon your twin Lawrie for help. He will seek out any trouble makers and serve justice with his taser gun."
   },
   "leon": {
    "name": "Leon",
    "range": 9.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1385,7 +2017,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6600,
    "damage": 3840,
@@ -1393,13 +2029,20 @@
    "super": "Rauchbombe",
    "class": "Assassine",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 3300,
+   "base_attack": 480,
+   "reload": 1.9,
+   "range_web": 9.7,
+   "attack_text": "Leon flicks his wrist and fires four Spinner Blades. The blades deal less damage the farther they travel.",
+   "super_text": "Star Powers"
   },
   "lily": {
    "name": "Lily",
    "range": 2,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1409,7 +2052,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8400,
    "damage": 2120,
@@ -1417,13 +2064,20 @@
    "super": "Gedeihen",
    "class": "Assassine",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 4200,
+   "base_attack": 1060,
+   "reload": 0.8,
+   "range_web": 2.0,
+   "attack_text": "Lily stabs in front of her with her thorns, dealing damage",
+   "super_text": "Throw a seed in a straight line. If it hits an enemy, Lily teleports behind them"
   },
   "lola": {
    "name": "Lola",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1433,7 +2087,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8000,
    "damage": 3360,
@@ -1441,13 +2099,20 @@
    "super": "Grössenwahnsinn",
    "class": "Damage Dealer",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 4000,
+   "base_attack": 280,
+   "reload": 1.7,
+   "range_web": 9.0,
+   "attack_text": "Lola's favorite accessory is also her favorite weapon! It shoots from the eyes in short bursts and with plenty of panache.",
+   "super_text": "Lola releases her Ego that mimics her every move. If it's too close to Lola though, it will deal less damage."
   },
   "lou": {
    "name": "Lou",
    "range": 9.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1457,7 +2122,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7000,
    "damage": 2640,
@@ -1465,35 +2134,20 @@
    "super": "Siruprutschbahn",
    "class": "Kontrolle",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3500,
+   "base_attack": 440,
+   "reload": 1.1,
+   "range_web": 9.3,
+   "attack_text": "Super",
+   "super_text": "Lou lobs a can of freezing cold syrup that creates an icy, slippery area on the ground that also slowly freezes and damages enemies. Very tough for his opponents' fancy footwork!"
   },
   "lumi": {
    "name": "Lumi",
    "range": 8,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 7000,
-   "damage": 1200,
-   "attack": "1200",
-   "super": "Blastbeat",
-   "class": "Damage Dealer",
-   "rarity": "mythisch"
-  },
-  "maisie": {
-   "name": "Maisie",
-   "range": 8.67,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1503,7 +2157,42 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web"
+   },
+   "hp": 7000,
+   "damage": 1200,
+   "attack": "1200",
+   "super": "Blastbeat",
+   "class": "Damage Dealer",
+   "rarity": "mythisch",
+   "speed_units": 750,
+   "base_hp": 3500,
+   "base_attack": 600,
+   "range_web": 8.0,
+   "attack_text": "Lumi throws one of her morning stars. Once she has thrown both morning stars, her third attack will recall them, dealing damage to any enemies caught in their path!",
+   "super_text": "Lumi pounds the ground three times, causing explosions that deal area damage. The third explosion briefly snares enemies, making them unable to move but still able to attack."
+  },
+  "maisie": {
+   "name": "Maisie",
+   "range": 8.67,
+   "over_walls": false,
+   "speed": 2.5,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8000,
    "damage": 2720,
@@ -1511,13 +2200,20 @@
    "super": "Schockwelle",
    "class": "Schütze",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 4000,
+   "base_attack": 1500,
+   "reload": 1.5,
+   "range_web": 8.7,
+   "attack_text": "The further you run, the faster Maisie's rocket will reach you.",
+   "super_text": "Don't get too close or a personal space will be created for you."
   },
   "mandy": {
    "name": "Mandy",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1527,7 +2223,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6000,
    "damage": 2800,
@@ -1535,13 +2235,20 @@
    "super": "Zuckerstrahl",
    "class": "Schütze",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3000,
+   "base_attack": 1400,
+   "reload": 1.5,
+   "range_web": 9.0,
+   "attack_text": "Mandy shoots candy from her Candy Dispenser and while staying still she gains Focus, increasing her attack range.",
+   "super_text": "Mandy shoots a long ray of sugar passing through enemies and environment, dealing massive damage."
   },
   "max": {
    "name": "Max",
    "range": 8.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1551,7 +2258,11 @@
     "super": "game",
     "rarity": "game",
     "power": "game",
-    "class": "guess"
+    "class": "guess",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7000,
    "damage": 2560,
@@ -1559,13 +2270,20 @@
    "super": "Ab Geht'S!",
    "rarity": "mythisch",
    "power": 11,
-   "class": "Unterstützer"
+   "class": "Unterstützer",
+   "speed_units": 855,
+   "base_hp": 3500,
+   "base_attack": 320,
+   "reload": 1.3,
+   "range_web": 8.3,
+   "attack_text": "Max's blaster shoots a bunch of projectiles fast! It holds a lot of rounds, and Max is quick with the reload.",
+   "super_text": "Max momentarily boosts up her movement speed and that of nearby allies. Gotta go fast!"
   },
   "meeple": {
    "name": "Meeple",
    "range": 7.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1575,7 +2293,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6600,
    "damage": 2520,
@@ -1583,13 +2305,20 @@
    "super": "Kritischer Erfolg",
    "class": "Kontrolle",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3300,
+   "base_attack": 1260,
+   "reload": 1.7,
+   "range_web": 7.7,
+   "attack_text": "Meeple shoots a powerful projectile that slightly homes towards the nearest enemy.",
+   "super_text": "Star Powers"
   },
   "meg": {
    "name": "Meg",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1599,7 +2328,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 4800,
    "damage": 1200,
@@ -1607,57 +2340,20 @@
    "super": "Megamaschine",
    "class": "Tank",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 2400,
+   "base_attack": 300,
+   "reload": 1.3,
+   "range_web": 9.0,
+   "attack_text": "Meg fires a short burst from her blaster that pokes at her enemies' patience.",
+   "super_text": "Feel The Steel"
   },
   "melodie": {
    "name": "Melodie",
    "range": 8,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 8000,
-   "damage": 1000,
-   "attack": "1000",
-   "super": "Hitpotenzial",
-   "class": "Assassine",
-   "rarity": "mythisch"
-  },
-  "mico": {
-   "name": "Mico",
-   "range": 4,
-   "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 7000,
-   "damage": 2280,
-   "attack": "2280",
-   "super": "Aus Dem Bild",
-   "class": "Assassine",
-   "rarity": "mythisch"
-  },
-  "mina": {
-   "name": "Mina",
-   "range": 8,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1667,7 +2363,77 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 8000,
+   "damage": 1000,
+   "attack": "1000",
+   "super": "Hitpotenzial",
+   "class": "Assassine",
+   "rarity": "mythisch",
+   "speed_units": 750,
+   "base_hp": 4000,
+   "base_attack": 460,
+   "reload": 1.5,
+   "range_web": 8.0,
+   "attack_text": "Melodie shoots tiny monster notes from her mic, damaging enemies and spawning orbiting notes around her on hit.",
+   "super_text": "Melodie can dash forward multiple times to catch her enemies."
+  },
+  "mico": {
+   "name": "Mico",
+   "range": 4,
+   "over_walls": false,
+   "speed": 2.85,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 7000,
+   "damage": 2280,
+   "attack": "2280",
+   "super": "Aus Dem Bild",
+   "class": "Assassine",
+   "rarity": "mythisch",
+   "speed_units": 855,
+   "base_hp": 3500,
+   "base_attack": 1140,
+   "reload": 2.4,
+   "range_web": 4.0,
+   "attack_text": "Mico jumps forward for a short distance attacking with his mic boom and damaging nearby enemies after landing.",
+   "super_text": "Mico jumps out of frame, becoming invulnerable while controlling his landing position and damaging nearby enemies when landing."
+  },
+  "mina": {
+   "name": "Mina",
+   "range": 8,
+   "over_walls": false,
+   "speed": 2.67,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7200,
    "damage": 1600,
@@ -1675,13 +2441,20 @@
    "super": "Furacão 3000",
    "class": "Damage Dealer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3600,
+   "base_attack": 800,
+   "reload": 1.4,
+   "range_web": 8.0,
+   "attack_text": "Mina can cycle through three ranged attacks in a certain time period. If she doesn't attack fast enough, her combo is broken and the cycle restarts. Attack 1: Long range & narrow Attack 2: Medium range & medium width Attack 3: Short range & wide",
+   "super_text": "Mina hits the air, creating a powerful hurricane which deals heavy damage and launches enemies in front of her."
   },
   "moe": {
    "name": "Moe",
    "range": 7.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1691,7 +2464,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7200,
    "damage": 1000,
@@ -1699,13 +2476,20 @@
    "super": "Moes Maschine",
    "class": "Damage Dealer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3600,
+   "base_attack": 500,
+   "reload": 1.5,
+   "range_web": 5.0,
+   "attack_text": "Moe throws a rock that bounces once, breaking into a smaller rock. Each rock smashes into stones on impact. Rocks and stones both deal damage.",
+   "super_text": "Moe gets into his trusty Driller, drilling to targeted location, dealing damage and knocking Brawlers up at the destination. He gains a new attack in his Driller form."
   },
   "mortis": {
    "name": "Mortis",
    "range": 2.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1715,7 +2499,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8000,
    "damage": 2000,
@@ -1723,13 +2511,20 @@
    "super": "Lebensraub",
    "class": "Assassine",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 4000,
+   "base_attack": 1000,
+   "reload": 2.4,
+   "range_web": 2.7,
+   "attack_text": "Mortis dashes forward with a sharp swing of his shovel, creating business opportunities for himself. When he has all three dashes ready, he'll gain a longer dash after a short delay.",
+   "super_text": "Mortis calls forth a swarm of vampire bats that drain the health of enemy Brawlers while restoring his. Creepy!"
   },
   "mr. p": {
    "name": "Mr. P",
    "range": 7,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1739,7 +2534,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7400,
    "damage": 1520,
@@ -1747,29 +2546,47 @@
    "super": "Gepäckhilfen! Attacke!",
    "class": "Kontrolle",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3700,
+   "base_attack": 760,
+   "reload": 1.6,
+   "range_web": 7.0,
+   "attack_text": "Mr. P throws a heavy suitcase with angry intent. Upon hitting an obstacle or reaching maximum range, the suitcase bounces and lands with a bang, dealing area damage.",
+   "super_text": "Mr. P deploys the home base for his robo-porters. He has reprogrammed the small penguin-head robots to attack and harass opponents (and unruly guests)."
   },
   "najia": {
    "name": "Najia",
    "range": 5.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
     "super": "game",
     "class": "game",
-    "rarity": "game"
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "super": "Gefahrnudeln",
    "class": "Damage Dealer",
-   "rarity": "mythisch"
+   "rarity": "mythisch",
+   "speed_units": 800,
+   "base_hp": 3400,
+   "base_attack": 300,
+   "reload": 0.8,
+   "range_web": 6.0,
+   "attack_text": "Najia hurls a jar containing a deadly 'snake'! While the jar is in flight, the snake can be released in any direction. The jar deals damage while the snake poisons its target. Snake poison can stack, dealing increased damage over time! Her jar pierces Brawlers!",
+   "super_text": "Najia unleashes 3 of her paper snakes, which slither a set distance and will poison any enemies in an area when they explode. The snakes can also be thrown from a jar to a target location!"
   },
   "nani": {
    "name": "Nani",
    "range": 8.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1779,7 +2596,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 5000,
    "damage": 4800,
@@ -1787,13 +2608,20 @@
    "super": "Override",
    "class": "Schütze",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 2500,
+   "base_attack": 800,
+   "reload": 1.8,
+   "range_web": 8.7,
+   "attack_text": "Nani shoots 3 light orbs that move at different angles and converge towards aimed targets.",
+   "super_text": "Nani takes control of Peep and can steer him remotely into enemies, exploding on contact!"
   },
   "nita": {
    "name": "Nita",
    "range": 6,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1803,7 +2631,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8400,
    "damage": 1920,
@@ -1811,29 +2643,47 @@
    "super": "Gut Bärschützt",
    "class": "Damage Dealer",
    "rarity": "selten",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 4200,
+   "base_attack": 960,
+   "reload": 1.1,
+   "range_web": 6.0,
+   "attack_text": "Nita sends forth a shockwave, damaging enemies caught in the tremor.",
+   "super_text": "Nita summons the spirit of Big Baby Bear to hunt down her enemies."
   },
   "nori": {
    "name": "Nori",
    "range": 8.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
     "super": "game",
     "class": "game",
-    "rarity": "game"
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "super": "Fang Des Tages",
    "class": "Assassine",
-   "rarity": "legendär"
+   "rarity": "legendär",
+   "speed_units": 855,
+   "base_hp": 3500,
+   "base_attack": 1000,
+   "reload": 0.1,
+   "range_web": 3.7,
+   "attack_text": "Nori slashes forward. Charging his attack casts his fishing rod. The longer the charge, the farther he casts. He can pull himself to a wall or Brawler - dashing through Brawlers and dealing damage. At max charge, he will jump over walls! Nori catches fish by hitting Brawlers with his main attack. Fish are used for various abilities!",
+   "super_text": "Star Powers"
   },
   "ollie": {
    "name": "Ollie",
    "range": 6.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1843,7 +2693,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10800,
    "damage": 2000,
@@ -1851,13 +2705,20 @@
    "super": "Hypnose",
    "class": "Tank",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 5400,
+   "base_attack": 900,
+   "reload": 1.8,
+   "range_web": 6.3,
+   "attack_text": "Ollie's hoverboard fires soundwaves which deal damage and go through enemies.",
+   "super_text": "Star Powers"
   },
   "otis": {
    "name": "Otis",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1867,7 +2728,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7200,
    "damage": 3000,
@@ -1875,13 +2740,20 @@
    "super": "Stiller Meeresboden",
    "class": "Kontrolle",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3600,
+   "base_attack": 500,
+   "reload": 1.5,
+   "range_web": 9.0,
+   "attack_text": "Otis squirts a burst of ink drops from his spray gun arm.",
+   "super_text": "Otis flings Cil who grabs onto the first enemy hit and prevents them from attacking for a short while."
   },
   "pam": {
    "name": "Pam",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1891,7 +2763,11 @@
     "super": "game",
     "rarity": "game",
     "power": "game",
-    "class": "game"
+    "class": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10000,
    "damage": 5400,
@@ -1899,35 +2775,20 @@
    "super": "Mamas Schmatzer",
    "rarity": "episch",
    "power": 11,
-   "class": "Unterstützer"
+   "class": "Unterstützer",
+   "speed_units": 750,
+   "base_hp": 5000,
+   "base_attack": 300,
+   "reload": 1.3,
+   "range_web": 9.0,
+   "attack_text": "Pam sprays a large area with bursts of scrap metal. Safety goggles advised!",
+   "super_text": "Pam's healing turret will fix up her and teammates who stay in its area of effect."
   },
   "pearl": {
    "name": "Pearl",
    "range": 9,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 8600,
-   "damage": 3360,
-   "attack": "6x 560",
-   "super": "Dampf Ablassen",
-   "class": "Damage Dealer",
-   "rarity": "episch"
-  },
-  "penny": {
-   "name": "Penny",
-   "range": 8.67,
-   "over_walls": true,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1937,7 +2798,44 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 8600,
+   "damage": 3360,
+   "attack": "6x 560",
+   "super": "Dampf Ablassen",
+   "class": "Damage Dealer",
+   "rarity": "episch",
+   "speed_units": 750,
+   "base_hp": 4300,
+   "base_attack": 280,
+   "reload": 1.5,
+   "range_web": 9.0,
+   "attack_text": "Rapid fire hot cookies directly out from the oven, slightly cooling the oven while damaging enemies on hit. The higher the Heat the higher the damage.",
+   "super_text": "Consume and release all the built up Heat in an explosion, damaging all nearby enemies. The higher the Heat the higher the damage."
+  },
+  "penny": {
+   "name": "Penny",
+   "range": 8.67,
+   "over_walls": true,
+   "speed": 2.5,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7000,
    "damage": 1960,
@@ -1945,13 +2843,20 @@
    "super": "Karl Die Kanone",
    "class": "Kontrolle",
    "rarity": "superselten",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3500,
+   "base_attack": 980,
+   "reload": 2.0,
+   "range_web": 8.7,
+   "attack_text": "Shoots out a pouch of fool's gold. If the pouch hits an enemy, it bursts and coins pepper targets behind the first enemy.",
+   "super_text": "Penny sets up her cannon! It can shoot at enemies at a long range, over cover and setting the ground on fire."
   },
   "pierce": {
    "name": "Pierce",
    "range": 10,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -1961,7 +2866,10 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web"
    },
    "hp": 6000,
    "damage": 1900,
@@ -1969,35 +2877,19 @@
    "super": "Fisch Im Fass",
    "class": "Schütze",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3000,
+   "base_attack": 950,
+   "range_web": 10.0,
+   "attack_text": "Pierce fires a powerful long range shot. If the projectile hits an enemy, Pierce drops a shell next to himself. Collecting a shell fires a piercing shot automatically towards the nearest visible target. Pierce can only reload by collecting shells or depleting ammo. The last ammo in a clip deals extra damage.",
+   "super_text": "Pierce marks an area, then fires at any Brawlers hit with a piercing shot. Each shot that hits will also drop a shell next to Pierce."
   },
   "piper": {
    "name": "Piper",
    "range": 10,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 5600,
-   "damage": 3600,
-   "attack": "3600",
-   "super": "Knallschirmsprung",
-   "class": "Schütze",
-   "rarity": "episch"
-  },
-  "poco": {
-   "name": "Poco",
-   "range": 7,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2007,7 +2899,44 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 5600,
+   "damage": 3600,
+   "attack": "3600",
+   "super": "Knallschirmsprung",
+   "class": "Schütze",
+   "rarity": "episch",
+   "speed_units": 750,
+   "base_hp": 2800,
+   "base_attack": 1800,
+   "reload": 2.3,
+   "range_web": 10.0,
+   "attack_text": "Piper fires a sniper shot from the tip of her parasol. The shot gains more oompf the farther it flies!",
+   "super_text": "Piper hops away to avoid pushy suitors. She leaves them a lady's favor though: live grenades from her garter!"
+  },
+  "poco": {
+   "name": "Poco",
+   "range": 7,
+   "over_walls": false,
+   "speed": 2.5,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8000,
    "damage": 1520,
@@ -2015,13 +2944,20 @@
    "super": "Zugabe",
    "class": "Unterstützer",
    "rarity": "selten",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 4000,
+   "base_attack": 760,
+   "reload": 1.6,
+   "range_web": 7.0,
+   "attack_text": "Poco strums his guitarrón, sending forward bone-jarring sound waves. Allies Hit by the waves are healed and enemies take damage.",
+   "super_text": "Poco heals himself and all friends he can reach with his uplifting melody. Does not affect enemies."
   },
   "r-t": {
    "name": "R-T",
    "range": 10,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2031,7 +2967,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8200,
    "damage": 1400,
@@ -2039,7 +2979,14 @@
    "super": "Versteckspiel",
    "class": "Damage Dealer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 4100,
+   "base_attack": 700,
+   "reload": 1.5,
+   "range_web": 10.0,
+   "attack_text": "R-T fires a single projectile, that upon impact with a Brawler marks them. Any damage dealt to a marked target consumes the mark and deals extra damage.",
+   "super_text": "R-T splits into two. R-T's legs are left behind while both R-T and his legs gain a short ranged, powerful attack that marks enemies. R-T moves faster while split."
   },
   "rey": {
    "name": "Rey",
@@ -2056,7 +3003,7 @@
    "name": "Rico",
    "range": 9.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2066,7 +3013,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6000,
    "damage": 3000,
@@ -2074,13 +3025,20 @@
    "super": "Trickschuss",
    "class": "Damage Dealer",
    "rarity": "superselten",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3000,
+   "base_attack": 300,
+   "reload": 1.1,
+   "range_web": 9.7,
+   "attack_text": "Rico's bullets bounce off walls, gaining range. They can hit enemies behind cover.",
+   "super_text": "Rico fires a long burst of bullets that pierce through enemies and bounce off walls, gaining range."
   },
   "rosa": {
    "name": "Rosa",
    "range": 3.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2089,14 +3047,25 @@
     "attack": "game",
     "super": "game",
     "class": "game",
-    "rarity": "game"
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 10800,
    "damage": 3000,
    "attack": "3x 1000",
    "super": "Naturschutz",
    "class": "Tank",
-   "rarity": "selten"
+   "rarity": "selten",
+   "speed_units": 800,
+   "base_hp": 5400,
+   "base_attack": 500,
+   "reload": 1.0,
+   "range_web": 3.7,
+   "attack_text": "Rosa throws a flurry of powerful punches with perfect technique!",
+   "super_text": "Star Powers"
   },
   "ruby": {
    "name": "Ruby",
@@ -2113,7 +3082,7 @@
    "name": "Ruffs",
    "range": 9,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2123,7 +3092,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6000,
    "damage": 2400,
@@ -2131,35 +3104,20 @@
    "super": "Vorratskiste",
    "class": "Unterstützer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3000,
+   "base_attack": 600,
+   "reload": 1.4,
+   "range_web": 9.0,
+   "attack_text": "Ruffs' twin-laser bounces off walls multiple times. They can hit opponents behind cover.",
+   "super_text": "Ruffs calls down a supply drop that damages any opponent it hits, and leaves a power-up for friendly Brawlers to pick up. The power-up increases health and damage. Multiple power-ups do not stack, and you lose the power-up if defeated."
   },
   "sam": {
    "name": "Sam",
    "range": 3,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 11400,
-   "damage": 3200,
-   "attack": "2x 1600",
-   "super": "Handschuhansturm",
-   "class": "Assassine",
-   "rarity": "episch"
-  },
-  "sandy": {
-   "name": "Sandy",
-   "range": 6,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2169,7 +3127,44 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 11400,
+   "damage": 3200,
+   "attack": "2x 1600",
+   "super": "Handschuhansturm",
+   "class": "Assassine",
+   "rarity": "episch",
+   "speed_units": 800,
+   "base_hp": 5700,
+   "base_attack": 800,
+   "reload": 1.6,
+   "range_web": 3.0,
+   "attack_text": "Sam unleashes a double dose of hard-hitting punches. With his gloves on, he deals a lot more damage.",
+   "super_text": "Sam throws his Knuckle Busters, dealing damage to all enemies hit, before landing on the ground. His next Super will return them back to his hands and also deals damage."
+  },
+  "sandy": {
+   "name": "Sandy",
+   "range": 6,
+   "over_walls": false,
+   "speed": 2.67,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 8200,
    "damage": 1800,
@@ -2177,13 +3172,20 @@
    "super": "Sandsturm",
    "class": "Kontrolle",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 4100,
+   "base_attack": 900,
+   "reload": 1.8,
+   "range_web": 6.0,
+   "attack_text": "Sandy pelts enemies with sharp, piercing pebbles. Ouch!",
+   "super_text": "Star Powers"
   },
   "shade": {
    "name": "Shade",
    "range": 3.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2193,7 +3195,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6800,
    "damage": 1600,
@@ -2201,13 +3207,20 @@
    "super": "Körperlose Form",
    "class": "Assassine",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 855,
+   "base_hp": 3700,
+   "base_attack": 800,
+   "reload": 0.8,
+   "range_web": 3.7,
+   "attack_text": "Shade hugs its opponents with a wide embrace, accidentally dealing damage, and doing more damage to those caught in the center of the hug. It can also hug enemies through walls!",
+   "super_text": "Shade leaves the physical world and can move directly through the environment. It also gains a movement speed boost."
   },
   "shelly": {
    "name": "Shelly",
    "range": 7.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2217,7 +3230,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7800,
    "damage": 3400,
@@ -2225,35 +3242,20 @@
    "super": "Superschrot",
    "class": "Damage Dealer",
    "rarity": "starter",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3900,
+   "base_attack": 300,
+   "reload": 1.5,
+   "range_web": 7.7,
+   "attack_text": "Shelly's boomstick fires a wide spread of pellets at a long range. The more pellets hit, the greater the damage.",
+   "super_text": "Shelly's Super Shell obliterates both cover and enemies. Any survivors get knocked back."
   },
   "sirius": {
    "name": "Sirius",
    "range": 7.33,
    "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "hp": 6800,
-   "damage": 2400,
-   "attack": "2x 1200",
-   "super": "Schattenbeschwörung",
-   "class": "Kontrolle",
-   "rarity": "ultra"
-  },
-  "spike": {
-   "name": "Spike",
-   "range": 7.67,
-   "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2263,7 +3265,44 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 6800,
+   "damage": 2400,
+   "attack": "2x 1200",
+   "super": "Schattenbeschwörung",
+   "class": "Kontrolle",
+   "rarity": "ultra",
+   "speed_units": 750,
+   "base_hp": 3400,
+   "base_attack": 600,
+   "reload": 1.6,
+   "range_web": 7.3,
+   "attack_text": "Sirius conjures two projectiles, a Starr Bomb that deals area damage and a Shadow Strike that hits a single target. Sirius will collect a Brawler Shadow on every 4th hit. Sirius can store 3 Brawler Shadows at a time.",
+   "super_text": "Sirius unleashes all collected Brawler Shadows into the world. Shadows will take on the characteristics of their Brawler counterpart, like attacks and health. Sirius can instruct Shadows to do his bidding! Tap for them to return and follow Sirius, or aim to give them an area to guard. Brawler Shadow stats are a % of their base Brawler."
+  },
+  "spike": {
+   "name": "Spike",
+   "range": 7.67,
+   "over_walls": false,
+   "speed": 2.5,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6000,
    "damage": 1080,
@@ -2271,13 +3310,20 @@
    "super": "Nadelbeet",
    "class": "Damage Dealer",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3000,
+   "base_attack": 540,
+   "reload": 2.0,
+   "range_web": 7.7,
+   "attack_text": "Spike fires off a small cactus that explodes, shooting spikes in different directions.",
+   "super_text": "Spike lobs a thorny grenade. Enemies caught in the blast area take damage and are slowed down."
   },
   "sprout": {
    "name": "Sprout",
    "range": 5,
    "over_walls": true,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2287,7 +3333,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6400,
    "damage": 2200,
@@ -2295,13 +3345,20 @@
    "super": "Hecke",
    "class": "Artillerie",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3200,
+   "base_attack": 1100,
+   "reload": 1.5,
+   "range_web": 5.0,
+   "attack_text": "Sprout propels a ball of seeds that bounces around before bursting with a bang! If it makes contact with enemies, it explodes on impact.",
+   "super_text": "Sprout uses its Super Seed to grow a thick vine hedge, creating an impassable though temporary obstacle."
   },
   "squeak": {
    "name": "Squeak",
    "range": 7.67,
    "over_walls": true,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2311,7 +3368,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7600,
    "damage": 2560,
@@ -2319,29 +3380,47 @@
    "super": "Grosser Glibber",
    "class": "Kontrolle",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3800,
+   "base_attack": 1160,
+   "reload": 2.1,
+   "range_web": 7.7,
+   "attack_text": "Squeak's sticky blobs of goo are unstable, and blow up with a big splash and an ouch! They attach to any opponent they hit outright.",
+   "super_text": "Squeak lobs a blob that blows up with aplomb! The explosion of goo sends six smaller Sticky Blombs in all directions."
   },
   "starr nova": {
    "name": "Starr Nova",
    "range": 5.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.85,
    "sources": {
     "range": "list",
     "over_walls": "guess",
     "super": "game",
     "class": "game",
-    "rarity": "game"
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "super": "Nova-Kristall, Verwandlung!",
    "class": "Assassine",
-   "rarity": "mythisch"
+   "rarity": "mythisch",
+   "speed_units": 855,
+   "base_hp": 3700,
+   "base_attack": 480,
+   "reload": 1.6,
+   "range_web": 5.7,
+   "attack_text": "Starr Nova uses her glorious anime hair as a weapon, firing 2 blonde projectiles.",
+   "super_text": "Star Powers"
   },
   "stu": {
    "name": "Stu",
    "range": 7.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2351,7 +3430,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 7000,
    "damage": 2160,
@@ -2359,13 +3442,20 @@
    "super": "Nitroschub",
    "class": "Assassine",
    "rarity": "episch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3500,
+   "base_attack": 540,
+   "reload": 1.5,
+   "range_web": 7.7,
+   "attack_text": "Stu fires out two pyrotechnic shots that pack quite a wallop.",
+   "super_text": "Hitting an opponent with Razzle Dazzle charges up Stu's Nitro Boost, a short dash that leaves a trail of burning rubber on the ground. The trail will set fire to any opponents that touch it."
   },
   "surge": {
    "name": "Surge",
    "range": 6.67,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.35,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2375,7 +3465,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6600,
    "damage": 2360,
@@ -2383,13 +3477,20 @@
    "super": "Partytricks",
    "class": "Damage Dealer",
    "rarity": "legendär",
-   "power": 11
+   "power": 11,
+   "speed_units": 705,
+   "base_hp": 3300,
+   "base_attack": 1180,
+   "reload": 2.0,
+   "range_web": 6.7,
+   "attack_text": "Surge serves a shot of Juice that splits in two on contact with enemies.",
+   "super_text": "With each Super, Surge gets upgraded (MAX 3). Upgrades are lost when Surge is defeated. STAGE 1: Boosted movement speed STAGE 2: Increased weapon range STAGE 3: Main attack splits into 6 (instead of 2)"
   },
   "tara": {
    "name": "Tara",
    "range": 8,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2399,7 +3500,11 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6600,
    "damage": 2880,
@@ -2407,7 +3512,14 @@
    "super": "Anziehungskraft",
    "class": "Damage Dealer",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3300,
+   "base_attack": 480,
+   "reload": 1.8,
+   "range_web": 8.0,
+   "attack_text": "Tara flicks her wrist, snapping off three tarot cards that pierce through enemies. Quite a trick!",
+   "super_text": "Tara conjures up a mind-boggling gravity well! Enemies in the area of effect get pulled in, crashing together painfully hard."
   },
   "thunder frogs": {
    "name": "Thunder Frogs",
@@ -2424,87 +3536,7 @@
    "name": "Tick",
    "range": 8.67,
    "over_walls": true,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game",
-    "power": "game"
-   },
-   "hp": 4800,
-   "damage": 4080,
-   "attack": "3x 1360",
-   "super": "Reine Kopfsache",
-   "class": "Artillerie",
-   "rarity": "superselten",
-   "power": 11
-  },
-  "trunk": {
-   "name": "Trunk",
-   "range": 3.33,
-   "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "hp": "game",
-    "damage": "game",
-    "attack": "game",
-    "super": "game",
-    "class": "game",
-    "rarity": "game",
-    "power": "game"
-   },
-   "hp": 10400,
-   "damage": 2800,
-   "attack": "2800",
-   "super": "Von Rache (Und Ameisen) Getrieben",
-   "class": "Tank",
-   "rarity": "episch",
-   "power": 11
-  },
-  "vince": {
-   "name": "Vince",
-   "range": 8.33,
-   "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "super": "Baristaballern",
-   "class": "Damage Dealer",
-   "rarity": "mythisch"
-  },
-  "wendy": {
-   "name": "Wendy",
-   "range": 8,
-   "over_walls": false,
-   "speed": null,
-   "sources": {
-    "range": "list",
-    "over_walls": "guess",
-    "super": "game",
-    "class": "game",
-    "rarity": "game"
-   },
-   "super": "Planetenbeschützerin",
-   "class": "Unterstützer",
-   "rarity": "mythisch"
-  },
-  "willow": {
-   "name": "Willow",
-   "range": 7.33,
-   "over_walls": true,
-   "speed": 1.7,
+   "speed": 2.5,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2515,21 +3547,31 @@
     "class": "game",
     "rarity": "game",
     "power": "game",
-    "speed": "game"
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
-   "hp": 7200,
-   "damage": 2400,
-   "attack": "2400",
-   "super": "Zauberspruch",
-   "class": "Kontrolle",
-   "rarity": "mythisch",
-   "power": 11
+   "hp": 4800,
+   "damage": 4080,
+   "attack": "3x 1360",
+   "super": "Reine Kopfsache",
+   "class": "Artillerie",
+   "rarity": "superselten",
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 2400,
+   "base_attack": 680,
+   "reload": 2.4,
+   "range_web": 8.7,
+   "attack_text": "Tick lobs a cluster of mines that separate before landing. The mines explode on contact with a target, or after a few seconds.",
+   "super_text": "Tick detaches and launches his head. After landing, the head hops toward the nearest target and explodes on contact!"
   },
-  "ziggy": {
-   "name": "Ziggy",
-   "range": 7.33,
+  "trunk": {
+   "name": "Trunk",
+   "range": 3.33,
    "over_walls": false,
-   "speed": null,
+   "speed": 2.67,
    "sources": {
     "range": "list",
     "over_walls": "guess",
@@ -2539,7 +3581,135 @@
     "super": "game",
     "class": "game",
     "rarity": "game",
-    "power": "game"
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 10400,
+   "damage": 2800,
+   "attack": "2800",
+   "super": "Von Rache (Und Ameisen) Getrieben",
+   "class": "Tank",
+   "rarity": "episch",
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 5200,
+   "base_attack": 1400,
+   "reload": 1.5,
+   "range_web": 3.3,
+   "attack_text": "Super",
+   "super_text": "Trunk propels themselves at enemies, dropping ants along the way. They can bounce off walls too!"
+  },
+  "vince": {
+   "name": "Vince",
+   "range": 8.33,
+   "over_walls": false,
+   "speed": 2.5,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "super": "Baristaballern",
+   "class": "Damage Dealer",
+   "rarity": "mythisch",
+   "speed_units": 750,
+   "base_hp": 3400,
+   "base_attack": 1100,
+   "reload": 1.4,
+   "range_web": 8.3,
+   "attack_text": "Vince serves up a fresh cup of coffee, dealing damage.",
+   "super_text": "Shoots a single projectile, inflicting a caterpillar debuff. Main Attacks deal bonus damage when hitting an opponent with a Caterpillar debuff."
+  },
+  "wendy": {
+   "name": "Wendy",
+   "range": 8,
+   "over_walls": false,
+   "speed": 2.67,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "super": "Planetenbeschützerin",
+   "class": "Unterstützer",
+   "rarity": "mythisch",
+   "speed_units": 800,
+   "base_hp": 2000,
+   "base_attack": 1000,
+   "reload": 1.4,
+   "range_web": 8.0,
+   "attack_text": "Super",
+   "super_text": "Star Powers"
+  },
+  "willow": {
+   "name": "Willow",
+   "range": 7.33,
+   "over_walls": true,
+   "speed": 2.5,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
+   },
+   "hp": 7200,
+   "damage": 2400,
+   "attack": "2400",
+   "super": "Zauberspruch",
+   "class": "Kontrolle",
+   "rarity": "mythisch",
+   "power": 11,
+   "speed_units": 750,
+   "base_hp": 3300,
+   "base_attack": 400,
+   "reload": 2.0,
+   "range_web": 7.3,
+   "attack_text": "Willow lobs her lantern, dealing damage over time to enemies hit.",
+   "super_text": "Star Powers"
+  },
+  "ziggy": {
+   "name": "Ziggy",
+   "range": 7.33,
+   "over_walls": false,
+   "speed": 2.67,
+   "sources": {
+    "range": "list",
+    "over_walls": "guess",
+    "hp": "game",
+    "damage": "game",
+    "attack": "game",
+    "super": "game",
+    "class": "game",
+    "rarity": "game",
+    "power": "game",
+    "speed": "web",
+    "base_hp": "web",
+    "base_attack": "web",
+    "reload": "web"
    },
    "hp": 6400,
    "damage": 2100,
@@ -2547,7 +3717,14 @@
    "super": "Ziggys Fantastischer Sturm",
    "class": "Kontrolle",
    "rarity": "mythisch",
-   "power": 11
+   "power": 11,
+   "speed_units": 800,
+   "base_hp": 3200,
+   "base_attack": 950,
+   "reload": 1.8,
+   "range_web": 7.3,
+   "attack_text": "Ziggy summons a lightning strike at a targeted area. After a short delay, it appears (LIKE MAGIC!) and deals area damage.",
+   "super_text": "Ziggy unveils his greatest trick, a giant electrical storm that travels rapidly across the environment! It deals massive damage to enemies caught within and moves slower whenever an enemy Brawler is inside."
   }
  }
 }

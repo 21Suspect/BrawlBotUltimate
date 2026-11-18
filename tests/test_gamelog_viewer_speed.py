@@ -13,8 +13,6 @@ from tests.helpers import ROOT
 import brawlers
 import gamelog
 
-sys.path.insert(0, str(ROOT / 'tools'))
-import measure_speed as ms                                          # noqa: E402
 
 
 def cell(text, col, row_y):
@@ -97,99 +95,6 @@ class ViewerControl(unittest.TestCase):
         r = self.call(f, dict(cmd='motion', secs=.1))
         self.assertTrue(r['ok'])
         self.assertIsInstance(r['samples'], list)
-
-
-class SpeedTool(unittest.TestCase):
-    def sample(self, me, total, t):
-        return dict(me=list(me), total=list(total), t=t)
-
-    def test_world_speed_with_following_camera(self):
-        """Figur bleibt auf dem Bild stehen, Hintergrund wandert 100 px/s nach links -> Spieler läuft 100 px/s nach rechts."""
-        a, b = self.sample((.5, .5), (0, 0), 10.0), self.sample((.5, .5), (-100, 0), 11.0)
-        import scene
-        self.assertAlmostEqual(ms.speed_from_samples(a, b), 100 / (scene.TILE_W * 1448), places=3)
-
-    def test_world_speed_with_clamped_camera(self):
-        a, b = self.sample((.5, .5), (0, 0), 10.0), self.sample((.5 + 100 / 1448, .5), (0, 0), 11.0)
-        import scene
-        self.assertAlmostEqual(ms.speed_from_samples(a, b), 100 / (scene.TILE_W * 1448), places=3)
-
-    def test_vertical_is_stretched_like_the_game_floor(self):
-        import scene
-        a, b = self.sample((.5, .5), (0, 0), 0.0), self.sample((.5, .5), (0, -80), 1.0)
-        self.assertAlmostEqual(ms.speed_from_samples(a, b), 80 / (scene.TILE_W * 1448 * scene.TILE_VY), places=3)
-
-    def test_missing_figure_or_too_short(self):
-        self.assertIsNone(ms.speed_from_samples(dict(me=None, total=[0, 0], t=0), self.sample((.5, .5), (0, 0), 1)))
-        self.assertIsNone(ms.speed_from_samples(self.sample((.5, .5), (0, 0), 0), self.sample((.6, .5), (0, 0), .2)))
-
-    def test_series_percentile_ignores_wall_stops(self):
-        # 2 s Laufen mit 2 Kacheln/s, dann 1 s an der Wand (steht)
-        import scene
-        px_per_tile = scene.TILE_W * 1448
-        series = []
-        for i in range(25):
-            t = i * .125
-            moved = min(t, 2.0) * 2.0 * px_per_tile
-            series.append(dict(me=[.5, .5], total=[-moved, 0], t=t))
-        v = ms.speed_from_series(series)
-        self.assertAlmostEqual(v, 2.0, delta=.05)
-
-    def test_series_discards_outlier_windows(self):
-        import scene
-        px = scene.TILE_W * 1448
-        series = []
-        for i in range(25):
-            t = i * .125
-            total = -t * 2.0 * px
-            if i == 12:
-                total -= 40 * px                                              # Ausreißer: Messfehler im Bild
-            series.append(dict(me=[.5, .5], total=[total, 0], t=t))
-        v = ms.speed_from_series(series)
-        self.assertAlmostEqual(v, 2.0, delta=.3)
-
-    def test_series_needs_enough_samples(self):
-        self.assertIsNone(ms.speed_from_series([dict(me=[.5, .5], total=[0, 0], t=0.0), dict(me=[.5, .5], total=[0, 0], t=.7)]))
-        self.assertIsNone(ms.speed_from_series([dict(me=None, total=[0, 0], t=i * .2) for i in range(20)]))
-
-    def test_measure_current_takes_best_direction(self):
-        import scene
-        px = scene.TILE_W * 1448
-        state = dict(dir=0, t=0.0)
-        speeds = [0.0, 3.0, 1.5]                                                    # Richtung 1: Wand, 2: läuft, 3: langsamer
-        sent = []
-
-        def send(msg, timeout=0):
-            sent.append(msg['cmd'])
-            if msg['cmd'] == 'move':
-                state['dir'] += 1
-            if msg['cmd'] == 'world':
-                state['t'] += .125
-                v = speeds[state['dir'] - 1]
-                return dict(me=[.5, .5], total=[-v * px * state['t'], 0], t=state['t'], battle=True)
-            return dict(ok=True)
-        clock = [0.0]
-
-        def fake_sleep(s):
-            clock[0] += s
-        with mock.patch.object(ms.control, 'send', send), mock.patch.object(ms.time, 'sleep', fake_sleep), \
-                mock.patch.object(ms.time, 'monotonic', lambda: clock[0]):
-            v = ms.measure_current()
-        self.assertAlmostEqual(v, 3.0, delta=.2)
-        self.assertEqual(sent.count('move'), 3)
-        self.assertEqual(sent.count('stop'), 3)
-
-    def test_store_writes_speed_with_source(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            copy = Path(tmp) / 'brawlers.json'
-            shutil.copy(brawlers.PATH, copy)
-            with mock.patch.object(brawlers, 'PATH', copy):
-                ms.store({'Kaze': 4.1234, 'Fantasie': 3.0, 'Najia': None})
-            data = json.loads(copy.read_text())['brawlers']
-            self.assertEqual(data['kaze']['speed'], 4.12)
-            self.assertEqual(data['kaze']['sources']['speed'], 'game')
-            self.assertNotIn('fantasie', data)
-            self.assertIsNone(data['najia'].get('speed'))
 
 
 if __name__ == '__main__':
