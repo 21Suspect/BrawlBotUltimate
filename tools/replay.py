@@ -24,7 +24,9 @@ def run(rows, cfg):
         if not tr.get('me'):
             out.append(None)
             continue
-        out.append(st.decide(tr, row.get('terrain'), cfg, row['t'], row.get('safety')))
+        sc = row.get('score') or [None, None]
+        lead = None if sc[0] is None or sc[1] is None else sc[0] - sc[1]
+        out.append(st.decide(tr, row.get('terrain'), cfg, row['t'], row.get('safety'), dict(lead=lead)))
     return out
 
 

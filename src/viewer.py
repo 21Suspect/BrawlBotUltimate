@@ -18,6 +18,7 @@ from Foundation import (NSActivityUserInitiatedAllowingIdleSystemSleep, NSMakePo
 from iphone_stream import PhoneStream, cf, cv
 from tracker import Tracker, figures
 import scene
+import motion
 import ranges
 import pathing
 import screens
@@ -144,6 +145,9 @@ class Delegate(NSObject):
             self.control = control.ControlServer(self.handle_control).start()
         except OSError as exc:
             print(f'Steuerport belegt: {exc}', flush=True)
+        self.terrain_mem = scene.TerrainMemory()      # Kartenart per Abstimmung, bleibt im Kampf stabil
+        self.motion = motion.MotionEstimator()         # Eigenbewegung aus dem Bild (Festhängen erkennen, Tempo messen)
+        self.score = (None, None)                      # Spielstand (eigene, gegnerische Tore), vom Bot-Wächter gelesen
         self.terrain, self.safety_v = None, None   # Mauern/Tonnen (scene.py), Zähler, geglätteter Sicherheitsfaktor
         self.show_overlay = self.settings.get('overlay', self.settings.get('decision_overlay', True))
         self.refresh_menu_marks()
@@ -305,10 +309,14 @@ class Delegate(NSObject):
             small = self.terrain_slot.get()
             if not self.tracker.battle:
                 self.terrain, self.ball_cur = None, None
+                self.terrain_mem.reset()
+                self.motion.reset()
                 continue
             try:
                 hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
-                self.terrain = scene.find_terrain(small, hsv)
+                self.terrain = self.terrain_mem.update(small, hsv)
+                self.motion.update(small)                          # Eigenbewegung (Hintergrundverschiebung) mitzählen
+                self.motion_t = time.monotonic()
                 nowb = time.monotonic()
                 prev = (self.ball_last['x'], self.ball_last['y']) if self.ball_last and nowb - self.ball_t < 1.0 else None
                 ball = scene.find_ball(small, hsv, prev, flipper=(self.terrain or {}).get('map') == 'flipper')
@@ -423,6 +431,9 @@ class Delegate(NSObject):
             elif cmd == 'hyper': c.hyper()
             else: c.release_all()
             return dict(ok=True)
+        if cmd == 'world':                                            # Entwicklungshilfe/Tempomessung: Hintergrundverschiebung, Figur auf dem Bild, Zeit
+            me = (self.tracks or {}).get('me')
+            return dict(ok=True, total=list(self.motion.total), me=me and [me['x'], me['y']], t=time.monotonic(), battle=self.tracks is not None)
         if cmd == 'steps':                                            # Entwicklungshilfe: Zeitprotokoll der letzten Navigations-Schritte
             return dict(ok=True, steps=getattr(self.navigator, 'steps', []))
         if cmd == 'motion':                                           # Entwicklungshilfe: Bildveränderung je Bild über `secs` Sekunden (für die Wartezeiten des Navigators)
@@ -830,6 +841,9 @@ class Delegate(NSObject):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) == 1:                                     # normaler Start (nicht --selftest u. ä.): Protokoll mit Zeitstempel und Rotation
+        import logsetup
+        logsetup.install(LOGS / 'app.log')
     app = NSApplication.sharedApplication()
     app.setActivationPolicy_(NSApplicationActivationPolicyRegular)
     delegate = Delegate.alloc().init()

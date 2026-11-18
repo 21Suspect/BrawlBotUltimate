@@ -16,7 +16,12 @@ KEYS = ('x', 'y', 'rx', 'ry')
 
 
 def _fig(f, nd=4):
-    return None if not f else {k: round(float(f[k]), nd) for k in ('x', 'y', 'rx', 'ry', 'r') if k in f}
+    if not f:
+        return None
+    out = {k: round(float(f[k]), nd) for k in ('x', 'y', 'rx', 'ry', 'r') if k in f}
+    if f.get('stale'):
+        out['stale'] = True
+    return out
 
 
 def pack_tracks(tr):
@@ -58,7 +63,7 @@ class Recorder:
         self.f.write(json.dumps(dict(meta=dict(meta or {}, start=time.strftime('%Y-%m-%d %H:%M:%S')))) + '\n')
         return self.path
 
-    def add(self, now, tr, terrain, decision, safety=None, cfg=None):
+    def add(self, now, tr, terrain, decision, safety=None, cfg=None, extra=None):
         if self.f is None:
             return
         row = dict(t=round(now - self.t0, 3), tr=pack_tracks(tr), safety=None if safety is None else round(float(safety), 1))
@@ -69,7 +74,9 @@ class Recorder:
             mv = decision.get('move')
             sh = decision.get('shoot')
             row['d'] = dict(why=decision.get('why'), move=None if mv is None else [round(mv[0], 3), round(mv[1], 3)],
-                            shoot=sh is not None, carry=bool(decision.get('carry')), passing=bool(decision.get('passing')), near=round(decision.get('near_d', 99.0), 2))
+                            shoot=sh is not None, carry=bool(decision.get('carry')), passing=bool(decision.get('passing')), blocked=bool(decision.get('blocked')), near=round(decision.get('near_d', 99.0), 2))
+        if extra:
+            row.update({k: v for k, v in extra.items() if v is not None})
         try:
             self.f.write(json.dumps(row) + '\n')
         except (OSError, ValueError):

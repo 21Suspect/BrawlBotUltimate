@@ -312,3 +312,33 @@ def safety(dist_mates, dist_enemies, hp=None):
         danger = min(1.0, danger * (1 + (1 - hp)))
         base *= 0.45 + 0.55 * hp
     return 100.0 * (1 - danger) * base
+
+
+class TerrainMemory:
+    """Gelände über mehrere Bilder: die Kartenart wird per Abstimmung bestimmt und bleibt für den ganzen Kampf (kein Hin- und Herspringen zwischen
+    'flipper' und 'standard' auf dunklen Respawn-Bildern). Auf Bildern, die nicht zur festgestellten Karte passen (z. B. violett abgedunkelt nach dem
+    Tod), wird das letzte gute Gelände weiterverwendet."""
+
+    VOTES = 9
+    NEED = 3
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.votes = []
+        self.kind = None
+        self.last = None
+
+    def update(self, img, hsv=None):
+        t = find_terrain(img, hsv)
+        self.votes = (self.votes + [t['map']])[-self.VOTES:]
+        if self.kind is None and self.votes.count('flipper') >= self.NEED:
+            self.kind = 'flipper'
+        if self.kind == 'flipper':
+            if t['map'] == 'flipper':
+                if self.last is None or len(t['walls']) >= .5 * len(self.last['walls']):
+                    self.last = t
+                    return t
+            return self.last if self.last is not None else dict(walls=[], drums=[], map='flipper')    # abgedunkelt/verdeckt: letztes gutes Gelände
+        return t

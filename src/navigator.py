@@ -858,8 +858,10 @@ class Navigator:
         self.tap(self.STATS_CLOSE, 1.2)                           # zurück zum Ergebnisbild (Verlassen ist dort wieder erreichbar)
         bot = getattr(self.app, 'bot', None)
         trace = bot.take_trace() if bot else []
-        path = gamelog.write_game(stats, img, getattr(bot, 'cfg', None), trace,
-                                  dict(ergebnis=stats['title'], kämpfe_bisher=getattr(bot, 'matches', None)))
+        info = bot.finish_game(stats['title']) if bot and hasattr(bot, 'finish_game') else None      # Zusammenfassung des Kampfs + Verweis auf die Aufzeichnungen
+        cfg = bot.effective_cfg() if bot and hasattr(bot, 'effective_cfg') else getattr(bot, 'cfg', None)
+        path = gamelog.write_game(stats, img, cfg, trace,
+                                  dict(ergebnis=stats['title'], kämpfe_bisher=getattr(bot, 'matches', None), bot=info))
         print('Spielprotokoll:', path.name, flush=True)
         return True
 
@@ -868,9 +870,11 @@ class Navigator:
         import gamelog
         bot = getattr(self.app, 'bot', None)
         trace = bot.take_trace() if bot else []
+        info = bot.finish_game(title) if bot and hasattr(bot, 'finish_game') else None
         if trace:
-            path = gamelog.write_game(dict(title=title, players=[]), self.app.last_small, getattr(bot, 'cfg', None), trace,
-                                      dict(ergebnis=title, kämpfe_bisher=getattr(bot, 'matches', None)))
+            cfg = bot.effective_cfg() if hasattr(bot, 'effective_cfg') else getattr(bot, 'cfg', None)
+            path = gamelog.write_game(dict(title=title, players=[]), self.app.last_small, cfg, trace,
+                                      dict(ergebnis=title, kämpfe_bisher=getattr(bot, 'matches', None), bot=info))
             print('Spielprotokoll (ohne Tabelle):', path.name, flush=True)
 
     def leave_result(self):

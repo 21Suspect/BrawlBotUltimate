@@ -87,9 +87,10 @@ class _Lane:
     """Ein Hintergrundfaden für Eingaben mit Wartezeiten (Schuss halten, Knopf drücken). Ist die Spur belegt,
     wird der neue Auftrag verworfen: ein verspäteter Schuss ist schlechter als keiner."""
 
-    def __init__(self, name):
+    def __init__(self, name, on_ok=None, on_error=None):
         self.q = queue.Queue(maxsize=1)
         self.busy = False
+        self.on_ok, self.on_error = on_ok, on_error
         threading.Thread(target=self._run, name=f'lane-{name}', daemon=True).start()
 
     def submit(self, fn, *args):
@@ -108,9 +109,13 @@ class _Lane:
             fn, args = self.q.get()
             try:
                 fn(*args)
+                if self.on_ok:
+                    self.on_ok()
             except Exception:                                  # Fehler zeigen, Spur bleibt benutzbar
                 traceback.print_exc(file=sys.stdout)
                 sys.stdout.flush()
+                if self.on_error:
+                    self.on_error()
             finally:
                 self.busy = False
 
@@ -123,23 +128,36 @@ class LiveControls(Controls):
         super().__init__(stream)
         self._moving = False
         self._move_t = 0.0
-        self._aim = _Lane('aim')
-        self._btn = _Lane('btn')
+        self.fail_streak = 0                                   # Eingaben in Folge, die nicht ankamen (Bot prüft das und baut die Touch-Verbindung neu auf)
+        self.fail_total = 0
+        self._aim = _Lane('aim', self._ok, self._fail)
+        self._btn = _Lane('btn', self._ok, self._fail)
+
+    def _ok(self):
+        self.fail_streak = 0
+
+    def _fail(self):
+        self.fail_streak += 1
+        self.fail_total += 1
 
     def _send(self, fingers):
         f = self.s.touches(fingers)
-        if f is None:
+        if f is None:                                          # nicht mit dem iPhone verbunden
+            self._fail()
             return None
         f.add_done_callback(self._report)
         return f
 
-    @staticmethod
-    def _report(f):
+    def _report(self, f):
         if f.cancelled():
             return
         exc = f.exception()
         if exc is not None:
-            print('Eingabe-Fehler:', type(exc).__name__, exc, flush=True)
+            if self.fail_streak % 20 == 0:                     # nicht jede Zeile einzeln (früher: 650 Zeilen)
+                print('Eingabe-Fehler:', type(exc).__name__, exc, f'(seit {self.fail_streak + 1} Eingaben)', flush=True)
+            self._fail()
+        else:
+            self.fail_streak = 0
 
     def move_nb(self, dx, dy):
         now = time.monotonic()

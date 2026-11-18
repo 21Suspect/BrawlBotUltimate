@@ -79,6 +79,29 @@ def _bars(img, mask, u, min_avg_dark=.4):
     return found
 
 
+RING_MIN_Y = .12                  # Ringe oberhalb dieser Bildhöhe (Spielstand, Porträts, Bahnen) zählen nicht
+
+
+def _ring_candidates(hsv, kind, w, h):
+    """Bodenringe unter Figuren ohne (lesbaren) Lebensbalken, z. B. fast leerer Balken: ovale Ringe (hohl, ~1,3 : 1) in der Farbe von
+    Mitspielern (cyan) bzw. Gegnern (rot). Strenge Formprüfung, weil Büsche (cyan) und rote Bahnen ähnliche Farben haben."""
+    u = w / REF_W
+    m = cv2.morphologyEx(_ring_mask(hsv, kind), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    n, _, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+    out = []
+    for i in range(1, n):
+        x, y, bw, bh, a = st[i]
+        if not (90 * u <= bw <= 135 * u and 66 * u <= bh <= 100 * u) or not (1.1 <= bw / bh <= 1.6):
+            continue
+        if not (.18 <= a / float(bw * bh) <= .45):               # Ring: hohl
+            continue
+        if (y + bh / 2) / h < RING_MIN_Y:
+            continue
+        cx, cy = x + bw / 2, y + bh / 2
+        out.append(dict(x=cx / w, y=cy / h, rx=bw / 2 / w, ry=bh / 2 / h, bar_x=cx / w, bar_y=(cy - FEET_DY * BAR_STD_W * w) / h, ring_only=True))
+    return out
+
+
 def detect(img, hsv=None):
     """Ein Bild auswerten -> dict(me, mates, enemies). Jede Figur: x, y, rx, ry, bar_x, bar_y (Bruchteile)."""
     h, w = img.shape[:2]
@@ -133,14 +156,27 @@ def detect(img, hsv=None):
             out.append(e)
         return sorted(out, key=lambda e: e['bar_x'])
 
-    return dict(me=me, mates=merge(mates), enemies=merge(enemies), green_frac=green_frac)
+    mates, enemies = merge(mates), merge(enemies)
+    hsv_ = hsv if hsv is not None else cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    for kind, lst in (('mates', mates), ('enemies', enemies)):         # Figuren ohne lesbaren Balken über ihren Bodenring ergänzen
+        for c in _ring_candidates(hsv_, kind, w, h):
+            if any(abs(c['x'] - f['x']) < .06 and abs(c['y'] - f['y']) < .09 for f in lst):
+                continue
+            if me and abs(c['x'] - me['x']) < .06 and abs(c['y'] - me['y']) < .09:
+                continue
+            lst.append(c)
+    return dict(me=me, mates=mates, enemies=enemies, green_frac=green_frac)
 
 
 # Farben der Bodenringe unter den Figuren (HSV, OpenCV: H 0..180). Ring = tatsächliche Trefferfläche.
 RING_ASPECT = 0.66                # Ringhöhe / Ringbreite (am Spiel gemessen)
 RING_HSV = {'me': ((52, 120, 148), (66, 200, 255)), 'mates': ((84, 100, 140), (100, 215, 255))}
 AMMO_MIN = 20.0                   # orange Pixel (auf 2000 px Breite bezogen) unter dem eigenen Namen für den Kampfstart
-HOLD_S = 0.35                     # verlorene Mitspieler/Gegner so lange weiter anzeigen (Bilder ohne Balken)
+HOLD_S = 0.35                     # verlorene Mitspieler/Gegner so lange unverändert weiter anzeigen (Bilder ohne Balken)
+MEMORY_S = 2.0                    # Gegner, die aus dem Blick geraten sind: so lange mit hochgerechneter Position merken (stale=True)
+PREDICT_S = 1.0                   # Hochrechnung der Bewegung höchstens so weit
+MAX_V = .6                        # größte angenommene Geschwindigkeit (Bruchteile der Bildbreite je Sekunde)
+RING_HITS = 4                     # reine Ring-Figuren brauchen mehr Bestätigungen als Balken-Figuren
 SMOOTH = 0.65                     # Anteil der neuen Messung bei der Glättung
 KEYS = ('x', 'y', 'rx', 'ry', 'bar_x', 'bar_y')
 
@@ -216,27 +252,54 @@ class Tracker:
         tracks = self.tracks[kind]
         taken = set()
         for d in dets:
+            ring_only = d.get('ring_only', False)
             d = snap_ring(self.hsv, kind, d) or d
             gate = max(.08 * w, 3 * d['rx'] * w)
             best, bd = None, 1e18
             for j, t in enumerate(tracks):
                 if j in taken:
                     continue
-                dist = math.hypot((t['x'] - d['x']) * w, (t['y'] - d['y']) * h)
+                age = now - t['seen']
+                px, py = t['x'] + t.get('vx', 0) * min(age, PREDICT_S), t['y'] + t.get('vy', 0) * min(age, PREDICT_S)    # an der erwarteten Stelle suchen
+                dist = math.hypot((px - d['x']) * w, (py - d['y']) * h)
                 if dist < gate and dist < bd:
                     best, bd = j, dist
             if best is None:
-                tracks.append(dict(d, seen=now, hits=1))
+                tracks.append(dict(d, seen=now, hits=1, vx=0.0, vy=0.0, ring_only=ring_only))
                 taken.add(len(tracks) - 1)
             else:
                 t = tracks[best]
+                dt = now - t['seen']
+                if .02 < dt < 1.0:                                   # Geschwindigkeit glätten (Bruchteile/s)
+                    t['vx'] = max(-MAX_V, min(MAX_V, .5 * t.get('vx', 0) + .5 * (d['x'] - t['x']) / dt))
+                    t['vy'] = max(-MAX_V, min(MAX_V, .5 * t.get('vy', 0) + .5 * (d['y'] - t['y']) / dt))
                 _blend(t, d)
                 t['seen'], t['hits'] = now, t['hits'] + 1
+                t['ring_only'] = t.get('ring_only', False) and ring_only      # sobald ein Balken gesehen wurde, ist es eine normale Figur
                 taken.add(best)
-        tracks[:] = [t for t in tracks if now - t['seen'] <= HOLD_S]
-        vis = [t for t in tracks if t['seen'] == now or t['hits'] >= 3]
-        vis.sort(key=lambda t: (t['seen'] == now, t['hits']), reverse=True)
-        return [{k: t[k] for k in KEYS} for t in vis[:cap]]
+        keep = MEMORY_S if kind == 'enemies' else HOLD_S
+        tracks[:] = [t for t in tracks if now - t['seen'] <= keep]
+        fresh, stale = [], []
+        for t in tracks:
+            age = now - t['seen']
+            need = RING_HITS if t.get('ring_only') else 3
+            if age <= HOLD_S and (t['seen'] == now or t['hits'] >= 3) and t['hits'] >= (need if t.get('ring_only') else 1):
+                fresh.append(t)
+            elif age > HOLD_S and t['hits'] >= 4 and not t.get('ring_only'):
+                stale.append(t)
+        fresh.sort(key=lambda t: (t['seen'] == now, t['hits']), reverse=True)
+        stale.sort(key=lambda t: t['seen'], reverse=True)
+        out = [{k: t[k] for k in KEYS} for t in fresh[:cap]]
+        for t in stale[:max(0, cap - len(out))]:
+            k = min(now - t['seen'], PREDICT_S)
+            f = {kk: t[kk] for kk in KEYS}
+            for a_, b_ in (('x', 'vx'), ('bar_x', 'vx')):
+                f[a_] = min(1.0, max(0.0, f[a_] + t.get('vx', 0) * k))
+            for a_, b_ in (('y', 'vy'), ('bar_y', 'vy')):
+                f[a_] = min(1.0, max(0.0, f[a_] + t.get('vy', 0) * k))
+            f['stale'] = True
+            out.append(f)
+        return out
 
     def update(self, img, now):
         h, w = img.shape[:2]

@@ -20,7 +20,7 @@ W, H = 1448.0, 664.0
 TW, VY = scene.TILE_W, scene.TILE_VY
 FY = W / H                                   # Bruchteil der Höhe pro Bruchteil der Breite
 MASK = (290, 133)
-PASS_MIN, PASS_MAX = 1.2, 8.0           # Passweite in Kacheln: näher ist zwecklos (Mitspieler steht schon am Ball), weiter trifft kaum
+PASS_MIN, PASS_MAX, PASS_BACK_MAX = 1.2, 8.0, 3.0           # Passweite in Kacheln: näher ist zwecklos (Mitspieler steht schon am Ball), weiter trifft kaum
 
 
 def tile_vec(a, b):
@@ -42,6 +42,9 @@ class Strategy:
         self._mask_key = None
         self._mask = None
         self._route = None                   # (t, Ziel, Richtung) des letzten A*-Wegs
+        self.escape_until = 0.0              # bis wann ein Ausweichmanöver läuft (Festhängen an Hindernissen)
+        self.escape_dir = None
+        self.escapes = 0
 
     # ---- Hindernisse ------------------------------------------------------------------------
     def _walls(self, terrain):
@@ -85,6 +88,24 @@ class Strategy:
                 return True
         return False
 
+    def start_escape(self, now, intended, mask=None, me=None, duration=1.2):
+        """Ausweichmanöver nach Festhängen: quer zur gewollten Richtung (auf die freiere Seite), `duration` Sekunden lang."""
+        ang = math.atan2(intended[1], intended[0]) if intended and math.hypot(*intended) > 1e-6 else -math.pi / 2
+        best = None
+        for off in (90, -90, 135, -135, 180, 45, -45):
+            a = ang + math.radians(off)
+            free = self._free(mask, me, a, 2.0) if (mask is not None and me is not None) else True
+            if free:
+                best = (math.cos(a), math.sin(a))
+                if off in (90, -90) and self.escapes % 2 == (0 if off == 90 else 1):
+                    break
+        if best is None:
+            a = ang + math.pi
+            best = (math.cos(a), math.sin(a))
+        self.escape_dir, self.escape_until = best, now + duration
+        self.escapes += 1
+        return best
+
     def _route_dir(self, terrain, me, dest, now):
         """Richtung (Kachelvektor) zum nächsten Wegpunkt des A*-Wegs zu `dest` (Kachelvektor vom Spieler); None ohne Weg.
         Der Weg wird 0,25 s lang weiterverwendet, solange das Ziel sich kaum bewegt."""
@@ -126,7 +147,10 @@ class Strategy:
         return vec
 
     # ---- Entscheidung -----------------------------------------------------------------------
-    def decide(self, tr, terrain, cfg, now, safety=None):
+    def decide(self, tr, terrain, cfg, now, safety=None, ctx=None):
+        """ctx (optional): dict(lead=eigene minus gegnerische Tore)."""
+        ctx = ctx or {}
+        lead = ctx.get('lead') or 0
         me = tr['me']
         if self.t0 is None:
             self.t0 = now
@@ -141,7 +165,9 @@ class Strategy:
         mask = self._walls(terrain)
         ev = sorted(((math.hypot(*tile_vec(me, e)), tile_vec(me, e), e) for e in enemies), key=lambda x: x[0])
         near_d, near_v = (ev[0][0], ev[0][1]) if ev else (99.0, (0.0, 0.0))
-        out = dict(move=None, shoot=None, why='', carry=False, dest=None, passing=False)
+        evf = [x for x in ev if not x[2].get('stale')]                # gerade sichtbare Gegner (Schüsse/Fähigkeiten); `ev` enthält auch hochgerechnete (nur für Flucht/Bedrohung)
+        near_df = evf[0][0] if evf else 99.0
+        out = dict(move=None, shoot=None, why='', carry=False, dest=None, passing=False, pass_to=None)
 
         bd = bv = None
         if ball:
@@ -153,7 +179,15 @@ class Strategy:
 
         carry = bd is not None and bd < 1.7 and (not ev or near_d > bd - .3 or near_d > 2.5)
         out['carry'] = carry
-        hp_low = (tr.get('hp') is not None and tr['hp'] < .35)
+        info = brawlers.get(cfg.get('brawler'))
+        pool = info.get('hp') or 7000                          # Lebenspunkte des Brawlers (Datenbank): zerbrechliche fliehen früher, Tanks später
+        frag = min(1.0, max(0.0, (8000 - pool) / 4000.0))
+        hp_flee = .30 + .15 * frag + (.07 if lead >= 1 else 0) - (.05 if lead <= -1 else 0)       # in Führung nichts riskieren, im Rückstand mehr wagen
+        safety_flee = .25 + .10 * frag + (.05 if lead >= 1 else 0)
+        hp_low = (tr.get('hp') is not None and tr['hp'] < hp_flee)
+        near_e = [x for x in ev if x[0] < 7.0]
+        near_m = [md for md in (math.hypot(*tile_vec(me, m)) for m in mates) if md < 7.0]
+        outnumbered = len(near_e) >= 2 and len(near_e) > len(near_m) + 1 and not hp_low
 
         # Wer hat den Ball? Gegner "trägt", wenn er am Ball klebt und näher dran ist als ich; Mitspieler ebenso (und kein Gegner in der Nähe).
         carrier = None
@@ -167,8 +201,21 @@ class Strategy:
                 mate_carries = True
         want = dest = None
 
-        if near_d < 6.5 and ((safety is not None and safety < .25) or hp_low) and not carry:
+        if near_d < 6.5 and ((safety is not None and safety < safety_flee) or hp_low) and not carry:
             want, out['why'] = (-near_v[0] / max(near_d, .5) - ax * .6, -near_v[1] / max(near_d, .5) - ay * .6), 'flucht'
+        elif outnumbered and not carry and (tr.get('hp') is None or tr['hp'] < .85 or len(near_e) >= 3):
+            # in Unterzahl nicht in die Gegner laufen: weg vom Schwerpunkt der Gegner, wenn möglich zum nächsten Mitspieler, sonst Richtung eigenes Tor
+            cx_ = sum(x[1][0] for x in near_e) / len(near_e)
+            cy_ = sum(x[1][1] for x in near_e) / len(near_e)
+            cn = math.hypot(cx_, cy_) or 1.0
+            away = (-cx_ / cn, -cy_ / cn)
+            mate_v = min((tile_vec(me, m) for m in mates), key=lambda v: math.hypot(*v), default=None)
+            if mate_v is not None and math.hypot(*mate_v) > 2.0:
+                mn = math.hypot(*mate_v)
+                want = (away[0] + mate_v[0] / mn * .8, away[1] + mate_v[1] / mn * .8)
+            else:
+                want = (away[0] - ax * .5, away[1] - ay * .5)
+            out['why'] = 'rückzug'
         elif carry:                                          # Ball führen: Richtung Gegnertor, Gegnern ausweichen
             want, out['why'] = (ax, ay), 'ball -> tor'
             dest = (ax * 6.0, ay * 6.0)
@@ -219,23 +266,33 @@ class Strategy:
             # Mit dem Ball führt der Angriff den Ball: nie auf Gegner schießen. Erst zum nächsten Mitspieler passen (freie Bahn, in Reichweite),
             # sonst Richtung Gegnertor, wenn die Bahn frei ist.
             prange = min(rng, PASS_MAX) * .95
-            for md, mv, _m in sorted(((math.hypot(*tile_vec(me, m)), tile_vec(me, m), m) for m in mates), key=lambda x: x[0]):
+            cands = []
+            for m in mates:
+                mv = tile_vec(me, m)
+                md = math.hypot(*mv)
+                back = max(0.0, -(mv[0] * ax + mv[1] * ay))      # Kacheln hinter mir (Richtung eigenes Tor)
+                if back > PASS_BACK_MAX:
+                    continue
+                cands.append((md + 2.0 * back, md, mv, m))      # nächster Mitspieler, Rückpässe werden bestraft
+            for _sc, md, mv, m in sorted(cands, key=lambda c: c[0]):
                 if PASS_MIN <= md <= prange and (over or not self.blocked(mask, me, mv, md)):
-                    out['shoot'], out['passing'] = mv, True
+                    out['shoot'], out['passing'], out['pass_to'] = mv, True, (round(m['x'], 3), round(m['y'], 3))
                     break
             if out['shoot'] is None and self._free(mask, me, math.atan2(ay, ax), min(rng, 6) + .5):
                 out['shoot'] = (ax, ay)
         else:
-            for d_, v_, _ in ev:
+            for d_, v_, _ in evf:
                 if d_ > rng * .97:
                     break
                 if over or not self.blocked(mask, me, v_, d_):
                     out['shoot'] = v_
                     break
                 out['blocked'] = True
-        out['ability'] = near_d <= max(min(rng, 6.0), 4.5) * .9
+        out['ability'] = near_df <= max(min(rng, 6.0), 4.5) * .9 or (len([x for x in evf if x[0] < 7.0]) >= 2)
         out['hurt'] = hp_low or (tr.get('hp') is not None and tr['hp'] < .65 and near_d < 6)
-        out['near_d'] = near_d
+        out['near_d'] = near_df
+        if now < self.escape_until and self.escape_dir is not None:      # festgehangen: kurz in eine freie Richtung ausweichen
+            want, dest, out['why'] = self.escape_dir, None, 'befreien'
         if want is not None and math.hypot(*want) > 1e-3:
             out['move'] = self.steer(mask, me, want, dest, terrain, now, full=out['why'] == 'sichtlinie')
         out['dest'] = dest
