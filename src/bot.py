@@ -174,6 +174,8 @@ class BotRunner:
             return False                                    # Kampf läuft normal
         self._popup_t = now
         r = nav.run(nav.dismiss_popup)
+        if r is not True and s in ('unknown', None) and hasattr(nav, 'tap_continue'):
+            r = nav.run(nav.tap_continue)                   # Belohnungsbild (z. B. Trophäenstraße) mit grünem Knopf 'LOS GEHT'S'
         return r is True
 
     def _unknown_escape(self, s, now=None):

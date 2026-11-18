@@ -486,6 +486,30 @@ class ResultScreen(unittest.TestCase):
         self.assertNotIn(tuple(round(v, 2) for v in navigator.BACK), st['taps'])
 
 
+class ContinueButton(unittest.TestCase):
+    def test_trophy_road_reward_finds_los_gehts(self):
+        hit = navigator.find_continue(fx('reward_trophy_road'))
+        self.assertIsNotNone(hit)
+        self.assertIn('GEHT', hit[0])
+        self.assertGreater(hit[1] + hit[3] / 2, .8)               # unten rechts
+
+    def test_menus_do_not_match(self):
+        for name in ('search_open', 'sorted_lowest', 'promo_page', 'popup_inactivity'):
+            self.assertIsNone(navigator.find_continue(fx(name)), name)
+
+    def test_bot_taps_continue_on_unknown(self):
+        import threading
+        import bot
+        calls = []
+        nav = type('Nav', (), dict(lock=threading.Lock(), dismiss_popup=lambda s_: False, tap_continue=lambda s_: calls.append(1) or True,
+                                   run=lambda s_, fn, *a: fn()))()
+        app = App(Phone())
+        app.navigator = nav
+        b = bot.BotRunner(app)
+        self.assertTrue(b._popup_check('unknown', now=10.0))
+        self.assertEqual(calls, [1])
+
+
 class BotPopup(unittest.TestCase):
     def test_bot_checks_unknown_screen_and_rate_limits(self):
         import threading

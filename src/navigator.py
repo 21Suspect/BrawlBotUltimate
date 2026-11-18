@@ -220,6 +220,21 @@ def find_popup(texts):
     return best
 
 
+CONTINUE_BUTTONS = ('los gehts', 'weiter', 'ok', 'fortfahren', 'abholen', 'einsammeln', 'beanspruchen', 'einfordern', 'okay')   # grüne Bestätigungsknöpfe von Belohnungsbildern
+
+
+def find_continue(texts):
+    """Grüner Bestätigungsknopf unten auf einem Belohnungsbild (z. B. Trophäenstraße: 'LOS GEHT'S'): Text-Treffer oder None.
+    Nur im unteren Bildviertel und nur eine Textzeile (Knopf), damit Menütexte nicht getroffen werden."""
+    best = None
+    for t in texts:
+        w = _norm(t[0])
+        if t[4] < .09 and t[2] > .72 and w and any(w == b or (len(b) > 3 and w.startswith(b)) for b in CONTINUE_BUTTONS):
+            if best is None or t[2] > best[2]:
+                best = t
+    return best
+
+
 def on_promo_page(texts):
     """Brawler-Bereich steht ganz links auf der Werbeseite ('Schalte einen zufälligen Brawler frei'), die Kartenliste liegt rechts davon."""
     return any('zufalligen' in _norm(t[0]) or 'brawler frei' in _norm(t[0]) for t in texts)
@@ -409,6 +424,15 @@ class Navigator:
         self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2), 3.0, until=lambda: find_popup(self.texts()) is None)
         return True
 
+    def tap_continue(self):
+        """Grünen Bestätigungsknopf eines Belohnungsbilds antippen. True, wenn getippt."""
+        hit = find_continue(self.texts())
+        if not hit:
+            return False
+        print(f'[nav] Belohnungsbild: tippe {hit[0]!r}', flush=True)
+        self.tap((hit[1] + hit[3] / 2, hit[2] + hit[4] / 2), 3.0, until=lambda: find_continue(self.texts()) is None)
+        return True
+
     def lobby_by_text(self):
         """Hauptmenü per Text erkennen (SPIELEN unten rechts + BRAWLER links), falls der Bildschirm-Klassifikator 'unknown' meldet."""
         ts = self.texts()
@@ -431,6 +455,9 @@ class Navigator:
                 return True
             if self.dismiss_popup():                                # Verbindungs-Hinweis liegt vor dem Bildschirm
                 tries += 1
+                continue
+            if s in ('unknown', None) and self.tap_continue():       # Belohnungsbild mit grünem Knopf (LOS GEHT'S / WEITER)
+                tries = 0
                 continue
             if s not in ('battle', 'match_intro', 'searching') and self.leave_result():   # Ergebnisbild (auch wenn der Klassifikator 'unbekannt' sagt)
                 tries = 0
