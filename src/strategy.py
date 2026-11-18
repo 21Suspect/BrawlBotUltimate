@@ -20,7 +20,9 @@ W, H = 1448.0, 664.0
 TW, VY = scene.TILE_W, scene.TILE_VY
 FY = W / H                                   # Bruchteil der Höhe pro Bruchteil der Breite
 MASK = (290, 133)
-PASS_MIN, PASS_MAX, PASS_BACK_MAX = 1.2, 8.0, 3.0           # Passweite in Kacheln: näher ist zwecklos (Mitspieler steht schon am Ball), weiter trifft kaum
+PASS_MIN, PASS_MAX, PASS_BACK_MAX = 1.2, 8.0, 3.0
+TURN_RATE = math.radians(240)           # größte Drehung der Laufrichtung je Sekunde in nicht dringenden Aktionen (verhindert Hin und Her)
+URGENT = ('flucht', 'rückzug', 'befreien', 'ball -> tor')           # hier gilt sofort die neue Richtung           # Passweite in Kacheln: näher ist zwecklos (Mitspieler steht schon am Ball), weiter trifft kaum
 
 
 def tile_vec(a, b):
@@ -42,6 +44,8 @@ class Strategy:
         self._mask_key = None
         self._mask = None
         self._route = None                   # (t, Ziel, Richtung) des letzten A*-Wegs
+        self.prev_dir, self.prev_t = None, 0.0           # letzte Laufrichtung (Winkel) für die Drehgeschwindigkeits-Begrenzung
+        self.hold_mode, self.hold_until = None, 0.0     # Flucht/Rückzug wenigstens kurz durchhalten (kein Hin und Her zwischen Aktionen)
         self.escape_until = 0.0              # bis wann ein Ausweichmanöver läuft (Festhängen an Hindernissen)
         self.escape_dir = None
         self.escapes = 0
@@ -201,9 +205,20 @@ class Strategy:
                 mate_carries = True
         want = dest = None
 
-        if near_d < 6.5 and ((safety is not None and safety < safety_flee) or hp_low) and not carry:
-            want, out['why'] = (-near_v[0] / max(near_d, .5) - ax * .6, -near_v[1] / max(near_d, .5) - ay * .6), 'flucht'
-        elif outnumbered and not carry and (tr.get('hp') is None or tr['hp'] < .85 or len(near_e) >= 3):
+        holding = lambda mode: self.hold_mode == mode and now < self.hold_until and not carry
+        flee_now = near_d < 6.5 and ((safety is not None and safety < safety_flee) or hp_low) and not carry
+        if holding('flucht') and near_d < 8.5:
+            flee_now = True
+        if flee_now:
+            fx_ = sum(x[1][0] / max(x[0], .7) ** 2 for x in ev if x[0] < 9.0)              # Schwerpunkt der Bedrohung (nähere zählen mehr), nicht nur der nächste Gegner
+            fy_ = sum(x[1][1] / max(x[0], .7) ** 2 for x in ev if x[0] < 9.0)
+            fn_ = math.hypot(fx_, fy_)
+            if fn_ < 1e-6:
+                fx_, fy_, fn_ = near_v[0], near_v[1], max(math.hypot(*near_v), .5)
+            want, out['why'] = (-fx_ / fn_ - ax * .6, -fy_ / fn_ - ay * .6), 'flucht'
+            if self.hold_mode != 'flucht' or now >= self.hold_until:
+                self.hold_mode, self.hold_until = 'flucht', now + 1.0
+        elif (outnumbered and not carry and (tr.get('hp') is None or tr['hp'] < .85 or len(near_e) >= 3)) or (holding('rückzug') and len(near_e) >= 1):
             # in Unterzahl nicht in die Gegner laufen: weg vom Schwerpunkt der Gegner, wenn möglich zum nächsten Mitspieler, sonst Richtung eigenes Tor
             cx_ = sum(x[1][0] for x in near_e) / len(near_e)
             cy_ = sum(x[1][1] for x in near_e) / len(near_e)
@@ -216,6 +231,8 @@ class Strategy:
             else:
                 want = (away[0] - ax * .5, away[1] - ay * .5)
             out['why'] = 'rückzug'
+            if self.hold_mode != 'rückzug' or now >= self.hold_until:
+                self.hold_mode, self.hold_until = 'rückzug', now + 1.2
         elif carry:                                          # Ball führen: Richtung Gegnertor, Gegnern ausweichen
             want, out['why'] = (ax, ay), 'ball -> tor'
             dest = (ax * 6.0, ay * 6.0)
@@ -296,7 +313,28 @@ class Strategy:
         if want is not None and math.hypot(*want) > 1e-3:
             out['move'] = self.steer(mask, me, want, dest, terrain, now, full=out['why'] == 'sichtlinie')
         out['dest'] = dest
+        if out['move'] is not None:
+            out['move'] = self._limit_turn(out['move'], now, out['why'])
+        else:
+            self.prev_dir = None
         return out
+
+    def _limit_turn(self, mv, now, why):
+        """Laufrichtung höchstens TURN_RATE pro Sekunde drehen (außer in dringenden Aktionen): Umschalten zwischen Aktionen ergab sonst Hin und Her."""
+        ang = math.atan2(mv[1], mv[0])
+        dt = now - self.prev_t
+        self.prev_t = now
+        if self.prev_dir is None or dt > .6 or dt <= 0 or why.split(' ')[0] in URGENT or why in URGENT:
+            self.prev_dir = ang
+            return mv
+        diff = math.remainder(ang - self.prev_dir, math.tau)
+        lim = TURN_RATE * dt
+        if abs(diff) > lim:
+            ang = self.prev_dir + math.copysign(lim, diff)
+            n = math.hypot(*mv)
+            mv = (math.cos(ang) * n, math.sin(ang) * n)
+        self.prev_dir = ang
+        return mv
 
     def _kite(self, d, v, rng, adv, now, mask=None, me=None):
         """Abstand zu einem Gegner halten: Fernkämpfer bleiben knapp unter ihrer Reichweite, Nahkämpfer rücken vor.

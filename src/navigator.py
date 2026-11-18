@@ -861,7 +861,7 @@ class Navigator:
         info = bot.finish_game(stats['title']) if bot and hasattr(bot, 'finish_game') else None      # Zusammenfassung des Kampfs + Verweis auf die Aufzeichnungen
         cfg = bot.effective_cfg() if bot and hasattr(bot, 'effective_cfg') else getattr(bot, 'cfg', None)
         path = gamelog.write_game(stats, img, cfg, trace,
-                                  dict(ergebnis=stats['title'], kämpfe_bisher=getattr(bot, 'matches', None), bot=info))
+                                  dict(ergebnis=stats['title'], kämpfe_bisher=getattr(bot, "matches", None), kampf=info))
         print('Spielprotokoll:', path.name, flush=True)
         return True
 
@@ -874,7 +874,7 @@ class Navigator:
         if trace:
             cfg = bot.effective_cfg() if hasattr(bot, 'effective_cfg') else getattr(bot, 'cfg', None)
             path = gamelog.write_game(dict(title=title, players=[]), self.app.last_small, cfg, trace,
-                                      dict(ergebnis=title, kämpfe_bisher=getattr(bot, 'matches', None), bot=info))
+                                      dict(ergebnis=title, kämpfe_bisher=getattr(bot, "matches", None), kampf=info))
             print('Spielprotokoll (ohne Tabelle):', path.name, flush=True)
 
     def leave_result(self):

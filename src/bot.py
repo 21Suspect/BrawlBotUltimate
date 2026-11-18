@@ -28,6 +28,7 @@ WAIT_SCREENS = ('searching', 'loading', 'match_intro')
 CENTER = (.5, .5)
 INPUT_FAIL_LIMIT = 6                             # so viele Eingaben in Folge fehlgeschlagen -> Touch-Verbindung neu aufbauen
 STUCK_MOVE_S = 2.5                               # so lange Bewegungsbefehl ohne Weltbewegung ...
+STUCK_CONSISTENT = .6                            # nur wenn der Bewegungsbefehl in der Zeit überwiegend in dieselbe Richtung zeigte (0..1)
 STUCK_MOVE_TILES = 1.0                           # ... bei weniger als so vielen Kacheln gilt als festgehangen (Brawler laufen 3-5 Kacheln/s)
 POPUP_CHECK_S = 1.5                              # so oft wird nach einem Verbindungs-Hinweis ('Neu laden') gesucht, solange der Bildschirm unbekannt ist
 UNKNOWN_ESCAPE_S = 10.0                          # so lange ein unbekannter Bildschirm (z. B. Belohnungsbild) steht, bevor go_lobby (Zurück/Schließen) versucht wird
@@ -302,7 +303,13 @@ class BotRunner:
     def game_summary(self):
         g = dict(self.game)
         g['presses'] = dict(g['presses'])
-        g['replays'] = [Path(f).name for f in g['files']]
+        names = []
+        for f in g['files']:                                         # beim Start steht noch .jsonl da; geschlossene Aufzeichnungen sind .jsonl.gz
+            p = Path(f)
+            if not p.exists() and Path(str(p) + '.gz').exists():
+                p = Path(str(p) + '.gz')
+            names.append(p.name)
+        g['replays'] = names
         g.pop('files', None)
         return g
 
@@ -370,7 +377,8 @@ class BotRunner:
             self._cmd_since = now
         wx, wy = motion.world_position(m.total, me)
         tx, ty = motion.to_tiles(wx, wy)
-        self._wp.append((now, tx, ty, m.n_ok, m.n_total))
+        n = math.hypot(*mv) or 1.0
+        self._wp.append((now, tx, ty, m.n_ok, m.n_total, mv[0] / n, mv[1] / n))
         if now - self._cmd_since < STUCK_MOVE_S or len(self._wp) < 8:
             return False
         win = [p for p in self._wp if now - p[0] <= STUCK_MOVE_S]
@@ -381,6 +389,10 @@ class BotRunner:
             return False
         moved = math.hypot(win[-1][1] - win[0][1], win[-1][2] - win[0][2])
         if moved >= STUCK_MOVE_TILES:
+            return False
+        r = math.hypot(sum(p[5] for p in win) / len(win), sum(p[6] for p in win) / len(win))
+        if r < STUCK_CONSISTENT:                                           # Richtung wechselte dauernd (Tauziehen zwischen Aktionen): kein Hindernis, sondern Unentschlossenheit
+            self._cmd_since = now - STUCK_MOVE_S / 2
             return False
         self.game['stuck'] += 1
         self.strat.start_escape(now, mv, self.strat._walls(self.app.terrain), me)
