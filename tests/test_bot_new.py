@@ -174,6 +174,63 @@ class StuckDetection(unittest.TestCase):
         self.assertEqual(len(b._wp), 0)
 
 
+class FalseBattle(unittest.TestCase):
+    """Menü-/Belohnungsbild als Kampf erkannt: Figur steht ewig still, Bot hängt -> Erkennung zurücksetzen."""
+
+    def setup_bot(self):
+        b, app = make_bot()
+        app.tracker = types.SimpleNamespace(reset=mock.Mock())
+        taps = []
+        app.stream.tap = lambda x, y, hold=.06: (taps.append((x, y)), __import__('concurrent.futures', fromlist=['Future']).Future())[1]
+        fut = __import__('concurrent.futures', fromlist=['Future']).Future()
+        fut.set_result(None)
+        app.stream.tap = lambda x, y, hold=.06: (taps.append((x, y)), fut)[1]
+        app.navigator = types.SimpleNamespace(lock=__import__('threading').Lock(), run=mock.Mock(), leave_result=lambda: None, go_lobby=lambda: None)
+        return b, app, taps
+
+    def feed(self, b, seconds, me, stuck_events=3, hz=8):
+        out = []
+        for i in range(int(seconds * hz)):
+            t = 100.0 + i / hz
+            if i == 0:
+                b._stuck_times = [t - 5 + k for k in range(stuck_events)]
+            out.append(b._false_battle(t, tracks(me)))
+        return out
+
+    def test_static_figure_with_repeated_stuck_events_resets_detection(self):
+        b, app, taps = self.setup_bot()
+        with contextlib.redirect_stdout(io.StringIO()):
+            res = self.feed(b, 22, fig(.17, .88))
+        self.assertTrue(any(res))
+        app.tracker.reset.assert_called_once()
+        self.assertEqual(taps, [(.5, .5)])
+        self.assertEqual(b.false_battles, 1)
+        self.assertGreater(b._fb_until, 100.0)
+
+    def test_moving_figure_no_trigger(self):
+        b, app, taps = self.setup_bot()
+        res = []
+        for i in range(8 * 22):
+            t = 100.0 + i / 8
+            if i == 0:
+                b._stuck_times = [t - 3, t - 2, t - 1]
+            res.append(b._false_battle(t, tracks(fig(.3 + .005 * (i % 40), .5))))
+        self.assertFalse(any(res))
+
+    def test_static_without_stuck_events_no_trigger(self):
+        b, app, taps = self.setup_bot()
+        self.assertFalse(any(self.feed(b, 22, fig(.5, .5), stuck_events=0)))
+        app.tracker.reset.assert_not_called()
+
+    def test_play_ignores_tracks_during_cooldown(self):
+        b, app, taps = self.setup_bot()
+        app.tracks = tracks(ME, ball=ball_at(ME, 0, -5))
+        b._fb_until = 1e12
+        with contextlib.redirect_stdout(io.StringIO()):
+            b._play()
+        self.assertEqual(app.stream.log, [])                           # keine Steuerung
+
+
 class Abilities(unittest.TestCase):
     def img(self, name):
         return cv2.imread(str(FIX / name))

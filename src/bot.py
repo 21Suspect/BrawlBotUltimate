@@ -28,6 +28,9 @@ WAIT_SCREENS = ('searching', 'loading', 'match_intro')
 CENTER = (.5, .5)
 INPUT_FAIL_LIMIT = 6                             # so viele Eingaben in Folge fehlgeschlagen -> Touch-Verbindung neu aufbauen
 STUCK_MOVE_S = 2.5                               # so lange Bewegungsbefehl ohne Weltbewegung ...
+FALSE_BATTLE_S = 18.0                            # so lange steht die eigene Figur auf dem Bild still ...
+FALSE_BATTLE_SPREAD = .03                        # ... (Bewegung unter diesem Anteil der Bildbreite) und die Festhänge-Erkennung schlägt immer wieder an: kein echter Kampf
+FALSE_BATTLE_EVENTS = 3
 STUCK_CONSISTENT = .6                            # nur wenn der Bewegungsbefehl in der Zeit überwiegend in dieselbe Richtung zeigte (0..1)
 STUCK_MOVE_TILES = 1.0                           # ... bei weniger als so vielen Kacheln gilt als festgehangen (Brawler laufen 3-5 Kacheln/s)
 POPUP_CHECK_S = 1.5                              # so oft wird nach einem Verbindungs-Hinweis ('Neu laden') gesucht, solange der Bildschirm unbekannt ist
@@ -58,6 +61,10 @@ class BotRunner:
         self._ctl = None
         self.last = dict(shoot=0.0, gadget=0.0, super=0.0, hyper=0.0, move=0.0)
         self.score, self._score_t = (None, None), 0.0
+        self._me_hist = collections.deque(maxlen=400)     # (Zeit, x, y) der eigenen Figur für die Erkennung 'kein echter Kampf'
+        self._stuck_times = []
+        self._fb_until = 0.0
+        self.false_battles = 0
         self._wp = collections.deque(maxlen=64)         # (Zeit, Weltposition in Kacheln, Messzähler) für die Festhänge-Erkennung
         self._cmd_since = None
         self._pass = None
@@ -411,10 +418,57 @@ class BotRunner:
             self._cmd_since = now - STUCK_MOVE_S / 2
             return False
         self.game['stuck'] += 1
+        self._stuck_times = [t for t in self._stuck_times if now - t < FALSE_BATTLE_S] + [now]
         self.strat.start_escape(now, mv, self.strat._walls(self.app.terrain), me)
         print(f'BrawlBot: bewegt sich nicht ({moved:.1f} Kacheln in {STUCK_MOVE_S:.1f} s trotz Befehl, Aktion {d.get("why")!r}) – weiche aus', flush=True)
         self._cmd_since = None
         self._wp.clear()
+        return True
+
+    def _false_battle(self, now, tr):
+        """Die 'eigene Figur' steht ewig am selben Fleck und der Bot hängt immer wieder: der Tracker hält ein Menü-/Ergebnis-/Belohnungsbild für einen Kampf
+        (grüne Schrift + orangefarbene Balken). Dann Tracker zurücksetzen, ein Bild zur Auswertung sichern, in die Mitte tippen und zurück ins Hauptmenü."""
+        me = tr.get('me')
+        if me is None:
+            return False
+        self._me_hist.append((now, me['x'], me['y']))
+        while self._me_hist and now - self._me_hist[0][0] > FALSE_BATTLE_S + 2:
+            self._me_hist.popleft()
+        if now < self._fb_until or len(self._me_hist) < 40 or now - self._me_hist[0][0] < FALSE_BATTLE_S - 1:
+            return False
+        xs, ys = [h[1] for h in self._me_hist], [h[2] for h in self._me_hist]
+        if max(max(xs) - min(xs), max(ys) - min(ys)) > FALSE_BATTLE_SPREAD or len(self._stuck_times) < FALSE_BATTLE_EVENTS:
+            return False
+        self.false_battles += 1
+        self._fb_until = now + 20.0
+        self._me_hist.clear()
+        self._stuck_times = []
+        print(f'BrawlBot: Figur steht {FALSE_BATTLE_S:.0f} s still und der Bot hängt – kein echter Kampf? ({self.false_battles}.) Setze Erkennung zurück, tippe in die Mitte.', flush=True)
+        img = getattr(self.app, 'last_small', None)
+        if getattr(img, 'shape', None) is not None:
+            try:
+                import cv2
+                p = Path(__file__).resolve().parent.parent / 'logs' / 'shots' / time.strftime('falsebattle-%H%M%S.jpg')
+                p.parent.mkdir(parents=True, exist_ok=True)
+                cv2.imwrite(str(p), img)
+            except Exception:
+                pass
+        tk = getattr(self.app, 'tracker', None)
+        if tk is not None:
+            tk.reset()
+        self.app.tracks = None
+        self.ctl.stop_nb()
+        self.move_dir = None
+        try:
+            f = self.app.stream.tap(CENTER[0], CENTER[1])
+            if f is not None:
+                f.result(5)
+        except Exception:
+            pass
+        nav = getattr(self.app, 'navigator', None)
+        if nav is not None:
+            nav.run(nav.leave_result)
+            nav.run(nav.go_lobby)
         return True
 
     def _use_abilities(self, now, d):
@@ -485,6 +539,10 @@ class BotRunner:
             return
         self._me_lost_t = None
         self._death_seen = False
+        if now < self._fb_until:                                     # gerade als 'kein Kampf' erkannt: nichts steuern, bis sich die Erkennung beruhigt hat
+            return
+        if self._false_battle(now, tr):
+            return
         self._update_score(now)
         terrain = self.app.terrain
         cfg = self.effective_cfg()                                   # Reichweite/Wandflug/Leben des echten Brawlers
