@@ -19,9 +19,18 @@ class Safety(unittest.TestCase):
     def test_only_three_enemies_count(self):
         self.assertEqual(scene.safety([], [1, 1, 1]), scene.safety([], [1, 1, 1, 1, 1]))   # Brawl Ball: 3 Gegner, 2 Mitspieler
 
-    def test_tiles_vertical_squash(self):
-        a, b = dict(x=.5, y=.5), dict(x=.5, y=.5 + scene.TILE_W * scene.TILE_VY * 1448 / 664)
-        self.assertAlmostEqual(scene.tiles(a, b, 1448, 664), 1.0, places=3)
+    def test_tiles_camera_model(self):
+        """Distances use the measured perspective camera (camera.py): one ground tile is 1.0 tile anywhere, and a tile looks smaller
+        near the top of the screen than near the bottom (Nov 2026: the old constants underestimated distances upwards by ~14 %)."""
+        import camera
+        for x, y in ((.5, .5), (.5, .2), (.5, .85), (.2, .5)):
+            a = dict(x=x, y=y)
+            for dx, dy in ((1, 0), (0, 1), (3, -4)):
+                bx, by = camera.offset(a, dx, dy)
+                self.assertAlmostEqual(scene.tiles(a, dict(x=bx, y=by), 1448, 664), (dx * dx + dy * dy) ** .5, places=3)
+        top = camera.offset(dict(x=.5, y=.15), 1, 0)[0] - .5
+        bottom = camera.offset(dict(x=.5, y=.85), 1, 0)[0] - .5
+        self.assertLess(top, bottom)
 
 
 class Ranges(unittest.TestCase):

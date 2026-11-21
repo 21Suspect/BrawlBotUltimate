@@ -64,6 +64,13 @@ Stream (gemessen): 1328×2896 mit 60 Bildern/s, vom iPhone fest vorgegeben; USB 
 - `recorder.py`: schreibt jeden Kampf Takt für Takt nach `logs/replays/<Zeit>.jsonl.gz` (Figuren, Ball, Gelände, Entscheidung).
 - `control.py`: Steuerschnittstelle 127.0.0.1:47321 (JSON-Zeilen); `tools/ctl.py` ist die Kurzform, z. B. `.venv/bin/python tools/ctl.py mode:Brawlball brawler:Bull move:1:0 wait:1 stop state shot:name`.
 
+## Wahrnehmung v2 und Messwerkzeuge (Phase 0/1, siehe ROADMAP.md)
+- `perception.py`: alles aus EINEM Bild mit dessen Aufnahmezeit (Eigenbewegung, Figuren, Gelände, Büsche, Ball, Leben, Sicherheit); der Bot entscheidet, sobald ein neues Bild ausgewertet ist.
+- `tracker.WorldTracker`: Verfolgung in Weltkoordinaten (Kamera abgezogen), Kalman-Filter, optimale Zuordnung; Belege über dem Balken (Lebenszahl + Name) trennen Spieler von beschworenen Objekten (`spawns`) und Fehltreffern; bildfeste Spuren bei wandernder Kamera = Bedienelement; Leben der Gegner (`hp`), Geschwindigkeit (`vx`, `vy`), im Busch verschwundene Gegner 4 s gemerkt.
+- `ball.py`: Ball-Verfolgung (kein Springen zwischen Fehlgriffen, Ball folgt seinem Halter, `state` = seen/held/predicted).
+- `scene.find_bushes` + `palettes.json`: Büsche je Kartenstil; neuer Stil mit `tools/calibrate_colors.py`.
+- `tools/bench.py` (alt gegen neu auf logs/burst), `tools/replay_metrics.py` (Kennzahlen echter Spiele), `tools/judge.py` (Bericht je Kampf mit auffälligen Stellen und Schlüsselbildern aus `logs/replays/<game_id>/`), Handprüfung `tests/labels/burst_detections.json`.
+
 ## Spielprotokolle (logs/games/)
 Nach jedem Spiel drückt der Bot im Ergebnisbild **STATS**, liest die Tabelle (Takedowns/Tode, Schaden, Heilung, Stern-Wert, Tore je Spieler),
 schließt sie mit dem X und verlässt das Spiel. Pro Spiel entstehen `<Zeit>.json` (Ergebnis, Modus, Karte, Tabelle, Bot-Einstellungen und der

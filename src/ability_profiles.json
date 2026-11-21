@@ -1,0 +1,4440 @@
+{
+ "version": 1,
+ "note": "Ability profiles per brawler for the decision layer. Keys match src/brawlers.json. Units: tiles, tiles/s. attack.range defaults to brawlers.json range; attack.over_walls is corrected here where the description clearly implies lobbing or not (brawlers.json over_walls is a guess). projectile_speed is a rough estimate (lob = horizontal speed for a ~0.7-0.9 s flight; null = melee/instant/area). aim: direct = aim at current position, lead = aim ahead of moving targets, lob = aim at a ground spot (predict), auto = tap auto-aim is fine. super.aim: aimed = drag line, thrown = drag to a ground spot (passes over walls), self = tap (centred on self / no direction), auto = tap auto-aim. damage_aimed with aim=self means a damage burst around the brawler. Gadgets: both known gadgets are listed (the equipped one is unknown to the bot); name \"unknown\" = gadget data not known, generic placeholder. Attack/super from brawlplanet texts in brawlers.json; gadgets from general Brawl Stars knowledge - see confidence.",
+ "vocab": {
+  "role": ["tank", "assassin", "marksman", "thrower", "support", "controller", "damage_dealer"],
+  "attack_kind": ["projectile", "spread", "lob", "cone", "melee", "beam", "area", "boomerang", "other"],
+  "attack_aim": ["direct", "lead", "lob", "auto"],
+  "super_kind": ["damage_aimed", "damage_thrown", "dash_engage", "dash_escape", "teleport", "heal_team", "heal_self", "shield", "spawn", "area_control", "buff", "debuff", "knockback", "pull", "mode_switch", "other"],
+  "super_aim": ["aimed", "thrown", "self", "auto"],
+  "gadget_aim": ["aimed", "self", "auto"],
+  "use_when": ["enemy_in_range", "enemy_close", "enemy_low_hp", "multiple_enemies", "self_low_hp", "mates_hurt", "mates_near", "engage", "escape", "defend_goal", "carry_ball", "clear_bush", "break_walls", "always_when_ready"],
+  "confidence": ["high", "medium", "low"]
+ },
+ "brawlers": {
+  "8-bit": {
+   "name": "8-Bit",
+   "role": "damage_dealer",
+   "preferred_distance": 7.0,
+   "attack": {
+    "kind": "projectile",
+    "range": 10.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Burst of 6 lasers with slight spread. Very slow mover (2.0 t/s): keep distance, do not chase."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 4,
+    "use_when": ["enemy_in_range", "mates_near", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Damage-booster turret; fight inside its aura (boosts 8-Bit and mates)."
+   },
+   "gadgets": [
+    {
+     "name": "Cheat Cartridge",
+     "kind": "teleport",
+     "aim": "self",
+     "use_when": ["escape", "self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Extra Credits",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Drop booster near own goal or mid lane and hold it; poor ball carrier (slow).",
+   "showdown_notes": "Hold a choke near the booster; avoid open-field chases.",
+   "confidence": "high"
+  },
+  "alli": {
+   "name": "Alli",
+   "role": "assassin",
+   "preferred_distance": 1.6,
+   "attack": {
+    "kind": "melee",
+    "range": 2.7,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Dash-swipe forward; from a bush or water it becomes a longer leap. Ambush from bushes/water."
+   },
+   "super": {
+    "kind": "buff",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "escape"],
+    "avoid_when": [],
+    "notes": "Stealth (pulsing invisibility). Next attack deals bonus damage scaled by the target's current HP%: open on a full-HP enemy."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Stealth to slip past defenders or ambush the ball carrier.",
+   "showdown_notes": "Lurk in bushes/water, stealth in, burst a full-HP target.",
+   "confidence": "medium"
+  },
+  "amber": {
+   "name": "Amber",
+   "role": "controller",
+   "preferred_distance": 6.2,
+   "attack": {
+    "kind": "beam",
+    "range": 8.33,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 9,
+    "aim": "direct",
+    "ammo": 1,
+    "notes": "Continuous flamethrower stream; ammo is a fuel bar (modelled as 1): hold to spray, then let it refill."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["enemy_in_range", "clear_bush", "defend_goal", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Throws a fire-fluid puddle; shooting it ignites a large burning zone. Only one flask at a time."
+   },
+   "gadgets": [
+    {
+     "name": "Fire Starters",
+     "kind": "area_control",
+     "aim": "self",
+     "use_when": ["enemy_close", "defend_goal"],
+     "confidence": "high"
+    },
+    {
+     "name": "Dancing Flames",
+     "kind": "damage_aimed",
+     "aim": "auto",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Flask + ignite in front of own goal to deny the carrier.",
+   "showdown_notes": "Burn bushes before entering; fuel bar punishes long chases.",
+   "confidence": "high"
+  },
+  "angelo": {
+   "name": "Angelo",
+   "role": "marksman",
+   "preferred_distance": 8.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 10.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Hold to charge: longer hold = more damage and range. Release at full charge vs. static targets."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "self",
+    "range": null,
+    "use_when": ["enemy_in_range", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Best guess: creates a swamp/water zone; his arrows gain poison while he stands in water."
+   },
+   "gadgets": [
+    {
+     "name": "Stinging Flight",
+     "kind": "dash_escape",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "low"
+    },
+    {
+     "name": "Master Fletcher",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Long-range chip from behind; not a carrier.",
+   "showdown_notes": "Snipe from max range near water; avoid divers.",
+   "confidence": "low"
+  },
+  "ash": {
+   "name": "Ash",
+   "role": "tank",
+   "preferred_distance": 2.1,
+   "attack": {
+    "kind": "melee",
+    "range": 4.67,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Broom smash in a short arc. Rage meter (from dealing/taking damage) increases speed and damage."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["enemy_in_range", "multiple_enemies", "engage"],
+    "avoid_when": [],
+    "notes": "Robot rats run forward and explode on contact; big rage gain."
+   },
+   "gadgets": [
+    {
+     "name": "Chill Pill",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Rotten Banana",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Brawl through defenders with high rage; good carrier when raged.",
+   "showdown_notes": "Build rage on boxes/enemies, then brawl up close.",
+   "confidence": "high"
+  },
+  "barley": {
+   "name": "Barley",
+   "role": "thrower",
+   "preferred_distance": 6.2,
+   "attack": {
+    "kind": "lob",
+    "range": 7.33,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Lobbed bottle: splash + lingering burning puddle (DoT). Zone chokes and bushes."
+   },
+   "super": {
+    "kind": "damage_thrown",
+    "aim": "thrown",
+    "range": 8.67,
+    "use_when": ["multiple_enemies", "enemy_in_range", "defend_goal", "clear_bush"],
+    "avoid_when": [],
+    "notes": "Flurry of bottles covering a huge area in fire."
+   },
+   "gadgets": [
+    {
+     "name": "Sticky Syrup Mixer",
+     "kind": "debuff",
+     "aim": "auto",
+     "use_when": ["enemy_close", "defend_goal"],
+     "confidence": "high"
+    },
+    {
+     "name": "Herbal Tonic",
+     "kind": "heal_team",
+     "aim": "auto",
+     "use_when": ["mates_hurt", "self_low_hp"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Super onto the goal mouth / ball carrier to deny scoring.",
+   "showdown_notes": "Fight over walls; flush bushes with puddles.",
+   "confidence": "high"
+  },
+  "bea": {
+   "name": "Bea",
+   "role": "marksman",
+   "preferred_distance": 8.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 10.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 13,
+    "aim": "lead",
+    "ammo": 1,
+    "notes": "Single ammo (fast reload). A hit supercharges the next shot (huge damage): make the charged shot count."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "aimed",
+    "range": 10,
+    "use_when": ["enemy_in_range", "multiple_enemies", "escape"],
+    "avoid_when": [],
+    "notes": "Drone swarm weaves forward and slows enemies hit; follow up with charged shot."
+   },
+   "gadgets": [
+    {
+     "name": "Honey Molasses",
+     "kind": "area_control",
+     "aim": "self",
+     "use_when": ["enemy_close", "escape"],
+     "confidence": "high"
+    },
+    {
+     "name": "Rattled Hive",
+     "kind": "spawn",
+     "aim": "auto",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Slow the carrier with drones; snipe from defence.",
+   "showdown_notes": "Max-range sniping; charged shot to finish.",
+   "confidence": "high"
+  },
+  "belle": {
+   "name": "Belle",
+   "role": "marksman",
+   "preferred_distance": 8.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 10.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Electro-bolt; after a short delay it chains to nearby targets."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "aimed",
+    "range": 11,
+    "use_when": ["enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Marks one enemy: takes extra damage from all sources. Mark the tank/carrier, then focus."
+   },
+   "gadgets": [
+    {
+     "name": "Nest Egg",
+     "kind": "area_control",
+     "aim": "self",
+     "use_when": ["enemy_close", "escape"],
+     "confidence": "high"
+    },
+    {
+     "name": "Reverse Polarity",
+     "kind": "pull",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Mark the ball carrier so the team melts him.",
+   "showdown_notes": "Long-range poke; mark the strongest nearby enemy.",
+   "confidence": "high"
+  },
+  "berry": {
+   "name": "Berry",
+   "role": "support",
+   "preferred_distance": 4.7,
+   "attack": {
+    "kind": "lob",
+    "range": 6.33,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Thrown ice cream at target area: damages enemies and heals allies on impact and over time (puddle)."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 6,
+    "use_when": ["engage", "mates_hurt", "escape"],
+    "avoid_when": [],
+    "notes": "Spinning dash that drops healing/damaging puddles along the path."
+   },
+   "gadgets": [
+    {
+     "name": "Friendship Is Great",
+     "kind": "heal_team",
+     "aim": "self",
+     "use_when": ["mates_hurt"],
+     "confidence": "low"
+    },
+    {
+     "name": "Healthy Additives",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Dash through the lane leaving heal puddles for the push.",
+   "showdown_notes": "Puddle-zone bushes; dash to escape.",
+   "confidence": "medium"
+  },
+  "bibi": {
+   "name": "Bibi",
+   "role": "tank",
+   "preferred_distance": 1.7,
+   "attack": {
+    "kind": "melee",
+    "range": 3.67,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Bat swing in a wide arc; when the Home Run bar is full the next swing knocks back."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["enemy_in_range", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Bouncing bubble gum: passes through enemies, bounces off walls, can hit the same target repeatedly."
+   },
+   "gadgets": [
+    {
+     "name": "Vitamin Booster",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Extra Sticky",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Home-run knockback pushes defenders off the goal.",
+   "showdown_notes": "Fast melee bruiser; knockback to separate enemies.",
+   "confidence": "high"
+  },
+  "bo": {
+   "name": "Bo",
+   "role": "controller",
+   "preferred_distance": 6.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Three exploding arrows in a narrow fan."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["defend_goal", "enemy_close", "escape"],
+    "avoid_when": [],
+    "notes": "Hidden mines: on trigger they explode after a delay with knockback. Mine chokes, goal mouth, bushes."
+   },
+   "gadgets": [
+    {
+     "name": "Super Totem",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["mates_near"],
+     "confidence": "high"
+    },
+    {
+     "name": "Tripwire",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Mines in front of own goal knock the carrier away.",
+   "showdown_notes": "Mine your bush/approach routes; Bo sees into bushes nearby (star power).",
+   "confidence": "high"
+  },
+  "bolt": {
+   "name": "Bolt",
+   "role": "tank",
+   "preferred_distance": 1.8,
+   "attack": {
+    "kind": "area",
+    "range": 4.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Deals damage by rolling into Brawlers (faster = more damage). Main attack vents heat for double damage and extra speed."
+   },
+   "super": {
+    "kind": "buff",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "escape"],
+    "avoid_when": [],
+    "notes": "Overdrive: more speed and damage reduction, leaves a damaging trail."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Overdrive to run the ball or body-block.",
+   "showdown_notes": "Build speed before ramming; use overdrive to engage or flee.",
+   "confidence": "low"
+  },
+  "bonnie": {
+   "name": "Bonnie",
+   "role": "marksman",
+   "preferred_distance": 7.6,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Clyde (cannon) form: long-range tooth. In Bonnie form the attack is short range and fast."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "thrown",
+    "range": 9,
+    "use_when": ["enemy_low_hp", "engage", "escape"],
+    "avoid_when": [],
+    "notes": "Clyde launches Bonnie over obstacles; damage on landing. Also switches to short-range Bonnie form (super later returns her to Clyde) - effectively a mode switch."
+   },
+   "gadgets": [
+    {
+     "name": "Sugar Rush",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["engage", "escape"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Crash Test",
+     "kind": "dash_engage",
+     "aim": "auto",
+     "use_when": ["enemy_low_hp", "engage"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Jump onto the carrier or into the goal area.",
+   "showdown_notes": "Poke as Clyde, jump in to finish low targets.",
+   "confidence": "medium"
+  },
+  "brock": {
+   "name": "Brock",
+   "role": "marksman",
+   "preferred_distance": 7.6,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 9,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Single rocket with small explosion radius. Moderate projectile speed: lead moving targets."
+   },
+   "super": {
+    "kind": "damage_thrown",
+    "aim": "thrown",
+    "range": 9.33,
+    "use_when": ["multiple_enemies", "break_walls", "enemy_in_range", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Rocket barrage over walls; destroys cover."
+   },
+   "gadgets": [
+    {
+     "name": "Rocket Laces",
+     "kind": "dash_escape",
+     "aim": "self",
+     "use_when": ["escape", "break_walls"],
+     "confidence": "high"
+    },
+    {
+     "name": "Rocket Fuel",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["break_walls", "enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Super breaks the walls around the enemy goal.",
+   "showdown_notes": "Break cover around campers; jump away with Rocket Laces.",
+   "confidence": "high"
+  },
+  "bull": {
+   "name": "Bull",
+   "role": "tank",
+   "preferred_distance": 2.4,
+   "attack": {
+    "kind": "spread",
+    "range": 5.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Shotgun, very short range; damage highest point blank."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 10,
+    "use_when": ["engage", "escape", "break_walls", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Charges through obstacles (breaks walls on path), damages, slows at the end. Also an escape."
+   },
+   "gadgets": [
+    {
+     "name": "T-Bone Injector",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Stomper",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Charge breaks the goal walls; strong carrier.",
+   "showdown_notes": "Bush camp and ambush; charge to escape.",
+   "confidence": "high"
+  },
+  "buster": {
+   "name": "Buster",
+   "role": "tank",
+   "preferred_distance": 2.4,
+   "attack": {
+    "kind": "cone",
+    "range": 5.33,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Cone of light hits all enemies in range."
+   },
+   "super": {
+    "kind": "shield",
+    "aim": "aimed",
+    "range": 2,
+    "use_when": ["enemy_in_range", "defend_goal", "mates_near"],
+    "avoid_when": [],
+    "notes": "Frontal shield blocks enemy projectiles (not lobs) and reflects them."
+   },
+   "gadgets": [
+    {
+     "name": "Utility Belt",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    },
+    {
+     "name": "Slo-Mo Replay",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Shield the push or block shots at goal.",
+   "showdown_notes": "Brawl at close range; shield against snipers.",
+   "confidence": "medium"
+  },
+  "buzz": {
+   "name": "Buzz",
+   "role": "assassin",
+   "preferred_distance": 1.6,
+   "attack": {
+    "kind": "cone",
+    "range": 2.67,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Whistle hits five times in a short arc. Super charges passively when enemies are near."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["engage", "enemy_low_hp", "escape"],
+    "avoid_when": [],
+    "notes": "Torpedo buoy: pulls Buzz to the first enemy or wall hit, stuns around landing (longer travel = longer stun). Can latch to walls to escape."
+   },
+   "gadgets": [
+    {
+     "name": "Reserve Buoy",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["engage"],
+     "confidence": "medium"
+    },
+    {
+     "name": "X-Ray Shades",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["clear_bush"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Stun the defenders, then carry.",
+   "showdown_notes": "Bush ambusher; stun then shred.",
+   "confidence": "high"
+  },
+  "byron": {
+   "name": "Byron",
+   "role": "support",
+   "preferred_distance": 7.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 10.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Long-range dart: hits allies (heal over time) and enemies (damage over time)."
+   },
+   "super": {
+    "kind": "heal_team",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["mates_hurt", "multiple_enemies", "enemy_low_hp", "self_low_hp"],
+    "avoid_when": [],
+    "notes": "Vial bursts: heals friendlies and damages enemies in the area."
+   },
+   "gadgets": [
+    {
+     "name": "Shot in the Arm",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Booster Shots",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range", "mates_hurt"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Heal the carrier from range.",
+   "showdown_notes": "Poke from max range; keep heal for yourself.",
+   "confidence": "high"
+  },
+  "carl": {
+   "name": "Carl",
+   "role": "damage_dealer",
+   "preferred_distance": 5.8,
+   "attack": {
+    "kind": "boomerang",
+    "range": 8.33,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 1,
+    "notes": "Pickaxe returns; cannot attack again until caught (ammo effectively 1). Fighting closer shortens the cycle."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "multiple_enemies", "enemy_close"],
+    "avoid_when": [],
+    "notes": "Spins for a few seconds with extra speed, damaging everything nearby."
+   },
+   "gadgets": [
+    {
+     "name": "Heat Ejector",
+     "kind": "area_control",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "high"
+    },
+    {
+     "name": "Flying Hook",
+     "kind": "dash_engage",
+     "aim": "self",
+     "use_when": ["engage", "escape"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Spin into defenders to clear the goal.",
+   "showdown_notes": "Spin to finish enemies in close quarters.",
+   "confidence": "high"
+  },
+  "charlie": {
+   "name": "Charlie",
+   "role": "controller",
+   "preferred_distance": 6.8,
+   "attack": {
+    "kind": "boomerang",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Yo-yo flies forward, damages the first enemy hit and returns."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["enemy_in_range", "defend_goal", "escape"],
+    "avoid_when": [],
+    "notes": "Cocoon: disables the enemy until the cocoon is destroyed (target is protected meanwhile). Remove a threat or ball carrier."
+   },
+   "gadgets": [
+    {
+     "name": "Spiders",
+     "kind": "spawn",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    },
+    {
+     "name": "Personal Space",
+     "kind": "shield",
+     "aim": "self",
+     "use_when": ["self_low_hp", "escape"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Cocoon the ball carrier.",
+   "showdown_notes": "Cocoon one enemy in a 2v1 situation and focus the other.",
+   "confidence": "high"
+  },
+  "chester": {
+   "name": "Chester",
+   "role": "damage_dealer",
+   "preferred_distance": 5.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Attack cycle fires 1, 2, 3, then 4 bells; the 4-bell shot is the strongest."
+   },
+   "super": {
+    "kind": "other",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["enemy_in_range", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Super type rotates between several random effects each use (bomb/stun, candy, etc.)."
+   },
+   "gadgets": [
+    {
+     "name": "Spicy Dice",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    },
+    {
+     "name": "Candy Beans",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Mid-range pressure; check which super is loaded.",
+   "showdown_notes": "Time the 4-bell shot for burst.",
+   "confidence": "medium"
+  },
+  "chuck": {
+   "name": "Chuck",
+   "role": "controller",
+   "preferred_distance": 4.5,
+   "attack": {
+    "kind": "cone",
+    "range": 6.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 8,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Piercing steam cloud; more damage the closer the enemy."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["engage", "escape", "always_when_ready"],
+    "avoid_when": [],
+    "notes": "Dashes to the nearest Post in line of sight, damaging on the way; with no Post in sight it places a new one. Plan posts as escape/engage routes."
+   },
+   "gadgets": [
+    {
+     "name": "Rerouting",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "low"
+    },
+    {
+     "name": "Ghost Train",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Posts toward the enemy goal let you dash in with the team.",
+   "showdown_notes": "Place posts behind you as escape routes.",
+   "confidence": "medium"
+  },
+  "clancy": {
+   "name": "Clancy",
+   "role": "damage_dealer",
+   "preferred_distance": 5.4,
+   "attack": {
+    "kind": "projectile",
+    "range": 7.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Stage upgrades from hits: 1 paintball, then 2, then 2 extra diagonal ones."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 7,
+    "use_when": ["enemy_in_range", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Sturzflut barrage (exact shape uncertain)."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Stack upgrades early, then push.",
+   "showdown_notes": "Farm stage upgrades on boxes/weak enemies.",
+   "confidence": "medium"
+  },
+  "colette": {
+   "name": "Colette",
+   "role": "damage_dealer",
+   "preferred_distance": 6.1,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Damage = % of target's current HP (min 1000): strong vs tanks/high HP, weak to finish low HP."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["enemy_in_range", "multiple_enemies", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Dash out and back (returns to start) dealing max-HP based damage on the way."
+   },
+   "gadgets": [
+    {
+     "name": "Na-ah!",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    },
+    {
+     "name": "Gotcha!",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Shred tanks pushing the ball.",
+   "showdown_notes": "Strong vs tanky enemies; super is a safe poke.",
+   "confidence": "high"
+  },
+  "colt": {
+   "name": "Colt",
+   "role": "damage_dealer",
+   "preferred_distance": 6.3,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Six bullets in a narrow line: precise manual aim needed."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 12,
+    "use_when": ["enemy_in_range", "break_walls", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Long burst that destroys cover."
+   },
+   "gadgets": [
+    {
+     "name": "Speedloader",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    },
+    {
+     "name": "Silver Bullet",
+     "kind": "damage_aimed",
+     "aim": "auto",
+     "use_when": ["break_walls", "enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Super breaks the goal walls.",
+   "showdown_notes": "Long-range duelist; break cover.",
+   "confidence": "high"
+  },
+  "cordelius": {
+   "name": "Cordelius",
+   "role": "assassin",
+   "preferred_distance": 3.2,
+   "attack": {
+    "kind": "projectile",
+    "range": 5.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Two mushrooms per attack."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["engage", "enemy_in_range", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Pulls one enemy and himself into the Shadow Realm (isolated 1v1, target cannot use gadget/super). Pick a squishy target."
+   },
+   "gadgets": [
+    {
+     "name": "Replanting",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "low"
+    },
+    {
+     "name": "Poison Mushroom",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Isolate the carrier or a key defender.",
+   "showdown_notes": "Shadow Realm a weak enemy for a free kill.",
+   "confidence": "medium"
+  },
+  "cosmo": {
+   "name": "Cosmo",
+   "role": "controller",
+   "preferred_distance": 6.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Attack text missing in data; assumed straight projectile."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["enemy_in_range", "mates_near"],
+    "avoid_when": [],
+    "notes": "Attaches a magnet to an enemy; teammates' projectiles strongly home on that target."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Magnet the carrier so the team cannot miss.",
+   "showdown_notes": "Little value solo except vs teams.",
+   "confidence": "low"
+  },
+  "crow": {
+   "name": "Crow",
+   "role": "assassin",
+   "preferred_distance": 6,
+   "attack": {
+    "kind": "spread",
+    "range": 8.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Three poisoned daggers: damage over time and healing reduction."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "thrown",
+    "range": 9,
+    "use_when": ["enemy_low_hp", "escape", "engage"],
+    "avoid_when": [],
+    "notes": "Leaps through the air (over walls), dagger ring on take-off and landing."
+   },
+   "gadgets": [
+    {
+     "name": "Defense Booster",
+     "kind": "shield",
+     "aim": "self",
+     "use_when": ["self_low_hp", "engage"],
+     "confidence": "high"
+    },
+    {
+     "name": "Slowing Toxin",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range", "escape"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Poison to cut healing; leap to block/kill the carrier.",
+   "showdown_notes": "Poke, then leap onto low-HP targets; leap away when hunted.",
+   "confidence": "high"
+  },
+  "damian": {
+   "name": "Damian",
+   "role": "tank",
+   "preferred_distance": 1.5,
+   "attack": {
+    "kind": "melee",
+    "range": 2.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Punch, punch, then explosive kick (knockback + fire that spreads to nearby enemies)."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "self",
+    "range": null,
+    "use_when": ["enemy_close", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Moshpit: effect unknown, assumed close-range area control."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Knockback kick pushes defenders off the ball.",
+   "showdown_notes": "Combo 3rd hit for knockback/fire.",
+   "confidence": "low"
+  },
+  "darryl": {
+   "name": "Darryl",
+   "role": "tank",
+   "preferred_distance": 2.7,
+   "attack": {
+    "kind": "spread",
+    "range": 6.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Two staggered shotgun blasts, close range."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["engage", "escape"],
+    "avoid_when": [],
+    "notes": "Barrel roll: knockback, reduced damage taken, bounces off walls. Super recharges over time."
+   },
+   "gadgets": [
+    {
+     "name": "Recoiling Rotator",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_close", "multiple_enemies"],
+     "confidence": "high"
+    },
+    {
+     "name": "Tar Barrel",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_close", "escape"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Roll in with the team; knockback defenders.",
+   "showdown_notes": "Roll in from a bush for burst.",
+   "confidence": "high"
+  },
+  "doug": {
+   "name": "Doug",
+   "role": "support",
+   "preferred_distance": 2.5,
+   "attack": {
+    "kind": "cone",
+    "range": 3.33,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Short-range food arc: heals allies, damages enemies."
+   },
+   "super": {
+    "kind": "buff",
+    "aim": "aimed",
+    "range": 7,
+    "use_when": ["mates_hurt", "self_low_hp", "engage"],
+    "avoid_when": [],
+    "notes": "Revive buff on an ally (or himself): if they are defeated while buffed they come back."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Revive buff on the carrier before a push.",
+   "showdown_notes": "Self-revive buff when entering a fight.",
+   "confidence": "medium"
+  },
+  "draco": {
+   "name": "Draco",
+   "role": "tank",
+   "preferred_distance": 1.8,
+   "attack": {
+    "kind": "melee",
+    "range": 4.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Lance thrust pierces; more damage at max range: keep the target at the lance tip (~3-4 tiles)."
+   },
+   "super": {
+    "kind": "mode_switch",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "multiple_enemies", "escape"],
+    "avoid_when": [],
+    "notes": "Mounts the dragon: more speed and damage reduction; attack becomes fire breath for the duration."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Dragon form to bulldoze the lane.",
+   "showdown_notes": "Dragon form for big fights.",
+   "confidence": "medium"
+  },
+  "dynamike": {
+   "name": "Dynamike",
+   "role": "thrower",
+   "preferred_distance": 6.2,
+   "attack": {
+    "kind": "lob",
+    "range": 7.33,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Two dynamite sticks with a fuse delay: predict where the target will be."
+   },
+   "super": {
+    "kind": "damage_thrown",
+    "aim": "thrown",
+    "range": 7.33,
+    "use_when": ["multiple_enemies", "break_walls", "enemy_in_range", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Big barrel: breaks cover, knockback on impact."
+   },
+   "gadgets": [
+    {
+     "name": "Fidget Spinner",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "high"
+    },
+    {
+     "name": "Satchel Charge",
+     "kind": "debuff",
+     "aim": "auto",
+     "use_when": ["enemy_close"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Barrel breaks goal walls and clears the goal area.",
+   "showdown_notes": "Bomb over walls; keep distance from divers.",
+   "confidence": "high"
+  },
+  "edgar": {
+   "name": "Edgar",
+   "role": "assassin",
+   "preferred_distance": 1.2,
+   "attack": {
+    "kind": "melee",
+    "range": 2.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Quick punches that heal Edgar."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "thrown",
+    "range": 6.67,
+    "use_when": ["engage", "enemy_low_hp", "escape"],
+    "avoid_when": [],
+    "notes": "Jump over obstacles + speed boost. Super charges slowly over time."
+   },
+   "gadgets": [
+    {
+     "name": "Let's Fly",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["engage"],
+     "confidence": "high"
+    },
+    {
+     "name": "Hardcore",
+     "kind": "shield",
+     "aim": "self",
+     "use_when": ["engage", "self_low_hp"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Jump on the carrier / onto the goal line.",
+   "showdown_notes": "Jump onto low-HP or busy enemies.",
+   "confidence": "high"
+  },
+  "el primo": {
+   "name": "El Primo",
+   "role": "tank",
+   "preferred_distance": 1.5,
+   "attack": {
+    "kind": "melee",
+    "range": 3.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Four quick punches, very short range."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "thrown",
+    "range": 7,
+    "use_when": ["engage", "break_walls", "escape", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Leaping elbow drop: knockback, destroys cover."
+   },
+   "gadgets": [
+    {
+     "name": "Suplex Supplement",
+     "kind": "knockback",
+     "aim": "auto",
+     "use_when": ["enemy_close", "defend_goal"],
+     "confidence": "high"
+    },
+    {
+     "name": "Asteroid Belt",
+     "kind": "damage_thrown",
+     "aim": "auto",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Super breaks goal walls; suplex the carrier away.",
+   "showdown_notes": "Jump into fights; strong in bushes.",
+   "confidence": "high"
+  },
+  "emz": {
+   "name": "Emz",
+   "role": "controller",
+   "preferred_distance": 5.0,
+   "attack": {
+    "kind": "cone",
+    "range": 6.67,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 6,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Slow hairspray cloud that hits repeatedly; best at mid range (enemies stay in the cloud longer)."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "self",
+    "range": null,
+    "use_when": ["enemy_close", "multiple_enemies", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Toxic aura around Emz: slows and damages. Counters divers."
+   },
+   "gadgets": [
+    {
+     "name": "Friendzoner",
+     "kind": "knockback",
+     "aim": "self",
+     "use_when": ["enemy_close", "escape"],
+     "confidence": "high"
+    },
+    {
+     "name": "Acid Spray",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Hold the goal; aura slows the carrier.",
+   "showdown_notes": "Keep enemies at mid range; aura vs tanks.",
+   "confidence": "high"
+  },
+  "eve": {
+   "name": "Eve",
+   "role": "damage_dealer",
+   "preferred_distance": 6.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 8,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Three eggs in a row, each bigger and stronger. Eve can hover over water."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["enemy_in_range", "multiple_enemies", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Big egg hatches hatchlings that attach to enemies (damage over time)."
+   },
+   "gadgets": [
+    {
+     "name": "Gotta Go!",
+     "kind": "dash_escape",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "low"
+    },
+    {
+     "name": "Motherly Love",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Hatchlings near the goal harass the carrier.",
+   "showdown_notes": "Use water to stay out of reach.",
+   "confidence": "medium"
+  },
+  "fang": {
+   "name": "Fang",
+   "role": "assassin",
+   "preferred_distance": 1.6,
+   "attack": {
+    "kind": "melee",
+    "range": 2.7,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Kick; if it misses, the shoe flies as a short projectile."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 7,
+    "use_when": ["engage", "enemy_low_hp", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Flying kick that chains up to 3 more kicks to nearby enemies."
+   },
+   "gadgets": [
+    {
+     "name": "Corn-Fu",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_close", "defend_goal"],
+     "confidence": "high"
+    },
+    {
+     "name": "Roundhouse Kick",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Chain-kick defenders, then carry.",
+   "showdown_notes": "Wait for low-HP targets to chain.",
+   "confidence": "high"
+  },
+  "finx": {
+   "name": "Finx",
+   "role": "controller",
+   "preferred_distance": 6.2,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Three projectiles; outer ones deal 50% of the centre one."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["multiple_enemies", "mates_near", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Time warp zone: slows enemy projectiles, speeds up allied ones, buffs Finx's damage."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Warp zone over the goal or the push lane.",
+   "showdown_notes": "Duel inside your own warp zone.",
+   "confidence": "medium"
+  },
+  "frank": {
+   "name": "Frank",
+   "role": "tank",
+   "preferred_distance": 3,
+   "attack": {
+    "kind": "cone",
+    "range": 6.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Slow wind-up hammer shockwave (pierces). Attack speed rises as HP drops. Commit only when the target cannot dodge."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "aimed",
+    "range": 6,
+    "use_when": ["multiple_enemies", "enemy_in_range", "break_walls", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Shockwave that stuns enemies and destroys environment."
+   },
+   "gadgets": [
+    {
+     "name": "Active Noise Canceling",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["engage"],
+     "confidence": "high"
+    },
+    {
+     "name": "Irresistible Attraction",
+     "kind": "pull",
+     "aim": "auto",
+     "use_when": ["enemy_in_range", "defend_goal"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Stun the defenders and break goal walls.",
+   "showdown_notes": "Bush ambush then stun.",
+   "confidence": "high"
+  },
+  "gale": {
+   "name": "Gale",
+   "role": "controller",
+   "preferred_distance": 6.2,
+   "attack": {
+    "kind": "spread",
+    "range": 8.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 8,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Wide wall of snowballs."
+   },
+   "super": {
+    "kind": "knockback",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["enemy_close", "defend_goal", "escape", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Gust pushes all enemies in its path back (slows); also pushes the ball."
+   },
+   "gadgets": [
+    {
+     "name": "Spring Trap",
+     "kind": "dash_escape",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "high"
+    },
+    {
+     "name": "Twister",
+     "kind": "area_control",
+     "aim": "auto",
+     "use_when": ["defend_goal", "enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Push carriers away from own goal; push the ball into the enemy goal.",
+   "showdown_notes": "Push divers away; spring trap to escape.",
+   "confidence": "high"
+  },
+  "gene": {
+   "name": "Gene",
+   "role": "controller",
+   "preferred_distance": 4.3,
+   "attack": {
+    "kind": "projectile",
+    "range": 5.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 7,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Slow smoke ball; if it misses it splits into a cone, extending its reach."
+   },
+   "super": {
+    "kind": "pull",
+    "aim": "aimed",
+    "range": 10,
+    "use_when": ["enemy_in_range", "defend_goal", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Magic hand pulls the enemy hit to Gene. Pull isolated/low targets into the team; pull the ball carrier back."
+   },
+   "gadgets": [
+    {
+     "name": "Lamp Blowout",
+     "kind": "knockback",
+     "aim": "self",
+     "use_when": ["enemy_close", "self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Vengeful Spirits",
+     "kind": "damage_aimed",
+     "aim": "auto",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Pull the ball carrier away from your goal.",
+   "showdown_notes": "Pull enemies into your bush/teammates.",
+   "confidence": "high"
+  },
+  "gigi": {
+   "name": "Gigi",
+   "role": "assassin",
+   "preferred_distance": 2.0,
+   "attack": {
+    "kind": "area",
+    "range": 3.33,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Spins, damaging everything around her and gaining speed while spinning (near-continuous attack)."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "aimed",
+    "range": 6,
+    "use_when": ["engage", "escape"],
+    "avoid_when": [],
+    "notes": "Schattenpuppe (shadow puppet): exact effect unknown; assumed decoy/puppet spawn."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Spin through defenders.",
+   "showdown_notes": "Spin into close fights.",
+   "confidence": "low"
+  },
+  "glowy": {
+   "name": "Glowy",
+   "role": "support",
+   "preferred_distance": 5.5,
+   "attack": {
+    "kind": "beam",
+    "range": 7.34,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Glowbeam tethers one enemy (damage) and one teammate (heal). Tether breaks out of range / line of sight: keep LOS."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "self",
+    "range": null,
+    "use_when": ["enemy_close", "multiple_enemies", "escape", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Fear on enemies facing Glowy (they run away) plus damaging, slowing projectiles."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Fear to scatter defenders or attackers at goal.",
+   "showdown_notes": "Tether and kite; fear divers.",
+   "confidence": "medium"
+  },
+  "gray": {
+   "name": "Gray",
+   "role": "support",
+   "preferred_distance": 6.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Straight bullets."
+   },
+   "super": {
+    "kind": "teleport",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["escape", "engage", "carry_ball", "mates_near"],
+    "avoid_when": [],
+    "notes": "Door pair: entrance at Gray, exit at the aimed point; teammates can use it too."
+   },
+   "gadgets": [
+    {
+     "name": "Walking Cane",
+     "kind": "pull",
+     "aim": "auto",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Grand Piano",
+     "kind": "damage_thrown",
+     "aim": "auto",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Portal the ball carrier toward the enemy goal.",
+   "showdown_notes": "Portal to escape or to flank.",
+   "confidence": "medium"
+  },
+  "griff": {
+   "name": "Griff",
+   "role": "controller",
+   "preferred_distance": 6.2,
+   "attack": {
+    "kind": "spread",
+    "range": 8.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Three salvos of coins in a cone."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["multiple_enemies", "enemy_in_range", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Wide cone of banknotes that return (can hit twice); more damage farther away."
+   },
+   "gadgets": [
+    {
+     "name": "Piggy Bank",
+     "kind": "spawn",
+     "aim": "self",
+     "use_when": ["defend_goal", "enemy_close"],
+     "confidence": "high"
+    },
+    {
+     "name": "Coin Shower",
+     "kind": "damage_thrown",
+     "aim": "auto",
+     "use_when": ["enemy_in_range", "multiple_enemies"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Super through grouped defenders.",
+   "showdown_notes": "Mid-range burst; super finishes.",
+   "confidence": "high"
+  },
+  "grom": {
+   "name": "Grom",
+   "role": "thrower",
+   "preferred_distance": 6.5,
+   "attack": {
+    "kind": "lob",
+    "range": 7.67,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Walkie-talkie explodes in a cross shape: aim so a cross arm hits the enemy."
+   },
+   "super": {
+    "kind": "damage_thrown",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["multiple_enemies", "break_walls", "enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Big bomb: high damage, breaks walls, pushes enemies back."
+   },
+   "gadgets": [
+    {
+     "name": "Watchtower",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["clear_bush"],
+     "confidence": "high"
+    },
+    {
+     "name": "Radio Check",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Bomb breaks goal walls.",
+   "showdown_notes": "Bomb over walls; watchtower reveals bushes.",
+   "confidence": "high"
+  },
+  "gus": {
+   "name": "Gus",
+   "role": "support",
+   "preferred_distance": 7.0,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Balloons; after several hits a spirit drops that heals whoever collects it."
+   },
+   "super": {
+    "kind": "shield",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["mates_hurt", "self_low_hp", "enemy_close"],
+    "avoid_when": [],
+    "notes": "Shield on himself or a teammate and pushes nearby enemies back."
+   },
+   "gadgets": [
+    {
+     "name": "Kooky Popper",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    },
+    {
+     "name": "Soul Switcher",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["mates_hurt"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Shield the carrier.",
+   "showdown_notes": "Collect your own spirits; shield yourself.",
+   "confidence": "medium"
+  },
+  "hank": {
+   "name": "Hank",
+   "role": "tank",
+   "preferred_distance": 1.5,
+   "attack": {
+    "kind": "cone",
+    "range": 3.3,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Hold to charge a growing bubble, release to blast: longer charge = more damage/size."
+   },
+   "super": {
+    "kind": "heal_self",
+    "aim": "self",
+    "range": null,
+    "use_when": ["enemy_close", "self_low_hp", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Fish torpedoes in all directions plus heals part of missing HP."
+   },
+   "gadgets": [
+    {
+     "name": "Water Balloons",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    },
+    {
+     "name": "Barricade",
+     "kind": "spawn",
+     "aim": "self",
+     "use_when": ["defend_goal"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Tanky carrier; super when swarmed.",
+   "showdown_notes": "Charge blast from bushes; super to heal.",
+   "confidence": "medium"
+  },
+  "jacky": {
+   "name": "Jacky",
+   "role": "tank",
+   "preferred_distance": 1.5,
+   "attack": {
+    "kind": "area",
+    "range": 3.33,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Ground pound around herself; hits through walls."
+   },
+   "super": {
+    "kind": "pull",
+    "aim": "self",
+    "range": null,
+    "use_when": ["multiple_enemies", "enemy_close", "engage"],
+    "avoid_when": [],
+    "notes": "Drills a hole pulling nearby enemies in."
+   },
+   "gadgets": [
+    {
+     "name": "Pneumatic Booster",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["engage", "escape", "carry_ball"],
+     "confidence": "high"
+    },
+    {
+     "name": "Rebuild",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Pull defenders off the goal; booster while carrying.",
+   "showdown_notes": "Hit through walls; pull and pound.",
+   "confidence": "high"
+  },
+  "jae-yong": {
+   "name": "Jae-Yong",
+   "role": "support",
+   "preferred_distance": 6.2,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.33,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Piercing projectile. WORK mode: less damage, slipstreams give speed. PARTY mode: also heals teammates hit."
+   },
+   "super": {
+    "kind": "mode_switch",
+    "aim": "self",
+    "range": null,
+    "use_when": ["mates_hurt", "engage", "escape"],
+    "avoid_when": [],
+    "notes": "Switches WORK<->PARTY and triggers that mode's burst: WORK = team speed boost, PARTY = heal nearby teammates. Track the current mode."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Work mode speeds the push; Party to heal.",
+   "showdown_notes": "Party mode for sustain.",
+   "confidence": "medium"
+  },
+  "janet": {
+   "name": "Janet",
+   "role": "marksman",
+   "preferred_distance": 3.5,
+   "attack": {
+    "kind": "cone",
+    "range": 4.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 9,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Holding focuses the note: narrower and longer range (data range 4; focused range est. ~8)."
+   },
+   "super": {
+    "kind": "other",
+    "aim": "self",
+    "range": null,
+    "use_when": ["escape", "engage", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Jetpack flight: briefly airborne/untargetable, bombing enemies below."
+   },
+   "gadgets": [
+    {
+     "name": "Backstage Pass",
+     "kind": "dash_escape",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "low"
+    },
+    {
+     "name": "Drop the Bass",
+     "kind": "area_control",
+     "aim": "self",
+     "use_when": ["defend_goal", "enemy_close"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Fly over defenders.",
+   "showdown_notes": "Fly to escape third parties.",
+   "confidence": "medium"
+  },
+  "jessie": {
+   "name": "Jessie",
+   "role": "controller",
+   "preferred_distance": 6.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Energy orb that bounces to nearby enemies (attack text missing in data)."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["enemy_in_range", "defend_goal", "mates_near"],
+    "avoid_when": [],
+    "notes": "Auto-firing turret; place behind cover near the fight."
+   },
+   "gadgets": [
+    {
+     "name": "Spark Plug",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    },
+    {
+     "name": "Recoil Spring",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Turret at own goal for defence.",
+   "showdown_notes": "Turret for a 2v1 at chokes.",
+   "confidence": "high"
+  },
+  "juju": {
+   "name": "Juju",
+   "role": "thrower",
+   "preferred_distance": 5.4,
+   "attack": {
+    "kind": "lob",
+    "range": 6.33,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Element depends on ground: plain = more damage, grass = more range, water = slows. over_walls assumed (thrower class)."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 6,
+    "use_when": ["enemy_in_range", "multiple_enemies", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Gris-Gris doll crawls to the nearest enemy and throws needles."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Doll at goal; zone from grass.",
+   "showdown_notes": "Stand in grass for range.",
+   "confidence": "medium"
+  },
+  "kaze": {
+   "name": "Kaze",
+   "role": "assassin",
+   "preferred_distance": 1.6,
+   "attack": {
+    "kind": "melee",
+    "range": 2.7,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Attack text missing. Ultra Legendary with forms; data range 2.7 (range list 6.67 - possibly other form)."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "thrown",
+    "range": 6,
+    "use_when": ["engage", "multiple_enemies", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Fan storm zone: enemies inside cannot see out; touching the storm deals damage."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Fan storm on the goal mouth.",
+   "showdown_notes": "Trap enemies in the storm, then dive.",
+   "confidence": "low"
+  },
+  "kenji": {
+   "name": "Kenji",
+   "role": "assassin",
+   "preferred_distance": 1.6,
+   "attack": {
+    "kind": "melee",
+    "range": 2.7,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Alternates Dash (line, pierces) and Slash (wide arc)."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 6,
+    "use_when": ["engage", "multiple_enemies", "enemy_low_hp", "escape"],
+    "avoid_when": [],
+    "notes": "Slices a targeted area; invulnerable for the duration."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Invulnerable super to disrupt the goal defence.",
+   "showdown_notes": "Dash-slash combos; super dodges damage.",
+   "confidence": "medium"
+  },
+  "kit": {
+   "name": "Kit",
+   "role": "support",
+   "preferred_distance": 2,
+   "attack": {
+    "kind": "cone",
+    "range": 3.67,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Short-range claw cone."
+   },
+   "super": {
+    "kind": "heal_team",
+    "aim": "thrown",
+    "range": 7,
+    "use_when": ["mates_hurt", "enemy_low_hp", "escape"],
+    "avoid_when": [],
+    "notes": "Jumps onto a Brawler: on an ally it heals them over time (Kit rides along, hard to hit); on an enemy it damages over time."
+   },
+   "gadgets": [
+    {
+     "name": "Cardboard Box",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["escape", "engage"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Cheeseburger",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Ride the ball carrier and heal him.",
+   "showdown_notes": "Hard alone; jump onto low enemies.",
+   "confidence": "medium"
+  },
+  "larry & lawrie": {
+   "name": "Larry & Lawrie",
+   "role": "thrower",
+   "preferred_distance": 6.2,
+   "attack": {
+    "kind": "lob",
+    "range": 7.3,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Ticket bundle over obstacles explodes twice after landing."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 7,
+    "use_when": ["enemy_in_range", "defend_goal", "mates_near"],
+    "avoid_when": [],
+    "notes": "Summons Lawrie who hunts enemies with a taser."
+   },
+   "gadgets": [
+    {
+     "name": "Order: Swap",
+     "kind": "teleport",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Order: Fall Back",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Lawrie defends the goal.",
+   "showdown_notes": "Lawrie as a second body; swap to escape.",
+   "confidence": "medium"
+  },
+  "leon": {
+   "name": "Leon",
+   "role": "assassin",
+   "preferred_distance": 3.5,
+   "attack": {
+    "kind": "spread",
+    "range": 9.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Four blades in a fan; damage falls off with distance: fight close for full damage."
+   },
+   "super": {
+    "kind": "buff",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "escape"],
+    "avoid_when": [],
+    "notes": "Smoke bomb: invisibility (attacking reveals)."
+   },
+   "gadgets": [
+    {
+     "name": "Clone Projector",
+     "kind": "spawn",
+     "aim": "self",
+     "use_when": ["escape", "engage"],
+     "confidence": "high"
+    },
+    {
+     "name": "Lollipop Drop",
+     "kind": "area_control",
+     "aim": "self",
+     "use_when": ["escape", "defend_goal"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Invisible flank on the goal.",
+   "showdown_notes": "Invisible approach to low-HP enemies.",
+   "confidence": "high"
+  },
+  "lily": {
+   "name": "Lily",
+   "role": "assassin",
+   "preferred_distance": 1.2,
+   "attack": {
+    "kind": "melee",
+    "range": 2.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Thorn stab right in front of her."
+   },
+   "super": {
+    "kind": "teleport",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["engage", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Seed thrown in a line; on enemy hit Lily teleports behind them."
+   },
+   "gadgets": [
+    {
+     "name": "Vanish",
+     "kind": "shield",
+     "aim": "self",
+     "use_when": ["escape", "self_low_hp"],
+     "confidence": "low"
+    },
+    {
+     "name": "Repot",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Teleport onto the carrier.",
+   "showdown_notes": "Teleport behind low-HP targets.",
+   "confidence": "medium"
+  },
+  "lola": {
+   "name": "Lola",
+   "role": "damage_dealer",
+   "preferred_distance": 6.3,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Short bursts of 6 shots."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["enemy_in_range", "multiple_enemies", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Ego mimics Lola's moves and attacks; deals less if close to Lola - place it away so both hit."
+   },
+   "gadgets": [
+    {
+     "name": "Freeze Frame",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    },
+    {
+     "name": "Stunt Double",
+     "kind": "teleport",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Ego covers a second lane.",
+   "showdown_notes": "Ego doubles your damage in duels.",
+   "confidence": "high"
+  },
+  "lou": {
+   "name": "Lou",
+   "role": "controller",
+   "preferred_distance": 7.0,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Three snow cones; hits build a freeze meter, full meter freezes the target."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["defend_goal", "multiple_enemies", "enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Slippery syrup zone that freezes and damages over time."
+   },
+   "gadgets": [
+    {
+     "name": "Ice Block",
+     "kind": "shield",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Cryo Syrup",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Syrup on the goal mouth.",
+   "showdown_notes": "Freeze divers; ice block to survive.",
+   "confidence": "high"
+  },
+  "lumi": {
+   "name": "Lumi",
+   "role": "damage_dealer",
+   "preferred_distance": 5.6,
+   "attack": {
+    "kind": "boomerang",
+    "range": 8.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Throws morning star 1, then 2; the third attack recalls both, damaging everything on their path."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "self",
+    "range": null,
+    "use_when": ["enemy_close", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Three ground pounds with area explosions; the third snares (cannot move, can still attack)."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Snare the carrier.",
+   "showdown_notes": "Recall through enemies for burst.",
+   "confidence": "medium"
+  },
+  "maisie": {
+   "name": "Maisie",
+   "role": "marksman",
+   "preferred_distance": 7.4,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Rocket: the farther it travels, the faster it gets."
+   },
+   "super": {
+    "kind": "knockback",
+    "aim": "self",
+    "range": null,
+    "use_when": ["enemy_close", "escape", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Shockwave around Maisie pushes close enemies away and damages."
+   },
+   "gadgets": [
+    {
+     "name": "Disengage!",
+     "kind": "dash_escape",
+     "aim": "self",
+     "use_when": ["escape", "enemy_close"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Pinpoint Precision",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Shockwave pushes the carrier away.",
+   "showdown_notes": "Shockwave vs divers.",
+   "confidence": "high"
+  },
+  "mandy": {
+   "name": "Mandy",
+   "role": "marksman",
+   "preferred_distance": 7.6,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Candy shot; standing still builds Focus (+range)."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 12,
+    "use_when": ["enemy_in_range", "multiple_enemies", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Long sugar ray through enemies AND walls; short wind-up."
+   },
+   "gadgets": [
+    {
+     "name": "Caramelize",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Cookie Crumbs",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Ray through walls onto defenders.",
+   "showdown_notes": "Stand still in safety, then snipe.",
+   "confidence": "high"
+  },
+  "max": {
+   "name": "Max",
+   "role": "support",
+   "preferred_distance": 6.2,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 4,
+    "notes": "Fast shots, 4 ammo, quick reload."
+   },
+   "super": {
+    "kind": "buff",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "escape", "carry_ball", "mates_near"],
+    "avoid_when": [],
+    "notes": "Speed boost for Max and nearby allies."
+   },
+   "gadgets": [
+    {
+     "name": "Phase Shifter",
+     "kind": "dash_engage",
+     "aim": "self",
+     "use_when": ["escape", "carry_ball", "engage"],
+     "confidence": "high"
+    },
+    {
+     "name": "Sneaky Sneakers",
+     "kind": "teleport",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Speed boost for the push/ball run.",
+   "showdown_notes": "Kite with speed; escape with gadgets.",
+   "confidence": "high"
+  },
+  "meeple": {
+   "name": "Meeple",
+   "role": "controller",
+   "preferred_distance": 5.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 7.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Powerful projectile that slightly homes on the nearest enemy."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "thrown",
+    "range": 7,
+    "use_when": ["enemy_in_range", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Kritischer Erfolg: exact effect unknown (best guess: traps/area control)."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Control the lane.",
+   "showdown_notes": "Homing poke.",
+   "confidence": "low"
+  },
+  "meg": {
+   "name": "Meg",
+   "role": "tank",
+   "preferred_distance": 6,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Out of mech: short burst, very fragile. In mech: short-range heavy attacks and high HP."
+   },
+   "super": {
+    "kind": "mode_switch",
+    "aim": "self",
+    "range": null,
+    "use_when": ["always_when_ready"],
+    "avoid_when": [],
+    "notes": "Calls in the mech; always re-enter ASAP."
+   },
+   "gadgets": [
+    {
+     "name": "Jolting Volts",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Toolbox",
+     "kind": "spawn",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Mech is a strong carrier.",
+   "showdown_notes": "Farm super out of mech from range, then brawl in mech.",
+   "confidence": "medium"
+  },
+  "melodie": {
+   "name": "Melodie",
+   "role": "assassin",
+   "preferred_distance": 4,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Notes; hits spawn orbiting notes around her (damage on contact) - then dive in."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 5,
+    "use_when": ["engage", "enemy_low_hp", "escape"],
+    "avoid_when": [],
+    "notes": "Several dashes in a row (up to 3)."
+   },
+   "gadgets": [
+    {
+     "name": "Perfect Pitch",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    },
+    {
+     "name": "Interlude",
+     "kind": "shield",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Dash onto the carrier.",
+   "showdown_notes": "Stack notes, then dash in.",
+   "confidence": "medium"
+  },
+  "mico": {
+   "name": "Mico",
+   "role": "assassin",
+   "preferred_distance": 2.0,
+   "attack": {
+    "kind": "melee",
+    "range": 4.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Hops forward a short distance and hits on landing."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "thrown",
+    "range": 10,
+    "use_when": ["engage", "escape", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Jumps out of frame (invulnerable), lands at the aimed spot damaging nearby enemies."
+   },
+   "gadgets": [
+    {
+     "name": "Clipping Scream",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    },
+    {
+     "name": "Presto",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Jump onto the carrier or into the goal.",
+   "showdown_notes": "Super dodges damage.",
+   "confidence": "medium"
+  },
+  "mina": {
+   "name": "Mina",
+   "role": "damage_dealer",
+   "preferred_distance": 5.6,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Combo cycle: 1 long/narrow, 2 medium, 3 short/wide; attack quickly to keep the combo."
+   },
+   "super": {
+    "kind": "knockback",
+    "aim": "aimed",
+    "range": 5,
+    "use_when": ["enemy_close", "multiple_enemies", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Hurricane: heavy damage and launches enemies in front."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Launch defenders away.",
+   "showdown_notes": "Keep combos going.",
+   "confidence": "medium"
+  },
+  "moe": {
+   "name": "Moe",
+   "role": "damage_dealer",
+   "preferred_distance": 3.5,
+   "attack": {
+    "kind": "lob",
+    "range": 5.0,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Rock bounces once and splits; over_walls uncertain (assumed thrown)."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["engage", "escape"],
+    "avoid_when": [],
+    "notes": "Drills underground to the target spot, knocks up on arrival; Driller form gives a new attack (mode switch)."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Drill in to disrupt the goal.",
+   "showdown_notes": "Drill to escape or to engage.",
+   "confidence": "low"
+  },
+  "mortis": {
+   "name": "Mortis",
+   "role": "assassin",
+   "preferred_distance": 1.6,
+   "attack": {
+    "kind": "melee",
+    "range": 2.67,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Dash swing (also his mobility). With all 3 dashes ready a longer dash follows after a short delay."
+   },
+   "super": {
+    "kind": "heal_self",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["enemy_low_hp", "self_low_hp", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Bat swarm drains HP from enemies and heals Mortis."
+   },
+   "gadgets": [
+    {
+     "name": "Combo Spinner",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "high"
+    },
+    {
+     "name": "Survival Shovel",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["engage", "escape"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Dash with the ball (kick) and pick off low defenders.",
+   "showdown_notes": "Finish low-HP targets; avoid tanks.",
+   "confidence": "high"
+  },
+  "mr. p": {
+   "name": "Mr. P",
+   "role": "controller",
+   "preferred_distance": 5.2,
+   "attack": {
+    "kind": "projectile",
+    "range": 7.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 8,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Suitcase bounces on hitting an obstacle or at max range and lands with area damage (can splash right behind a wall)."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 7,
+    "use_when": ["enemy_in_range", "defend_goal", "always_when_ready"],
+    "avoid_when": [],
+    "notes": "Home base that keeps spawning robo-porters."
+   },
+   "gadgets": [
+    {
+     "name": "Service Bell",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Porter Reinforcements",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["defend_goal"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Base near own goal to pressure.",
+   "showdown_notes": "Base behind cover; porters scout bushes.",
+   "confidence": "high"
+  },
+  "najia": {
+   "name": "Najia",
+   "role": "damage_dealer",
+   "preferred_distance": 4.2,
+   "attack": {
+    "kind": "projectile",
+    "range": 6.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Jar pierces Brawlers; snake can be released in any direction while in flight; stacking poison."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 7,
+    "use_when": ["multiple_enemies", "enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Three paper snakes slither and explode into poison areas (can also be thrown to a target location)."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Poison the defenders.",
+   "showdown_notes": "Stack poison and kite.",
+   "confidence": "low"
+  },
+  "nani": {
+   "name": "Nani",
+   "role": "marksman",
+   "preferred_distance": 7.4,
+   "attack": {
+    "kind": "spread",
+    "range": 8.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Three orbs converge at the aimed distance: aim exactly at the target distance (auto-aim weak)."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 15,
+    "use_when": ["enemy_in_range", "enemy_low_hp"],
+    "avoid_when": ["enemy_close"],
+    "notes": "Steers Peep remotely; explodes on contact. Nani is immobile while steering."
+   },
+   "gadgets": [
+    {
+     "name": "Warp Blast",
+     "kind": "teleport",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Return to Sender",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Peep snipes the carrier.",
+   "showdown_notes": "Burst snipes from cover.",
+   "confidence": "medium"
+  },
+  "nita": {
+   "name": "Nita",
+   "role": "damage_dealer",
+   "preferred_distance": 4.2,
+   "attack": {
+    "kind": "projectile",
+    "range": 6.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 9,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Piercing shockwave."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 7,
+    "use_when": ["enemy_in_range", "always_when_ready", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Summons Big Baby Bear that hunts enemies."
+   },
+   "gadgets": [
+    {
+     "name": "Bear Paws",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "high"
+    },
+    {
+     "name": "Faux Fur",
+     "kind": "shield",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Bear distracts defenders.",
+   "showdown_notes": "Bear for a 2v1.",
+   "confidence": "high"
+  },
+  "nori": {
+   "name": "Nori",
+   "role": "assassin",
+   "preferred_distance": 2.0,
+   "attack": {
+    "kind": "melee",
+    "range": 3.7,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Slash; charging casts the fishing rod (range list 8.33): pulls him to a wall/Brawler, dashing through and damaging; max charge jumps over walls. Hits catch fish."
+   },
+   "super": {
+    "kind": "other",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Super text missing (Fang des Tages, uses caught fish?)."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Cast to dive onto the carrier.",
+   "showdown_notes": "Charge-cast to engage or escape.",
+   "confidence": "low"
+  },
+  "ollie": {
+   "name": "Ollie",
+   "role": "tank",
+   "preferred_distance": 2.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 6.33,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Hoverboard soundwaves that go through enemies."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 6,
+    "use_when": ["engage", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Hypnose: jump/dash that hypnotizes enemies near the landing (best guess)."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Hypnotize defenders off the goal.",
+   "showdown_notes": "Hypnotize then brawl.",
+   "confidence": "low"
+  },
+  "otis": {
+   "name": "Otis",
+   "role": "controller",
+   "preferred_distance": 6.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Burst of 3 ink drops."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["enemy_in_range", "engage", "enemy_close"],
+    "avoid_when": [],
+    "notes": "Cil grabs the first enemy hit and silences them (cannot attack) for a short time."
+   },
+   "gadgets": [
+    {
+     "name": "Dormant Star",
+     "kind": "debuff",
+     "aim": "auto",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    },
+    {
+     "name": "Phat Splatter",
+     "kind": "damage_aimed",
+     "aim": "auto",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Silence the carrier/defender.",
+   "showdown_notes": "Silence the main threat, then burst.",
+   "confidence": "high"
+  },
+  "pam": {
+   "name": "Pam",
+   "role": "support",
+   "preferred_distance": 6.8,
+   "attack": {
+    "kind": "spread",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Wide spray of scrap metal."
+   },
+   "super": {
+    "kind": "heal_team",
+    "aim": "thrown",
+    "range": 6,
+    "use_when": ["mates_hurt", "self_low_hp", "mates_near", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Healing turret; fight around it."
+   },
+   "gadgets": [
+    {
+     "name": "Pulse Modulator",
+     "kind": "heal_team",
+     "aim": "self",
+     "use_when": ["mates_hurt", "self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Scrapsucker",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Heal station near the goal.",
+   "showdown_notes": "Turret to out-sustain duels.",
+   "confidence": "high"
+  },
+  "pearl": {
+   "name": "Pearl",
+   "role": "damage_dealer",
+   "preferred_distance": 6.3,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Rapid cookies; higher Heat = more damage, shooting cools the oven."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "self",
+    "range": null,
+    "use_when": ["enemy_close", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Releases all Heat as an explosion around Pearl; damage scales with Heat."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Explosion clears the goal area.",
+   "showdown_notes": "Save Heat for a big close-range burst.",
+   "confidence": "medium"
+  },
+  "penny": {
+   "name": "Penny",
+   "role": "controller",
+   "preferred_distance": 6.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Coin pouch: on enemy hit it bursts and coins hit targets behind (does NOT fly over walls)."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["enemy_in_range", "defend_goal", "always_when_ready"],
+    "avoid_when": [],
+    "notes": "Cannon turret: long-range shots over cover, leaves fire."
+   },
+   "gadgets": [
+    {
+     "name": "Pocket Detonator",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_close", "enemy_in_range"],
+     "confidence": "high"
+    },
+    {
+     "name": "Captain's Compass",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Cannon near the goal.",
+   "showdown_notes": "Cannon behind walls to siege campers.",
+   "confidence": "high"
+  },
+  "pierce": {
+   "name": "Pierce",
+   "role": "marksman",
+   "preferred_distance": 8.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 10.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 13,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Hits drop a shell; collecting it fires an auto piercing shot. Reloads only by shells or emptying ammo; last ammo deals extra."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 10,
+    "use_when": ["enemy_in_range", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Marks an area, then fires piercing shots at Brawlers hit; each hit drops a shell."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Snipe from defence.",
+   "showdown_notes": "Pick up shells for free shots.",
+   "confidence": "medium"
+  },
+  "piper": {
+   "name": "Piper",
+   "role": "marksman",
+   "preferred_distance": 8.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 10.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 14,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Sniper shot gains damage with distance: fight at max range, weak up close."
+   },
+   "super": {
+    "kind": "dash_escape",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["escape", "enemy_close", "self_low_hp"],
+    "avoid_when": [],
+    "notes": "Hops away (over walls) and drops grenades where she took off."
+   },
+   "gadgets": [
+    {
+     "name": "Auto Aimer",
+     "kind": "knockback",
+     "aim": "auto",
+     "use_when": ["enemy_close"],
+     "confidence": "high"
+    },
+    {
+     "name": "Homemade Recipe",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Snipe from defence; hop away from divers.",
+   "showdown_notes": "Max range always; super to escape.",
+   "confidence": "high"
+  },
+  "poco": {
+   "name": "Poco",
+   "role": "support",
+   "preferred_distance": 5.2,
+   "attack": {
+    "kind": "cone",
+    "range": 7.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 8,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Wide piercing sound wave: damages enemies, heals allies hit."
+   },
+   "super": {
+    "kind": "heal_team",
+    "aim": "aimed",
+    "range": 10,
+    "use_when": ["mates_hurt", "self_low_hp"],
+    "avoid_when": [],
+    "notes": "Big wave heals Poco and all allies it reaches (passes through walls)."
+   },
+   "gadgets": [
+    {
+     "name": "Tuning Fork",
+     "kind": "heal_team",
+     "aim": "self",
+     "use_when": ["mates_hurt", "self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Protective Tunes",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["mates_near"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Heal the push.",
+   "showdown_notes": "Sustain; avoid burst brawlers.",
+   "confidence": "high"
+  },
+  "r-t": {
+   "name": "R-T",
+   "role": "damage_dealer",
+   "preferred_distance": 7.0,
+   "attack": {
+    "kind": "projectile",
+    "range": 10.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Shot marks the target; the next damage consumes the mark for bonus damage."
+   },
+   "super": {
+    "kind": "mode_switch",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "enemy_close", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Splits in two: legs stay behind, both get a short-range strong marking attack; R-T moves faster."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Split to pressure two spots.",
+   "showdown_notes": "Split for close-range burst.",
+   "confidence": "medium"
+  },
+  "rey": {
+   "name": "Rey",
+   "role": "damage_dealer",
+   "preferred_distance": 7.0,
+   "attack": {
+    "kind": "projectile",
+    "range": 10.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Unidentified brawler (no data): generic straight projectile assumed."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 10,
+    "use_when": ["enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Unidentified: generic aimed super assumed."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Unknown brawler: play as generic ranged.",
+   "showdown_notes": "Unknown brawler: play as generic ranged.",
+   "confidence": "low"
+  },
+  "rico": {
+   "name": "Rico",
+   "role": "damage_dealer",
+   "preferred_distance": 6.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Bullets bounce off walls gaining range: bank shots hit enemies behind cover."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 11,
+    "use_when": ["enemy_in_range", "multiple_enemies"],
+    "avoid_when": [],
+    "notes": "Long piercing burst that bounces off walls."
+   },
+   "gadgets": [
+    {
+     "name": "Multiball Launcher",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_close", "multiple_enemies"],
+     "confidence": "high"
+    },
+    {
+     "name": "Bouncy Castle",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Bank shots into the goal area.",
+   "showdown_notes": "Use walls in corridors.",
+   "confidence": "high"
+  },
+  "rosa": {
+   "name": "Rosa",
+   "role": "tank",
+   "preferred_distance": 1.7,
+   "attack": {
+    "kind": "melee",
+    "range": 3.67,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Flurry of punches in a short cone (hits several enemies)."
+   },
+   "super": {
+    "kind": "shield",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "self_low_hp", "enemy_close"],
+    "avoid_when": [],
+    "notes": "Heavy damage reduction for a few seconds."
+   },
+   "gadgets": [
+    {
+     "name": "Grow Light",
+     "kind": "area_control",
+     "aim": "self",
+     "use_when": ["engage", "defend_goal"],
+     "confidence": "high"
+    },
+    {
+     "name": "Unfriendly Bushes",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range", "clear_bush"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Shield and walk the ball in.",
+   "showdown_notes": "Bush brawler; shield when engaging.",
+   "confidence": "high"
+  },
+  "ruby": {
+   "name": "Ruby",
+   "role": "damage_dealer",
+   "preferred_distance": 6.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Unidentified brawler (no data): generic straight projectile assumed."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 9.67,
+    "use_when": ["enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Unidentified: generic aimed super assumed."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Unknown brawler: play as generic ranged.",
+   "showdown_notes": "Unknown brawler: play as generic ranged.",
+   "confidence": "low"
+  },
+  "ruffs": {
+   "name": "Ruffs",
+   "role": "support",
+   "preferred_distance": 6.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 9.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 12,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Twin lasers bounce off walls multiple times: hit behind cover."
+   },
+   "super": {
+    "kind": "buff",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["mates_near", "enemy_in_range", "always_when_ready"],
+    "avoid_when": [],
+    "notes": "Supply drop damages enemies hit and leaves a power-up (HP + damage) for allies; drop near a teammate or yourself."
+   },
+   "gadgets": [
+    {
+     "name": "Take Cover",
+     "kind": "spawn",
+     "aim": "self",
+     "use_when": ["enemy_in_range", "defend_goal"],
+     "confidence": "high"
+    },
+    {
+     "name": "Air Support",
+     "kind": "damage_thrown",
+     "aim": "auto",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Power-up the carrier.",
+   "showdown_notes": "Power-up yourself.",
+   "confidence": "high"
+  },
+  "sam": {
+   "name": "Sam",
+   "role": "assassin",
+   "preferred_distance": 1.8,
+   "attack": {
+    "kind": "melee",
+    "range": 3.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Double punch; much more damage while wearing the gloves."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["enemy_in_range", "engage"],
+    "avoid_when": [],
+    "notes": "Throws the Knuckle Busters (damage on the way); next super recalls them, damaging again."
+   },
+   "gadgets": [
+    {
+     "name": "Magnetic Field",
+     "kind": "pull",
+     "aim": "self",
+     "use_when": ["engage"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Pulse Repellent",
+     "kind": "knockback",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Throw gloves through the defence.",
+   "showdown_notes": "Keep gloves on for burst.",
+   "confidence": "medium"
+  },
+  "sandy": {
+   "name": "Sandy",
+   "role": "controller",
+   "preferred_distance": 4.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 6.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 9,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Wide piercing pebbles."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "thrown",
+    "range": 9,
+    "use_when": ["engage", "defend_goal", "mates_near", "carry_ball"],
+    "avoid_when": [],
+    "notes": "Sandstorm zone: allies inside invisible, enemies take damage."
+   },
+   "gadgets": [
+    {
+     "name": "Sleep Stimulator",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Sweet Dreams",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Sandstorm over the push hides the carrier.",
+   "showdown_notes": "Sandstorm to engage invisibly.",
+   "confidence": "high"
+  },
+  "shade": {
+   "name": "Shade",
+   "role": "assassin",
+   "preferred_distance": 2.0,
+   "attack": {
+    "kind": "area",
+    "range": 3.67,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Wide embrace, more damage in the centre; hits enemies through walls."
+   },
+   "super": {
+    "kind": "buff",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage", "escape"],
+    "avoid_when": [],
+    "notes": "Phases out: moves through walls/environment with a speed boost."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Phase through walls to the goal.",
+   "showdown_notes": "Phase through walls to engage/escape.",
+   "confidence": "medium"
+  },
+  "shelly": {
+   "name": "Shelly",
+   "role": "damage_dealer",
+   "preferred_distance": 4,
+   "attack": {
+    "kind": "spread",
+    "range": 7.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Wide pellet spread; more pellets hit up close."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 7.67,
+    "use_when": ["enemy_close", "break_walls", "multiple_enemies", "enemy_low_hp"],
+    "avoid_when": [],
+    "notes": "Super Shell destroys cover and knocks back survivors."
+   },
+   "gadgets": [
+    {
+     "name": "Fast Forward",
+     "kind": "dash_engage",
+     "aim": "self",
+     "use_when": ["engage", "escape", "carry_ball"],
+     "confidence": "high"
+    },
+    {
+     "name": "Clay Pigeons",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Super breaks goal walls and clears the goal.",
+   "showdown_notes": "Bush ambush; super at point blank.",
+   "confidence": "high"
+  },
+  "sirius": {
+   "name": "Sirius",
+   "role": "controller",
+   "preferred_distance": 5.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 7.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Starr Bomb (area) and Shadow Strike (single target); every 4th hit collects a Brawler Shadow (max 3)."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "self",
+    "range": null,
+    "use_when": ["enemy_in_range", "multiple_enemies", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Releases collected Brawler Shadows; tap = follow Sirius, aim = guard an area."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Shadows defend the goal.",
+   "showdown_notes": "Collect shadows, then overwhelm.",
+   "confidence": "medium"
+  },
+  "spike": {
+   "name": "Spike",
+   "role": "damage_dealer",
+   "preferred_distance": 5.4,
+   "attack": {
+    "kind": "projectile",
+    "range": 7.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 9,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Cactus explodes on hit/max range, spikes fly in several directions."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["multiple_enemies", "enemy_in_range", "defend_goal", "escape"],
+    "avoid_when": [],
+    "notes": "Lobbed grenade field: damage + slow."
+   },
+   "gadgets": [
+    {
+     "name": "Popping Pincushion",
+     "kind": "damage_aimed",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "high"
+    },
+    {
+     "name": "Life Plant",
+     "kind": "heal_team",
+     "aim": "self",
+     "use_when": ["self_low_hp", "mates_hurt"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Slow field on the goal.",
+   "showdown_notes": "Kite with super slow.",
+   "confidence": "high"
+  },
+  "sprout": {
+   "name": "Sprout",
+   "role": "thrower",
+   "preferred_distance": 4.2,
+   "attack": {
+    "kind": "lob",
+    "range": 5.0,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Seed ball bounces around before bursting; explodes on enemy contact."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["defend_goal", "escape", "engage"],
+    "avoid_when": [],
+    "notes": "Temporary hedge wall: block the goal, cut off chases or trap enemies."
+   },
+   "gadgets": [
+    {
+     "name": "Garden Mulcher",
+     "kind": "heal_self",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "high"
+    },
+    {
+     "name": "Transplant",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["escape"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Hedge blocks own goal or traps the carrier.",
+   "showdown_notes": "Hedge to escape.",
+   "confidence": "high"
+  },
+  "squeak": {
+   "name": "Squeak",
+   "role": "controller",
+   "preferred_distance": 5.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 7.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 8,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Sticky blob attaches to enemies/walls and explodes after a delay (straight, NOT over walls)."
+   },
+   "super": {
+    "kind": "damage_thrown",
+    "aim": "thrown",
+    "range": 9,
+    "use_when": ["multiple_enemies", "defend_goal", "enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Lobbed big blob explodes and scatters 6 sticky blombs."
+   },
+   "gadgets": [
+    {
+     "name": "Windup",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Residue",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Blob zone the goal.",
+   "showdown_notes": "Blobs to flush campers.",
+   "confidence": "high"
+  },
+  "starr nova": {
+   "name": "Starr Nova",
+   "role": "assassin",
+   "preferred_distance": 3.4,
+   "attack": {
+    "kind": "projectile",
+    "range": 5.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Two hair projectiles."
+   },
+   "super": {
+    "kind": "mode_switch",
+    "aim": "self",
+    "range": null,
+    "use_when": ["engage"],
+    "avoid_when": [],
+    "notes": "Transformation (Nova-Kristall, Verwandlung!) - effect unknown, assumed power-up form."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Transform to push.",
+   "showdown_notes": "Transform to engage.",
+   "confidence": "low"
+  },
+  "stu": {
+   "name": "Stu",
+   "role": "assassin",
+   "preferred_distance": 5,
+   "attack": {
+    "kind": "projectile",
+    "range": 7.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 11,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Two shots; each hit charges the super (very fast charging)."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 4,
+    "use_when": ["always_when_ready", "escape", "engage"],
+    "avoid_when": [],
+    "notes": "Short nitro dash leaving a burning trail; dash constantly to dodge."
+   },
+   "gadgets": [
+    {
+     "name": "Speed Zone",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["engage", "carry_ball"],
+     "confidence": "high"
+    },
+    {
+     "name": "Breakthrough",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["break_walls"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Dash with the team; break walls with Breakthrough.",
+   "showdown_notes": "Hit-dash-hit kiting.",
+   "confidence": "high"
+  },
+  "surge": {
+   "name": "Surge",
+   "role": "damage_dealer",
+   "preferred_distance": 4.7,
+   "attack": {
+    "kind": "projectile",
+    "range": 6.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Juice shot splits in two on enemy contact (6 at stage 3)."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "thrown",
+    "range": 5,
+    "use_when": ["always_when_ready", "escape", "engage"],
+    "avoid_when": [],
+    "notes": "Jump to target spot (damage/knockback on landing) and upgrade: 1 speed, 2 range, 3 split x6. Upgrades lost on death: use early."
+   },
+   "gadgets": [
+    {
+     "name": "Power Shield",
+     "kind": "shield",
+     "aim": "self",
+     "use_when": ["self_low_hp", "engage"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Power Surge",
+     "kind": "buff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Upgrade early, then push.",
+   "showdown_notes": "Upgrade on boxes; avoid dying.",
+   "confidence": "high"
+  },
+  "tara": {
+   "name": "Tara",
+   "role": "damage_dealer",
+   "preferred_distance": 5.6,
+   "attack": {
+    "kind": "spread",
+    "range": 8.0,
+    "over_walls": false,
+    "pierce": true,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Three piercing cards in a fan."
+   },
+   "super": {
+    "kind": "pull",
+    "aim": "thrown",
+    "range": 7,
+    "use_when": ["multiple_enemies", "enemy_in_range", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Gravity well pulls enemies together; combo with team AoE."
+   },
+   "gadgets": [
+    {
+     "name": "Psychic Enhancer",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["clear_bush"],
+     "confidence": "high"
+    },
+    {
+     "name": "Support from Beyond",
+     "kind": "spawn",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "high"
+    }
+   ],
+   "brawlball_notes": "Pull defenders into a cluster.",
+   "showdown_notes": "Pull and burst.",
+   "confidence": "high"
+  },
+  "thunder frogs": {
+   "name": "Thunder Frogs",
+   "role": "controller",
+   "preferred_distance": 6.5,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.67,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Unidentified brawler (no data): generic straight projectile assumed."
+   },
+   "super": {
+    "kind": "damage_aimed",
+    "aim": "aimed",
+    "range": 8.67,
+    "use_when": ["enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Unidentified: generic aimed super assumed."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Unknown brawler: play as generic ranged.",
+   "showdown_notes": "Unknown brawler: play as generic ranged.",
+   "confidence": "low"
+  },
+  "tick": {
+   "name": "Tick",
+   "role": "thrower",
+   "preferred_distance": 7.4,
+   "attack": {
+    "kind": "lob",
+    "range": 8.67,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Cluster of mines: explode on contact or after a few seconds - zone chokes."
+   },
+   "super": {
+    "kind": "spawn",
+    "aim": "thrown",
+    "range": 8,
+    "use_when": ["enemy_in_range", "multiple_enemies", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Head hops toward the nearest target and explodes."
+   },
+   "gadgets": [
+    {
+     "name": "Back Off",
+     "kind": "knockback",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "medium"
+    },
+    {
+     "name": "Last Hurrah",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["self_low_hp"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Mines on the goal mouth.",
+   "showdown_notes": "Keep max distance, very fragile.",
+   "confidence": "high"
+  },
+  "trunk": {
+   "name": "Trunk",
+   "role": "tank",
+   "preferred_distance": 1.5,
+   "attack": {
+    "kind": "melee",
+    "range": 3.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": null,
+    "aim": "auto",
+    "ammo": 3,
+    "notes": "Attack text missing; short-range melee assumed (range 3.33)."
+   },
+   "super": {
+    "kind": "dash_engage",
+    "aim": "aimed",
+    "range": 8,
+    "use_when": ["engage", "multiple_enemies", "escape"],
+    "avoid_when": [],
+    "notes": "Propels at enemies dropping ants along the way; bounces off walls."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Dash in with the team.",
+   "showdown_notes": "Dash in from bushes.",
+   "confidence": "low"
+  },
+  "vince": {
+   "name": "Vince",
+   "role": "damage_dealer",
+   "preferred_distance": 5.8,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.33,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "lead",
+    "ammo": 3,
+    "notes": "Coffee cup projectile."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "aimed",
+    "range": 8.33,
+    "use_when": ["enemy_in_range"],
+    "avoid_when": [],
+    "notes": "Caterpillar debuff: main attacks deal bonus damage to the debuffed target."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Debuff the carrier, then focus.",
+   "showdown_notes": "Debuff then burst.",
+   "confidence": "low"
+  },
+  "wendy": {
+   "name": "Wendy",
+   "role": "support",
+   "preferred_distance": 6.0,
+   "attack": {
+    "kind": "projectile",
+    "range": 8.0,
+    "over_walls": false,
+    "pierce": false,
+    "projectile_speed": 10,
+    "aim": "direct",
+    "ammo": 3,
+    "notes": "Attack and super text missing in data; generic projectile assumed."
+   },
+   "super": {
+    "kind": "shield",
+    "aim": "self",
+    "range": null,
+    "use_when": ["mates_hurt", "mates_near"],
+    "avoid_when": [],
+    "notes": "Planetenbeschuetzerin (planet protector): effect unknown, guessed team protection."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Support the push.",
+   "showdown_notes": "Stay with cover.",
+   "confidence": "low"
+  },
+  "willow": {
+   "name": "Willow",
+   "role": "controller",
+   "preferred_distance": 5.5,
+   "attack": {
+    "kind": "lob",
+    "range": 7.33,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": 9.0,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Lobbed lantern, damage over time."
+   },
+   "super": {
+    "kind": "debuff",
+    "aim": "aimed",
+    "range": 9,
+    "use_when": ["enemy_in_range", "defend_goal"],
+    "avoid_when": ["enemy_close"],
+    "notes": "Mind control: takes control of the enemy hit for a few seconds; Willow is immobile meanwhile."
+   },
+   "gadgets": [
+    {
+     "name": "Spellbound",
+     "kind": "debuff",
+     "aim": "self",
+     "use_when": ["enemy_in_range"],
+     "confidence": "low"
+    },
+    {
+     "name": "Dive",
+     "kind": "shield",
+     "aim": "self",
+     "use_when": ["escape", "self_low_hp"],
+     "confidence": "medium"
+    }
+   ],
+   "brawlball_notes": "Mind-control the carrier (walk him away).",
+   "showdown_notes": "Control an enemy to walk into gas/teammates.",
+   "confidence": "medium"
+  },
+  "ziggy": {
+   "name": "Ziggy",
+   "role": "controller",
+   "preferred_distance": 5.5,
+   "attack": {
+    "kind": "area",
+    "range": 7.33,
+    "over_walls": true,
+    "pierce": true,
+    "projectile_speed": null,
+    "aim": "lob",
+    "ammo": 3,
+    "notes": "Lightning strike at the targeted spot after a short delay: predict movement."
+   },
+   "super": {
+    "kind": "area_control",
+    "aim": "aimed",
+    "range": 15,
+    "use_when": ["multiple_enemies", "enemy_in_range", "defend_goal"],
+    "avoid_when": [],
+    "notes": "Giant electrical storm travels across the map; slows down while an enemy is inside."
+   },
+   "gadgets": [
+    {
+     "name": "unknown",
+     "kind": "other",
+     "aim": "self",
+     "use_when": ["enemy_close"],
+     "confidence": "low"
+    }
+   ],
+   "brawlball_notes": "Storm through the goal area.",
+   "showdown_notes": "Strike over walls.",
+   "confidence": "medium"
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "_note": "HSV-Farbbereiche (OpenCV: H 0..180, S/V 0..255) je Kartenstil. Neue Karte: tools/calibrate_colors.py <bild> --box x0 y0 x1 y1 --name bush_<stil> --add",
+ "bush": {
+  "teal": [[90, 195, 120], [99, 255, 200]]
+ }
+}

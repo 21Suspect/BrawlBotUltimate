@@ -32,9 +32,89 @@ def _norm(s):
     return re.sub(r'[^a-z0-9 ]', '', s).strip()
 
 
-def similar(a, b):
-    a, b = _norm(a), _norm(b)
+QUICK_EXIT = True                 # nach dem Spiel nicht erst die STATS-Tabelle öffnen, sondern sofort WEITER (das Ergebnisbild zeigt Takedowns/Schaden schon)
+
+
+def _end_title(text, titles):
+    """Ergebnis-Titel, tolerant gegen Texterkennungsfehler im verzierten Schriftzug ('STEG!' statt 'SIEG!', live gesehen):
+    Anfang passt, oder das erste Wort weicht höchstens um einen Buchstaben ab (bei Wörtern ab 4 Buchstaben)."""
+    n = _norm(text)
+    titles = [v for w in titles for v in sorted(variants(w)) if len(v) >= 3]          # 'sieg' -> also 'victory' (English client)
+    if any(n.startswith(w) for w in titles):
+        return True
+    first = n.split(' ')[0] if n else ''
+    for w in titles:
+        if len(w) >= 4 and len(first) == len(w) and sum(x != y for x, y in zip(first, w)) <= 1:
+            return True
+    return False
+
+
+def canon_title(text):
+    """'STEG!' -> 'SIEG!' usw.: Ergebnis-Titel in die richtige Schreibweise bringen (für Spielprotokoll/Statistik)."""
+    if not text:
+        return text
+    first = _norm(text).split(' ')[0] if _norm(text) else ''
+    for w in ('niederlage', 'sieg', 'unentschieden'):
+        for v in {w, *(x.split(' ')[0] for x in variants(w))}:                       # English 'VICTORY!' / 'DEFEAT' / 'DRAW' too
+            if len(v) >= 3 and (first == v or (len(first) == len(v) >= 4 and sum(x != y for x, y in zip(first, v)) <= 1)):
+                return w.upper() + ('!' if w == 'sieg' else '')
+    return text
+
+
+# ---- English client: every German word the navigator looks for also matches its English text (data/game/ui_strings.json, the game's
+# own DE/EN tables). Stems the code checks with startswith/in get hand-written equivalents (not single table entries).
+STEM_EN = {'ausw': ('select', 'choose', 'pick'), 'ausgew': ('selected', 'equipped'), 'freischalten': ('unlock',),
+           'verlassen': ('leave',), 'team verlassen': ('leave team', 'leave'), 'troph': ('troph',), 'wenigste': ('least',),
+           'wenigste trophaen': ('least trophies',), 'zufalligen': ('random',), 'brawler frei': ('unlocked',), 'trefferpunkte': ('health',),
+           'freies spiel': ('free play', 'friendly'), 'wiederverbinden': ('reconnect',), 'wieder verbinden': ('reconnect',),
+           'verbindung': ('connection',), 'verbinden': ('connect',), 'platz': ('rank', 'place'), 'unbekannt': ('unknown',)}
+_VARIANTS = None
+
+
+def _variants():
+    global _VARIANTS
+    if _VARIANTS is None:
+        out = {}
+        try:
+            import json
+            from pathlib import Path
+            d = json.loads((Path(__file__).resolve().parent.parent / 'data' / 'game' / 'ui_strings.json').read_text())
+            pairs = [(de, v.get('en') or []) for de, v in (d.get('bot_literals') or {}).items()]
+            pairs += [(de, en if isinstance(en, list) else [en]) for de, en in (d.get('de_to_en') or {}).items()]
+            for de, ens in pairs:
+                k = _norm(de)
+                if not k:
+                    continue
+                for en in ens:
+                    e = _norm(re.sub(r'<[^>]*>', '', str(en)))
+                    if e:
+                        out.setdefault(k, set()).add(e)
+        except (OSError, ValueError):
+            pass
+        for k, ens in STEM_EN.items():
+            out.setdefault(k, set()).update(ens)
+        _VARIANTS = out
+    return _VARIANTS
+
+
+def variants(word):
+    """German word as the navigator writes it -> {itself, English texts of the same button/label}."""
+    w = _norm(word)
+    return {w} | _variants().get(w, set())
+
+
+def has_stem(text_norm, stem, mode='start'):
+    """text_norm.startswith(stem) (mode 'start') or stem in text_norm (mode 'in'), for the German stem or one of its English words."""
+    return any(text_norm.startswith(v) if mode == 'start' else v in text_norm for v in variants(stem))
+
+
+def _similar1(a, b):
     return bool(a and b) and (a in b or b in a or difflib.SequenceMatcher(None, a, b).ratio() >= .8)
+
+
+def similar(a, b):
+    b = _norm(b)
+    return any(_similar1(v, b) for v in variants(a))
 
 
 # ---- Brawler-Auswahl: reine Hilfsfunktionen über Texterkennungs-Ergebnisse [(text, x, y, w, h)] ------------------------
@@ -86,7 +166,7 @@ def pick_card(texts, name):
     """Karte des Brawlers in der Liste: Name auf der Karte (rechts unten). Rückgabe (text, x, y, w, h, locked) oder None.
     locked = Karte steht in der Gruppe 'BRAWLER ZUM FREISCHALTEN' (nicht freigeschaltet, nicht wählbar)."""
     want = brawler_key(name)
-    lock_x = next((t[1] for t in texts if t[2] < .2 and 'freischalten' in _norm(t[0])), None)
+    lock_x = next((t[1] for t in texts if t[2] < .2 and has_stem(_norm(t[0]), 'freischalten', 'in')), None)
     best = None
     for t in texts:
         if not (.14 < t[2] < .93 and .08 < t[1] < .97) or t[4] > .06:
@@ -121,9 +201,9 @@ def detail_state(texts, name):
         body = ''.join(brawler_key(t[0]) for t in texts if t[1] < .45 and .45 < t[2] < .75)
         match = want in body
     return dict(title=title[0] if title else None, match=match,
-                select=any(w.startswith('ausw') and 'ausg' not in w for w in norm),
-                selected=any(w.startswith('ausgew') for w in norm),
-                locked=any('freischalten' in w for w in norm) and not any(w.startswith('ausw') for w in norm))
+                select=any(has_stem(w, 'ausw') and not has_stem(w, 'ausgew') for w in norm),
+                selected=any(has_stem(w, 'ausgew') for w in norm),
+                locked=any(has_stem(w, 'freischalten', 'in') for w in norm) and not any(has_stem(w, 'ausw') for w in norm))
 
 
 def parse_detail_stats(texts):
@@ -171,7 +251,7 @@ def parse_detail_stats(texts):
 def sort_label(texts):
     """Aktuelle Sortierung der Brawler-Liste (Text im Sortier-Knopf oben, normalisiert, z. B. 'wenigste trophaen'); None, wenn nicht lesbar."""
     for t in texts:
-        if t[2] < .08 and .33 < t[1] < .62 and 'troph' in _norm(t[0]):
+        if t[2] < .08 and .33 < t[1] < .62 and has_stem(_norm(t[0]), 'troph', 'in'):
             return _norm(t[0])
     return None
 
@@ -179,7 +259,7 @@ def sort_label(texts):
 def sort_option(texts, word):
     """Eintrag im geöffneten Sortier-Menü, dessen Text `word` enthält ('wenigste'); das Menü liegt in der Bildmitte unter dem Knopf."""
     for t in texts:
-        if .12 < t[2] < .9 and .3 < t[1] < .7 and word in _norm(t[0]):
+        if .12 < t[2] < .9 and .3 < t[1] < .7 and has_stem(_norm(t[0]), word, 'in'):
             return t
     return None
 
@@ -237,7 +317,7 @@ def find_continue(texts):
 
 def on_promo_page(texts):
     """Brawler-Bereich steht ganz links auf der Werbeseite ('Schalte einen zufälligen Brawler frei'), die Kartenliste liegt rechts davon."""
-    return any('zufalligen' in _norm(t[0]) or 'brawler frei' in _norm(t[0]) for t in texts)
+    return any(has_stem(_norm(t[0]), 'zufalligen', 'in') or has_stem(_norm(t[0]), 'brawler frei', 'in') for t in texts)
 
 
 def first_card_name(texts):
@@ -250,6 +330,20 @@ def first_card_name(texts):
         if best is None or t[1] < best[1]:
             best = (w, t[1])
     return best[0] if best else None
+
+
+def lobby_map(texts, mode=None):
+    """Map name in the lobby's mode panel (above SPIELEN: 'BRAWLBALL' / 'Volltrefferpark') -> map key of data/game/maps.json or None."""
+    import maploc
+    best = None
+    for t in texts:
+        if not (.40 < t[1] < .78 and t[2] > .80) or len(t[0].strip()) < 4:
+            continue
+        key = maploc.find_map(t[0], mode)
+        if key:
+            best = key
+            break
+    return best
 
 
 def frame_change(a, b):
@@ -436,7 +530,7 @@ class Navigator:
     def lobby_by_text(self):
         """Hauptmenü per Text erkennen (SPIELEN unten rechts + BRAWLER links), falls der Bildschirm-Klassifikator 'unknown' meldet."""
         ts = self.texts()
-        play = any(similar('spielen', t[0]) and _norm(t[0]) in ('spielen', 'play') and t[1] > .7 and t[2] > .75 for t in ts)
+        play = any(similar('spielen', t[0]) and _norm(t[0]) in ('spielen', 'play', 'battle') and t[1] > .7 and t[2] > .75 for t in ts)
         brawler = any(_norm(t[0]) == 'brawler' and t[1] < .2 and .3 < t[2] < .62 for t in ts)
         return play and brawler
 
@@ -679,7 +773,7 @@ class Navigator:
             return dict(ok=False, error='erste Karte ist gesperrt', brawler=name)
         stats = parse_detail_stats(self.texts())
         if state['select']:
-            sel = self.find('auswahlen') or next((t for t in self.texts() if _norm(t[0]).startswith('ausw')), None)
+            sel = self.find('auswahlen') or next((t for t in self.texts() if has_stem(_norm(t[0]), 'ausw')), None)
             if sel:
                 self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0, until=self._in_lobby)
         back = self.go_lobby()
@@ -773,7 +867,7 @@ class Navigator:
             self.go_lobby()
             return dict(ok=False, error=f'Brawler {name!r} ist nicht freigeschaltet')
         if state['select']:
-            sel = self.find('auswahlen') or next((t for t in self.texts() if _norm(t[0]).startswith('ausw')), None)
+            sel = self.find('auswahlen') or next((t for t in self.texts() if has_stem(_norm(t[0]), 'ausw')), None)
             if sel:
                 self.tap((sel[1] + sel[3] / 2, sel[2] + sel[4] / 2), 3.0, until=self._in_lobby)
         elif not state['selected']:
@@ -852,7 +946,7 @@ class Navigator:
     def end_screen(self, info=None):
         """VERLASSEN-Knopf, wenn gerade ein Ergebnisbild (Sieg/Niederlage/Platz n) zu sehen ist, sonst None."""
         texts = self.texts()
-        title = next((t[0] for t in texts if t[2] < .3 and t[1] < .6 and any(_norm(t[0]).startswith(w) for w in self.END_TITLES)), None)
+        title = next((t[0] for t in texts if t[2] < .3 and t[1] < .6 and _end_title(t[0], self.END_TITLES)), None)
         btn = next((t for t in texts if t[1] > .6 and t[2] > .78 and (similar('verlassen', t[0]) or similar('weiter', t[0]))), None)   # echte Spiele: WEITER
         if info is not None:
             info['title'] = title
@@ -865,7 +959,13 @@ class Navigator:
         """Knopf STATS drücken (nur wenn er auf dem Ergebnisbild wirklich zu sehen ist), Tabelle auslesen, als Spielprotokoll
         ablegen und die Ansicht wieder schließen. Ohne STATS-Knopf (z. B. Belohnungsseite nach einem normalen Spiel) passiert nichts."""
         import gamelog
-        btn = next((t for t in texts if 'stats' in t[0].lower() and t[2] < .15 and t[1] > .5), None)
+        find = lambda ts: next((t for t in ts if 'stats' in t[0].lower() and t[2] < .15 and t[1] > .5), None)
+        btn = find(texts)
+        for _ in range(3):                                   # Knopf blendet erst kurz nach dem Titel ein (live gesehen): kurz nachsehen
+            if btn:
+                break
+            time.sleep(.6)
+            btn = find(self.texts())
         if not btn:
             self._basic_log(title)
             return False
@@ -881,7 +981,7 @@ class Navigator:
             self._basic_log(title)
             return False
         img = self.app.last_small.copy() if self.app.last_small is not None else None
-        stats['title'] = stats.get('title') or title
+        stats['title'] = canon_title(stats.get('title') or title)
         self.tap(self.STATS_CLOSE, 1.2)                           # zurück zum Ergebnisbild (Verlassen ist dort wieder erreichbar)
         bot = getattr(self.app, 'bot', None)
         trace = bot.take_trace() if bot else []
@@ -892,7 +992,7 @@ class Navigator:
         print('Spielprotokoll:', path.name, flush=True)
         return True
 
-    def _basic_log(self, title):
+    def _basic_log(self, title, texts=None):
         """Protokoll ohne Tabelle (kein STATS-Knopf): nur Ergebnis, Bot-Einstellungen und Entscheidungsverlauf – und nur, wenn es einen Verlauf gibt."""
         import gamelog
         bot = getattr(self.app, 'bot', None)
@@ -900,7 +1000,7 @@ class Navigator:
         info = bot.finish_game(title) if bot and hasattr(bot, 'finish_game') else None
         if trace:
             cfg = bot.effective_cfg() if hasattr(bot, 'effective_cfg') else getattr(bot, 'cfg', None)
-            path = gamelog.write_game(dict(title=title, players=[]), self.app.last_small, cfg, trace,
+            path = gamelog.write_game(dict(title=title, players=[], texte=[t[:3] for t in texts or []]), self.app.last_small, cfg, trace,
                                       dict(ergebnis=title, kämpfe_bisher=getattr(bot, "matches", None), kampf=info))
             print('Spielprotokoll (ohne Tabelle):', path.name, flush=True)
 
@@ -912,9 +1012,13 @@ class Navigator:
         hit = self.end_screen(info)
         if not hit:
             return False
-        print('Ergebnis:', info.get('title'), flush=True)
+        title = canon_title(info.get('title'))
+        print('Ergebnis:', title, flush=True)
         try:
-            self.capture_stats(info.get('title'), texts)
+            if QUICK_EXIT:                                        # sofort WEITER (Wartezeit nach dem Spiel); Ergebnisbild + Texte kommen ins Protokoll
+                self._basic_log(title, texts)
+            else:
+                self.capture_stats(title, texts)
         except Exception as exc:                                  # Protokoll ist nur eine Zugabe: nie das Verlassen verhindern
             print(f'Statistik-Protokoll fehlgeschlagen: {type(exc).__name__}: {exc}', flush=True)
         for k in range(4):                                        # VERLASSEN tippen, bis das Ergebnisbild weg ist

@@ -21,7 +21,7 @@ class _Handler(socketserver.StreamRequestHandler):
                 out = self.server.app_handler(json.loads(line))
             except Exception as exc:                                  # Fehler an den Aufrufer, nie die App beenden
                 out = {'ok': False, 'error': f'{type(exc).__name__}: {exc}'}
-            self.wfile.write((json.dumps(out) + '\n').encode())
+            self.wfile.write((json.dumps(out, default=_plain) + '\n').encode())
 
 
 class ControlServer(socketserver.ThreadingTCPServer):
@@ -36,6 +36,18 @@ class ControlServer(socketserver.ThreadingTCPServer):
         threading.Thread(target=self.serve_forever, daemon=True).start()
         return self
 
+
+
+def _plain(o):
+    """numpy numbers / arrays and other odd values in snapshots -> plain JSON (the detector's numbers are float32)."""
+    if hasattr(o, 'item') and callable(o.item):
+        try:
+            return o.item()
+        except (ValueError, TypeError):
+            pass
+    if hasattr(o, 'tolist'):
+        return o.tolist()
+    return str(o)
 
 def send(msg, timeout=120.0):
     with socket.create_connection((HOST, PORT), timeout=5) as s:

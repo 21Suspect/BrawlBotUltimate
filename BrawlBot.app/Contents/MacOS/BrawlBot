@@ -1,4 +1,6 @@
 #!/bin/zsh
-cd /Users/fabian/Downloads/Coding/BrawlBotUltimate/src
+# Startet den Viewer aus dem Ordner, in dem BrawlBot.app liegt (kein fester Pfad).
+ROOT="${0:A:h:h:h:h}"
+cd "$ROOT/src"
 mkdir -p ../logs
-exec arch -arm64 /Users/fabian/Downloads/Coding/BrawlBotUltimate/.venv/bin/python viewer.py >> ../logs/app.log 2>&1
+exec arch -arm64 "$ROOT/.venv/bin/python" viewer.py >> ../logs/app.log 2>&1

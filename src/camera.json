@@ -1,0 +1,24 @@
+{
+ "note": "Homography ground (tiles, relative to the ground point under the screen centre; x right, y down) -> screen pixels of the 1448x664 frame. Fitted by ECC alignment of detected walls with the Volltrefferpark grid (data/game/brawl_ball.json) on 30 live frames (Nov 19 2026). Brawl Stars camera orientation is fixed, so this holds for every frame; only the camera position changes.",
+ "frame": [
+  1448,
+  664
+ ],
+ "H": [
+  [
+   47.30408882869075,
+   -6.761144897163991,
+   723.9999907912188
+  ],
+  [
+   0.6188586083604681,
+   34.3351338086798,
+   331.99999905392184
+  ],
+  [
+   0.0013213653590298437,
+   -0.009142045626585618,
+   1.0
+  ]
+ ]
+}

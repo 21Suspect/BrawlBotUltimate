@@ -15,8 +15,10 @@ def fig(x, y, r=.015):
 
 
 def at(me, dx_tiles, dy_tiles, r=.015):
-    """Figur dx/dy Kacheln (Bodenmaß) vom Spieler entfernt."""
-    return fig(me['x'] + dx_tiles * TW, me['y'] + dy_tiles * TW * VY * FY, r)
+    """Figur dx/dy Kacheln (Bodenmaß) vom Spieler entfernt (Kameramodell, wie strategy.tile_vec)."""
+    import camera
+    x, y = camera.offset(me, dx_tiles, dy_tiles)
+    return fig(x, y, r)
 
 
 def ball_at(me, dx_tiles, dy_tiles):

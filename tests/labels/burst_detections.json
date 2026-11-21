@@ -1,0 +1,1136 @@
+{
+"note": "Hand-checked raw detections of tracker.detect on logs/burst frames (Phase 0). label: player | spawn (summoned object with HP bar, no name) | fp (not a figure).",
+"items": [
+{
+"file": "logs/burst/b1/0000_000000.jpg",
+"kind": "mates",
+"bar_x": 0.5756,
+"bar_y": 0.3953,
+"x": 0.5756,
+"y": 0.5086,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0017_000281.jpg",
+"kind": "mates",
+"bar_x": 0.5601,
+"bar_y": 0.3923,
+"x": 0.5601,
+"y": 0.5076,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0034_000571.jpg",
+"kind": "mates",
+"bar_x": 0.4399,
+"bar_y": 0.3148,
+"x": 0.4399,
+"y": 0.4221,
+"label": "spawn",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0034_000571.jpg",
+"kind": "mates",
+"bar_x": 0.5463,
+"bar_y": 0.4081,
+"x": 0.5463,
+"y": 0.5234,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0051_000850.jpg",
+"kind": "mates",
+"bar_x": 0.4572,
+"bar_y": 0.2605,
+"x": 0.4572,
+"y": 0.3642,
+"label": "spawn",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0051_000850.jpg",
+"kind": "mates",
+"bar_x": 0.5311,
+"bar_y": 0.4157,
+"x": 0.5311,
+"y": 0.531,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0068_001132.jpg",
+"kind": "mates",
+"bar_x": 0.4731,
+"bar_y": 0.2259,
+"x": 0.4731,
+"y": 0.3452,
+"label": "spawn",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0068_001132.jpg",
+"kind": "mates",
+"bar_x": 0.518,
+"bar_y": 0.4586,
+"x": 0.518,
+"y": 0.5739,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0085_001414.jpg",
+"kind": "mates",
+"bar_x": 0.511,
+"bar_y": 0.494,
+"x": 0.511,
+"y": 0.6093,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0102_001701.jpg",
+"kind": "mates",
+"bar_x": 0.5262,
+"bar_y": 0.5015,
+"x": 0.5262,
+"y": 0.6208,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0119_001975.jpg",
+"kind": "mates",
+"bar_x": 0.5041,
+"bar_y": 0.2523,
+"x": 0.5041,
+"y": 0.3715,
+"label": "spawn",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b1/0119_001975.jpg",
+"kind": "mates",
+"bar_x": 0.5152,
+"bar_y": 0.5768,
+"x": 0.5152,
+"y": 0.6961,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0000_000000.jpg",
+"kind": "enemies",
+"bar_x": 0.481,
+"bar_y": 0.1988,
+"x": 0.481,
+"y": 0.3042,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0000_000000.jpg",
+"kind": "enemies",
+"bar_x": 0.5359,
+"bar_y": 0.1747,
+"x": 0.5359,
+"y": 0.286,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0017_000276.jpg",
+"kind": "enemies",
+"bar_x": 0.5021,
+"bar_y": 0.1702,
+"x": 0.5021,
+"y": 0.2775,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0017_000276.jpg",
+"kind": "enemies",
+"bar_x": 0.547,
+"bar_y": 0.1611,
+"x": 0.547,
+"y": 0.2648,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0034_000566.jpg",
+"kind": "enemies",
+"bar_x": 0.5235,
+"bar_y": 0.1453,
+"x": 0.5235,
+"y": 0.2567,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0034_000566.jpg",
+"kind": "enemies",
+"bar_x": 0.5677,
+"bar_y": 0.1393,
+"x": 0.5677,
+"y": 0.2429,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0051_000879.jpg",
+"kind": "enemies",
+"bar_x": 0.5466,
+"bar_y": 0.119,
+"x": 0.5466,
+"y": 0.2283,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0051_000879.jpg",
+"kind": "enemies",
+"bar_x": 0.5905,
+"bar_y": 0.122,
+"x": 0.5905,
+"y": 0.2256,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0068_001177.jpg",
+"kind": "enemies",
+"bar_x": 0.5677,
+"bar_y": 0.116,
+"x": 0.5677,
+"y": 0.2233,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b2/0085_001469.jpg",
+"kind": "enemies",
+"bar_x": 0.587,
+"bar_y": 0.0934,
+"x": 0.587,
+"y": 0.197,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0000_000000.jpg",
+"kind": "mates",
+"bar_x": 0.4672,
+"bar_y": 0.7116,
+"x": 0.4672,
+"y": 0.8329,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0017_000280.jpg",
+"kind": "enemies",
+"bar_x": 0.5442,
+"bar_y": 0.0188,
+"x": 0.5442,
+"y": 0.1225,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0017_000280.jpg",
+"kind": "mates",
+"bar_x": 0.4706,
+"bar_y": 0.7101,
+"x": 0.4706,
+"y": 0.8314,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0034_000564.jpg",
+"kind": "mates",
+"bar_x": 0.4744,
+"bar_y": 0.7101,
+"x": 0.4744,
+"y": 0.8294,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0051_000846.jpg",
+"kind": "enemies",
+"bar_x": 0.5352,
+"bar_y": 0.1295,
+"x": 0.5352,
+"y": 0.2408,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0051_000846.jpg",
+"kind": "mates",
+"bar_x": 0.4831,
+"bar_y": 0.692,
+"x": 0.4831,
+"y": 0.8133,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0068_001130.jpg",
+"kind": "enemies",
+"bar_x": 0.5345,
+"bar_y": 0.1642,
+"x": 0.5345,
+"y": 0.2678,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0068_001130.jpg",
+"kind": "mates",
+"bar_x": 0.4997,
+"bar_y": 0.6514,
+"x": 0.4997,
+"y": 0.7766,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0085_001410.jpg",
+"kind": "enemies",
+"bar_x": 0.5342,
+"bar_y": 0.18,
+"x": 0.5342,
+"y": 0.2853,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0102_001721.jpg",
+"kind": "enemies",
+"bar_x": 0.5397,
+"bar_y": 0.1679,
+"x": 0.5397,
+"y": 0.2733,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0119_002020.jpg",
+"kind": "enemies",
+"bar_x": 0.5594,
+"bar_y": 0.1581,
+"x": 0.5594,
+"y": 0.2655,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0119_002020.jpg",
+"kind": "mates",
+"bar_x": 0.4672,
+"bar_y": 0.3584,
+"x": 0.4672,
+"y": 0.4877,
+"label": "spawn",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/b3/0119_002020.jpg",
+"kind": "mates",
+"bar_x": 0.5266,
+"bar_y": 0.3584,
+"x": 0.5266,
+"y": 0.4717,
+"label": "spawn",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d1/0200_003820.jpg",
+"kind": "enemies",
+"bar_x": 0.5204,
+"bar_y": 0.2718,
+"x": 0.5204,
+"y": 0.3755,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d1/0200_003820.jpg",
+"kind": "mates",
+"bar_x": 0.2928,
+"bar_y": 0.8366,
+"x": 0.2928,
+"y": 0.9402,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d1/0250_004805.jpg",
+"kind": "enemies",
+"bar_x": 0.4782,
+"bar_y": 0.4541,
+"x": 0.4782,
+"y": 0.5577,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d1/0250_004805.jpg",
+"kind": "mates",
+"bar_x": 0.3149,
+"bar_y": 0.7236,
+"x": 0.3149,
+"y": 0.8509,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d1/0300_005790.jpg",
+"kind": "mates",
+"bar_x": 0.3823,
+"bar_y": 0.6145,
+"x": 0.3823,
+"y": 0.7317,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d2/0100_003600.jpg",
+"kind": "mates",
+"bar_x": 0.5262,
+"bar_y": 0.0264,
+"x": 0.5262,
+"y": 0.13,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d2/0150_004578.jpg",
+"kind": "mates",
+"bar_x": 0.5169,
+"bar_y": 0.3878,
+"x": 0.5169,
+"y": 0.5011,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d2/0200_005566.jpg",
+"kind": "mates",
+"bar_x": 0.5946,
+"bar_y": 0.3208,
+"x": 0.5946,
+"y": 0.4321,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d2/0250_006546.jpg",
+"kind": "mates",
+"bar_x": 0.6253,
+"bar_y": 0.1679,
+"x": 0.6253,
+"y": 0.2773,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d2/0300_007542.jpg",
+"kind": "mates",
+"bar_x": 0.6861,
+"bar_y": 0.058,
+"x": 0.6861,
+"y": 0.1633,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d3/0350_006794.jpg",
+"kind": "mates",
+"bar_x": 0.423,
+"bar_y": 0.3276,
+"x": 0.423,
+"y": 0.4448,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d4/0250_004827.jpg",
+"kind": "enemies",
+"bar_x": 0.5597,
+"bar_y": 0.1355,
+"x": 0.5597,
+"y": 0.2392,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d4/0300_005805.jpg",
+"kind": "mates",
+"bar_x": 0.5729,
+"bar_y": 0.5399,
+"x": 0.5729,
+"y": 0.6572,
+"label": "spawn",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d4/0350_006694.jpg",
+"kind": "enemies",
+"bar_x": 0.6381,
+"bar_y": 0.3607,
+"x": 0.6381,
+"y": 0.476,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d5/0050_000983.jpg",
+"kind": "mates",
+"bar_x": 0.5421,
+"bar_y": 0.6438,
+"x": 0.5421,
+"y": 0.7631,
+"label": "fp",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d5/0100_001965.jpg",
+"kind": "enemies",
+"bar_x": 0.4503,
+"bar_y": 0.2154,
+"x": 0.4503,
+"y": 0.3227,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d5/0100_001965.jpg",
+"kind": "enemies",
+"bar_x": 0.5021,
+"bar_y": 0.1355,
+"x": 0.5021,
+"y": 0.2429,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/d5/0100_001965.jpg",
+"kind": "enemies",
+"bar_x": 0.7096,
+"bar_y": 0.0708,
+"x": 0.7096,
+"y": 0.1841,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e2/0050_002206.jpg",
+"kind": "enemies",
+"bar_x": 0.1395,
+"bar_y": 0.4398,
+"x": 0.1395,
+"y": 0.559,
+"label": "fp",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e2/0300_014082.jpg",
+"kind": "enemies",
+"bar_x": 0.4572,
+"bar_y": 0.2545,
+"x": 0.4572,
+"y": 0.3738,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e2/0300_014082.jpg",
+"kind": "enemies",
+"bar_x": 0.5097,
+"bar_y": 0.256,
+"x": 0.5097,
+"y": 0.3753,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e2/0300_014082.jpg",
+"kind": "enemies",
+"bar_x": 0.557,
+"bar_y": 0.2568,
+"x": 0.557,
+"y": 0.3604,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e2/0300_014082.jpg",
+"kind": "mates",
+"bar_x": 0.5035,
+"bar_y": 0.8539,
+"x": 0.5035,
+"y": 0.9613,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e2/0300_014082.jpg",
+"kind": "mates",
+"bar_x": 0.5622,
+"bar_y": 0.8396,
+"x": 0.5622,
+"y": 0.947,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e2/0350_015278.jpg",
+"kind": "mates",
+"bar_x": 0.5062,
+"bar_y": 0.5113,
+"x": 0.5062,
+"y": 0.6306,
+"label": "fp",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e3/0000_000000.jpg",
+"kind": "enemies",
+"bar_x": 0.6167,
+"bar_y": 0.2161,
+"x": 0.6167,
+"y": 0.3197,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e3/0050_000918.jpg",
+"kind": "enemies",
+"bar_x": 0.6019,
+"bar_y": 0.1845,
+"x": 0.6019,
+"y": 0.2898,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e3/0050_000918.jpg",
+"kind": "mates",
+"bar_x": 0.5349,
+"bar_y": 0.3524,
+"x": 0.5349,
+"y": 0.4856,
+"label": "spawn",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e3/0100_001912.jpg",
+"kind": "mates",
+"bar_x": 0.1592,
+"bar_y": 0.8991,
+"x": 0.1592,
+"y": 1.0027,
+"label": "fp",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e3/0250_004872.jpg",
+"kind": "enemies",
+"bar_x": 0.72,
+"bar_y": 0.0346,
+"x": 0.72,
+"y": 0.17,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e3/0300_005844.jpg",
+"kind": "enemies",
+"bar_x": 0.4244,
+"bar_y": 0.1815,
+"x": 0.4244,
+"y": 0.2851,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/e3/0350_006740.jpg",
+"kind": "enemies",
+"bar_x": 0.558,
+"bar_y": 0.2839,
+"x": 0.558,
+"y": 0.3875,
+"label": "player",
+"size": [
+664,
+1448
+]
+},
+{
+"file": "logs/burst/glitch1/0010_000164.jpg",
+"kind": "mates",
+"bar_x": 0.5668,
+"bar_y": 0.3919,
+"x": 0.5668,
+"y": 0.5062,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch1/0028_000461.jpg",
+"kind": "mates",
+"bar_x": 0.4325,
+"bar_y": 0.3291,
+"x": 0.4325,
+"y": 0.4374,
+"label": "spawn",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch1/0071_001179.jpg",
+"kind": "mates",
+"bar_x": 0.4753,
+"bar_y": 0.2165,
+"x": 0.4753,
+"y": 0.3368,
+"label": "spawn",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch1/0071_001179.jpg",
+"kind": "mates",
+"bar_x": 0.5143,
+"bar_y": 0.4661,
+"x": 0.5143,
+"y": 0.5864,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch1/0083_001378.jpg",
+"kind": "mates",
+"bar_x": 0.4748,
+"bar_y": 0.198,
+"x": 0.4748,
+"y": 0.3017,
+"label": "spawn",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch2/0006_000094.jpg",
+"kind": "enemies",
+"bar_x": 0.4888,
+"bar_y": 0.1879,
+"x": 0.4888,
+"y": 0.2922,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch2/0006_000094.jpg",
+"kind": "enemies",
+"bar_x": 0.5361,
+"bar_y": 0.1788,
+"x": 0.5361,
+"y": 0.2872,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch2/0021_000338.jpg",
+"kind": "enemies",
+"bar_x": 0.5523,
+"bar_y": 0.1521,
+"x": 0.5523,
+"y": 0.2557,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch2/0035_000582.jpg",
+"kind": "enemies",
+"bar_x": 0.5238,
+"bar_y": 0.1427,
+"x": 0.5238,
+"y": 0.2481,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch2/0035_000582.jpg",
+"kind": "enemies",
+"bar_x": 0.5687,
+"bar_y": 0.1382,
+"x": 0.5687,
+"y": 0.2435,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch2/0081_001400.jpg",
+"kind": "enemies",
+"bar_x": 0.5832,
+"bar_y": 0.1032,
+"x": 0.5832,
+"y": 0.2125,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch3/0001_000014.jpg",
+"kind": "mates",
+"bar_x": 0.4672,
+"bar_y": 0.7075,
+"x": 0.4672,
+"y": 0.8287,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch3/0028_000465.jpg",
+"kind": "enemies",
+"bar_x": 0.5454,
+"bar_y": 0.0531,
+"x": 0.5454,
+"y": 0.1567,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch3/0028_000465.jpg",
+"kind": "mates",
+"bar_x": 0.4732,
+"bar_y": 0.7108,
+"x": 0.4732,
+"y": 0.8311,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch3/0043_000711.jpg",
+"kind": "mates",
+"bar_x": 0.4788,
+"bar_y": 0.6988,
+"x": 0.4788,
+"y": 0.8211,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch3/0070_001159.jpg",
+"kind": "enemies",
+"bar_x": 0.5345,
+"bar_y": 0.1664,
+"x": 0.5345,
+"y": 0.27,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch3/0070_001159.jpg",
+"kind": "mates",
+"bar_x": 0.5012,
+"bar_y": 0.6457,
+"x": 0.5012,
+"y": 0.766,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch3/0079_001311.jpg",
+"kind": "enemies",
+"bar_x": 0.5345,
+"bar_y": 0.1796,
+"x": 0.5345,
+"y": 0.285,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch3/0085_001410.jpg",
+"kind": "enemies",
+"bar_x": 0.5345,
+"bar_y": 0.1792,
+"x": 0.5345,
+"y": 0.2846,
+"label": "player",
+"size": [
+1328,
+2896
+]
+},
+{
+"file": "logs/burst/glitch3/0092_001532.jpg",
+"kind": "enemies",
+"bar_x": 0.5344,
+"bar_y": 0.1788,
+"x": 0.5344,
+"y": 0.2852,
+"label": "player",
+"size": [
+1328,
+2896
+]
+}
+]
+}

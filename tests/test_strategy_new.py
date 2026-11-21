@@ -124,20 +124,23 @@ class Escape(unittest.TestCase):
 
 
 class TurnLimit(unittest.TestCase):
-    def test_direction_changes_gradually_in_non_urgent_modes(self):
+    def test_same_action_turns_immediately(self):
+        """Live gesehen: freier Ball hinter dem Spieler -> sofort umdrehen (früher ~0,7 s Drehlimit; die Ball-Verfolgung springt nicht mehr)."""
         st = strategy.Strategy()
         d = st.decide(tracks(ME, ball=ball_at(ME, 0, -6)), None, dict(brawler='bull'), 100.0, 80.0)       # Ball oben -> laufe nach oben
         self.assertEqual(d['why'], 'ball holen')
-        angs = []
-        for i in range(1, 8):                                                                             # Ball springt nach unten
-            d = st.decide(tracks(ME, ball=ball_at(ME, 0, 6)), None, dict(brawler='bull'), 100.0 + .07 * i, 80.0)
-            angs.append(math.atan2(d['move'][1], d['move'][0]))
-        steps = [abs(math.remainder(b - a, math.tau)) for a, b in zip(angs, angs[1:])]
-        self.assertTrue(all(x <= strategy.TURN_RATE * .07 + 1e-6 for x in steps), steps)
-        self.assertLess(abs(math.remainder(angs[0] + math.pi / 2, math.tau)), math.radians(30))          # erster Schritt noch fast nach oben
-        for i in range(8, 30):
-            d = st.decide(tracks(ME, ball=ball_at(ME, 0, 6)), None, dict(brawler='bull'), 100.0 + .07 * i, 80.0)
-        self.assertGreater(d['move'][1], 0)                                                               # am Ende wirklich nach unten
+        d = st.decide(tracks(ME, ball=ball_at(ME, 0, 6)), None, dict(brawler='bull'), 100.07, 80.0)       # Ball jetzt unten
+        self.assertEqual(d['why'], 'ball holen')
+        self.assertGreater(d['move'][1], 0)                                                               # sofort nach unten
+
+    def test_action_switch_turns_gradually(self):
+        """Wechsel zwischen Aktionen (Ball holen -> suchen) wird weiter gedämpft: kein Hin und Her."""
+        st = strategy.Strategy()
+        st.decide(tracks(ME, ball=ball_at(ME, 0, -6)), None, dict(brawler='bull'), 100.0, 80.0)
+        a0 = -math.pi / 2
+        d = st.decide(tracks(ME), None, dict(brawler='bull'), 100.07, 80.0)                               # Ball weg -> andere Aktion
+        a1 = math.atan2(d['move'][1], d['move'][0])
+        self.assertLessEqual(abs(math.remainder(a1 - a0, math.tau)), strategy.TURN_RATE * .07 + 1e-6)
 
     def test_flee_is_not_limited(self):
         st = strategy.Strategy()

@@ -3,7 +3,7 @@
 Run:  .venv/bin/python viewer.py            (window)
       .venv/bin/python viewer.py --selftest (10 s, saves selftest.png, prints stats, exits)
 """
-import collections, ctypes, json, math, sys, threading, time
+import collections, ctypes, json, math, sys, threading, time, traceback
 from ctypes import c_void_p
 from pathlib import Path
 
@@ -16,7 +16,12 @@ from Foundation import (NSActivityUserInitiatedAllowingIdleSystemSleep, NSMakePo
                         NSProcessInfo, NSTimer)
 
 from iphone_stream import PhoneStream, cf, cv
-from tracker import Tracker, figures
+from tracker import figures
+import perception
+import overlay
+import gamedata
+import planner as planner_mod
+import hardcases
 import scene
 import motion
 import ranges
@@ -106,22 +111,37 @@ class Delegate(NSObject):
         self.overlay.setMasksToBounds_(True)
         self.view.layer().addSublayer_(self.overlay)
         self.tracks = None                             # Spieler/Team/Gegner aus den Balkenfarben (tracker.py), nur im Kampf
-        self.tracker = Tracker()
+        self.tracks_event = threading.Event()          # wird nach jeder Auswertung gesetzt: der Bot entscheidet sofort mit dem neuen Bild
         self.track_ms = 0.0
-        self.ball_last, self.ball_t, self.ball_cur = None, 0.0, None
+        self.ball_cur = None
         self.ov_pending = False
-        self.job_slot, self.chars_slot, self.terrain_slot, self.path_slot = Slot(), Slot(), Slot(), Slot()
+        self.job_slot, self.chars_slot, self.path_slot = Slot(), Slot(), Slot()
         self.paths_last = None
-        self.hp_hist, self.hp_t = collections.deque(maxlen=5), 0.0
         try:
             self.screen_clf = screens.ScreenClassifier()
         except Exception as exc:                                   # ohne Referenzen läuft alles andere weiter
             self.screen_clf = None
             print(f'Bildschirm-Erkennung nicht geladen: {exc}', flush=True)
+        # Wahrnehmung in EINEM Schritt je Bild (perception.py): Eigenbewegung, Figuren in Weltkoordinaten, Gelände, Büsche, Ball, Leben
+        det = None
+        if self.settings.get('vision', 'model') != 'classic':
+            try:                                       # YOLO26 on the Neural Engine (models/brawl_det.mlpackage), classic evidence on top
+                import detector
+                det = detector.Detector()
+                print('Erkennungsmodell geladen (Neural Engine)', flush=True)
+            except Exception as exc:
+                print(f'Erkennungsmodell nicht geladen, klassische Erkennung: {exc}', flush=True)
+        self.perception = perception.Perception(self.screen_clf, detector=det)
+        self.hardcases = hardcases.HardCases()          # unsichere Stellen -> logs/dataset/<Datum>/ (Bild + Daten) für Markierung/Training
+        self.trainset = hardcases.TrainSet()            # alle 0,4 s im Kampf: Bild + Auto-Markierung -> logs/trainset/<Datum>/ (Erkennungsmodell)
+        self.tracker = self.perception.tracker
+        self.motion = self.perception.motion           # Eigenbewegung aus dem Bild (Festhängen erkennen, Tempo messen)
+        self.terrain_mem = self.perception.terrain_mem
         self.last_small = None
-        self.screen_key, self.screen_votes = None, collections.deque(maxlen=6)   # je Stufe: nur das neueste Bild
+        self.last_t = None                             # Aufnahmezeit des zuletzt ausgewerteten Bildes
+        self.screen_key = None
         self.an_hz, self.an_n, self.an_t0, self.draw_ms = 0.0, 0, time.perf_counter(), 0.0
-        for loop in (self.analysis_loop, self.chars_loop, self.terrain_loop, self.path_loop):
+        for loop in (self.analysis_loop, self.chars_loop, self.path_loop):
             threading.Thread(target=loop, daemon=True).start()
         try:
             self.navigator = navigator.Navigator(self)
@@ -145,8 +165,6 @@ class Delegate(NSObject):
             self.control = control.ControlServer(self.handle_control).start()
         except OSError as exc:
             print(f'Steuerport belegt: {exc}', flush=True)
-        self.terrain_mem = scene.TerrainMemory()      # Kartenart per Abstimmung, bleibt im Kampf stabil
-        self.motion = motion.MotionEstimator()         # Eigenbewegung aus dem Bild (Festhängen erkennen, Tempo messen)
         self.score = (None, None)                      # Spielstand (eigene, gegnerische Tore), vom Bot-Wächter gelesen
         self.terrain, self.safety_v = None, None   # Mauern/Tonnen (scene.py), Zähler, geglätteter Sicherheitsfaktor
         self.show_overlay = self.settings.get('overlay', self.settings.get('decision_overlay', True))
@@ -267,7 +285,7 @@ class Delegate(NSObject):
             cv.CVPixelBufferUnlockBaseAddress(buf, 1)
         return np.ascontiguousarray(np.rot90(small, (self.view_turns or 0) % 4 if turns is None else turns))
 
-    def update_tracks(self, buf, w, h):
+    def update_tracks(self, buf, w, h, t_cap=None):
         """Bild an den Analyse-Thread geben (tracker.py + scene.py, ohne KI). Der Haupt-Thread rechnet nichts."""
         if not self.show_overlay:
             if self.tracks is not None:
@@ -277,13 +295,13 @@ class Delegate(NSObject):
         if not self.tracker.battle and self.shown % 9 != 0:       # im Menü nur ab und zu nach dem eigenen Namen suchen
             return
         cf.CFRetain(buf)                                          # der Thread gibt den Puffer wieder frei
-        old = self.job_slot.put((buf, w, h, (self.view_turns or 0) % 4))
+        old = self.job_slot.put((buf, w, h, (self.view_turns or 0) % 4, t_cap if t_cap is not None else time.monotonic()))
         if old:
             cf.CFRelease(old[0])                                  # veraltet, nie bearbeitet
 
     def analysis_loop(self):                                      # Stufe 1: Bild verkleinern und an beide Auswerter geben
         while True:
-            buf, w, h, turns = self.job_slot.get()
+            buf, w, h, turns, t_cap = self.job_slot.get()
             try:
                 small = self.upright_small(buf, w, h, turns=turns)
             except Exception as exc:
@@ -292,46 +310,16 @@ class Delegate(NSObject):
             finally:
                 cf.CFRelease(buf)
             self.last_small = small                                # für Steuerbefehl 'shot'
-            self.chars_slot.put(small)
-            self.terrain_slot.put(small)
+            self.chars_slot.put((small, t_cap))
 
-    def chars_loop(self):                                         # Stufe 2a: Spieler, Team, Gegner, Abstände, Sicherheit
+    def chars_loop(self):                                         # Stufe 2: alles aus einem Bild (perception.py)
         while True:
-            small = self.chars_slot.get()
+            small, t_cap = self.chars_slot.get()
             try:
-                self.run_analysis(small)
+                self.run_analysis(small, t_cap)
             except Exception as exc:
                 print(f'Analyse fehlgeschlagen: {exc}', flush=True)
-
-    def terrain_loop(self):                                       # Stufe 2b (parallel): Mauern, Tonnen, Ball
-        import cv2
-        while True:
-            small = self.terrain_slot.get()
-            if not self.tracker.battle:
-                self.terrain, self.ball_cur = None, None
-                self.terrain_mem.reset()
-                self.motion.reset()
-                continue
-            try:
-                hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
-                dx, dy, _resp = self.motion.update(small)          # Eigenbewegung (Hintergrundverschiebung) mitzählen
-                self.terrain = self.terrain_mem.update(small, hsv, shift=(dx, dy), occ=scene.occlusion_boxes(self.tracks))   # verdeckte Mauern aus dem vorigen Bild ergänzen
-                self.motion_t = time.monotonic()
-                nowb = time.monotonic()
-                prev = (self.ball_last['x'], self.ball_last['y']) if self.ball_last and nowb - self.ball_t < 1.0 else None
-                ball = scene.find_ball(small, hsv, prev, flipper=(self.terrain or {}).get('map') == 'flipper')
-                if ball and self.ball_last and nowb - self.ball_t < .5:     # Ball glätten
-                    for k in ('x', 'y', 'r'):
-                        ball[k] = .6 * ball[k] + .4 * self.ball_last[k]
-                if ball:
-                    self.ball_last, self.ball_t = ball, nowb
-                elif self.ball_last and nowb - self.ball_t < .3:             # kurzer Aussetzer (verdeckt): letzte Position halten
-                    ball = self.ball_last
-                self.ball_cur = ball
-            except Exception as exc:
-                print(f'Gelände fehlgeschlagen: {exc}', flush=True)
-                continue
-            self.request_redraw()
+                traceback.print_exc(file=sys.stdout)
 
     def path_loop(self):                                          # Stufe 3: A*-Wege um Mauern/Tonnen (eigener Thread, nur das Neueste)
         while True:
@@ -356,8 +344,37 @@ class Delegate(NSObject):
             out[kind] = lst
         return out
 
+    def live_snapshot(self):
+        tr = self.tracks or {}
+        figs = lambda lst: [hardcases._fig(f) for f in lst or []]
+        bt, tk = self.perception.ball, self.perception.tracker
+        d = getattr(self.bot, 'dbg', None) or {}
+        dec = {k: d.get(k) for k in ('why', 'move', 'shoot', 'carry', 'passing', 'near_d', 'ctx', 'aim_p', 'aim_thr')} if d else None
+        return dict(ok=True, t=time.monotonic(), frame_t=self.last_t, screen=self.screen_key, battle=self.tracks is not None,
+                    me=tr.get('me') and hardcases._fig(tr['me']), mates=figs(tr.get('mates')), enemies=figs(tr.get('enemies')),
+                    spawns=figs((tr.get('spawns') or {}).get('mates')), ball=tr.get('ball') and hardcases._fig(tr['ball']),
+                    ball_look=bt.look and [round(v, 1) for v in bt.look], ball_look_n=bt.look_n, ball_switches=bt.switches,
+                    ball_cands=getattr(bt, 'last_cands', None), hp=tr.get('hp'), safety=self.safety_v, cam=tr.get('cam'),
+                    map=(self.terrain or {}).get('map'), dropped=dict(tk.dropped), analysis_hz=round(self.an_hz, 1), analysis_ms=round(self.track_ms, 1),
+                    nav_busy=self.navigator.lock.locked(),               # Navigation läuft (Brawler-Suche, Modus …): jetzt nicht neu starten
+                    bot=dict(on=self.bot.on, status=self.bot.status, decision=dec, presses=dict(self.bot.game.get('presses') or {}),
+                             stuck=self.bot.game.get('stuck'), deaths=self.bot.game.get('deaths'), score=list(self.bot.score),
+                             planner=self.bot.cfg.get('planner'), brawler=self.bot.effective_cfg().get('brawler'), game_id=self.bot.game.get('id'),
+                             aim=(self.bot.strat.aim_stats() if hasattr(self.bot.strat, 'aim_stats') else None),
+                             aim_p=(d.get('aim_p') if d else None)),
+                    maploc=(tr.get('map') or {}).get('key') if isinstance(tr.get('map'), dict) else None,
+                    me_hint_age=(None if getattr(self.perception, 'me_hint_t', None) is None else round(time.monotonic() - self.perception.me_hint_t, 1)),
+                    hardcases=dict(saved=self.hardcases.n, counts=self.hardcases.counts), trainset=self.trainset.n,
+                    stream=dict(message=getattr(self.stream, 'message', None), transport=getattr(self.stream, 'transport', None),
+                                udid=self.stream.udid() if hasattr(self.stream, 'udid') else None))
+
     def handle_control(self, msg):                                 # Steuerbefehle (control.py), läuft im Server-Thread
         cmd = msg.get('cmd')
+        if cmd == 'reload_refs':                                      # neue Bildschirm-Referenzen (tools/add_screen_ref.py) ohne Neustart laden
+            self.screen_clf = self.perception.screen_clf = screens.ScreenClassifier()
+            return dict(ok=True, refs=len(self.screen_clf.y))
+        if cmd == 'live':                                             # Live-Daten für tools/live.py: alles, was Wahrnehmung und Bot gerade denken
+            return self.live_snapshot()
         if cmd == 'state':
             return dict(ok=True, screen=self.screen_key, name=screens.NAMES.get(self.screen_key, self.screen_key),
                         battle=self.tracks is not None, orientation=self.stream.orientation,
@@ -476,27 +493,11 @@ class Delegate(NSObject):
             self.ov_pending = True
             self.performSelectorOnMainThread_withObject_waitUntilDone_('overlayArrived:', None, False)
 
-    def read_hp(self, hsv, me, w, h):                              # Leben des Spielers 0..1: Median über 5 Bilder, kurze Lücken überbrücken
-        now = time.monotonic()
-        raw = scene.me_hp(hsv, me, w, h) if me else None
-        if raw is not None:
-            self.hp_hist.append(raw)
-            self.hp_t = now
-        elif not me:
-            self.hp_hist.clear()
-        if self.hp_hist and now - self.hp_t < 1.0:
-            return float(sorted(self.hp_hist)[len(self.hp_hist) // 2])
-        return None
-
-    def classify_screen(self, small, res):                         # welcher Bildschirm? Nachbar-Vergleich; kann einen falschen Kampf-Treffer des Trackers aufheben
+    def classify_screen(self, small, res):                         # welcher Bildschirm? (Abstimmung in perception.screen_gate)
         if self.screen_clf is None:
             key = 'battle' if res['battle'] else self.screen_key
         else:
-            self.screen_votes.append(self.screen_clf.classify(small)[0])
-            v = list(self.screen_votes)
-            if res['battle'] and len(v) == self.screen_votes.maxlen and not any(k in ('battle', 'unknown') for k in v):
-                self.tracker.reset()                               # Kampfname im Hauptmenü-Bild (Artwork) war nur Zufall
-                res['battle'] = False
+            v = list(self.perception.screen_votes)
             if res['battle']:
                 key = 'battle'
             else:
@@ -506,35 +507,32 @@ class Delegate(NSObject):
             print(f'Bildschirm: {screens.NAMES.get(key, key)}', flush=True)
             self.request_redraw()
 
-    def run_analysis(self, small):
+    def run_analysis(self, small, t_cap=None):
         t = time.perf_counter()
-        res = self.tracker.update(small, time.monotonic())
+        res = self.perception.process(small, t_cap if t_cap is not None else time.monotonic())
         self.classify_screen(small, res)
-        if res['battle']:                                          # Brawl Ball: Ball, Mauern, Tonnen, Abstände, Sicherheit
+        self.hardcases.check(small, res, self.perception, res.get('t') or time.monotonic())
+        self.trainset.add(small, res, self.perception, res.get('t') or time.monotonic())
+        if res['battle']:                                          # Brawl Ball: Ball, Mauern, Tonnen, Büsche, Abstände, Sicherheit
             sh_, sw_ = small.shape[:2]
-            hsv = self.tracker.hsv
-            res['ball'] = self.ball_cur                            # vom Gelände-Thread (jedes Bild)
-            res['dist'] = scene.distances(res, sw_, sh_)
+            self.terrain, self.ball_cur = res['terrain'], res['ball']
             res['paths'] = self.match_paths(res) if res['me'] else None
             if res['paths']:                                       # Wegstrecke statt Luftlinie
                 for kind in ('mates', 'enemies'):
                     res['dist'][kind] = [p['dist'] if p else d for p, d in zip(res['paths'][kind], res['dist'][kind])]
             if res['me'] and self.terrain:
                 self.path_slot.put((res, self.terrain, sw_, sh_))
-            res['hp'] = self.read_hp(hsv, res['me'], sw_, sh_)
-            if res['me']:
-                sf = scene.safety(res['dist']['mates'], res['dist']['enemies'], res['hp'])
-                self.safety_v = sf if self.safety_v is None else .6 * self.safety_v + .4 * sf
-            else:
-                self.safety_v = None
+            self.safety_v = res['safety']
         else:
-            self.terrain, self.safety_v = None, None
+            self.terrain, self.safety_v, self.ball_cur = None, None, None
         now = time.perf_counter()
         self.track_ms = .9 * self.track_ms + .1 * (now - t) * 1000
         self.an_n += 1
         if now - self.an_t0 >= 1.0:                                # Analysen pro Sekunde
             self.an_hz, self.an_n, self.an_t0 = self.an_n / (now - self.an_t0), 0, now
+        self.last_t = res.get('t')
         was, self.tracks = self.tracks, (res if res['battle'] else None)
+        self.tracks_event.set()
         if self.tracks is not None or was is not None:
             self.request_redraw()
 
@@ -638,54 +636,51 @@ class Delegate(NSObject):
                                                                          (pts[len(pts) // 2 - 1][1] + pts[len(pts) // 2][1]) / 2)
                         small_tag(f'{dd:.1f}', tx, ty, 26, NSColor.whiteColor().CGColor(),
                                   NSColor.colorWithCalibratedWhite_alpha_(0, .65).CGColor())
-            for kind, f in figures(tr):
-                if f.get('stale'):                                   # nur gemerkt/hochgerechnet (siehe tracker.MEMORY_S): nicht als echte Figur zeichnen
-                    continue
-                c = FIGURE_RGB[kind]
-                cx, cy = x0 + f['x'] * pw, y0 + (1 - f['y']) * ph          # Mittelpunkt der Standfläche
-                rx, ry = max(f['rx'] * pw, 4), max(f['ry'] * ph, 3)         # ovale Trefferfläche
-                oval = CAShapeLayer.layer()
-                oval.setFrame_(NSMakeRect(cx - rx, cy - ry, 2 * rx, 2 * ry))
-                oval.setPath_(CGPathCreateWithEllipseInRect(CGRectMake(0, 0, 2 * rx, 2 * ry), None))
-                oval.setFillColor_(rgba(c, .16))
-                oval.setStrokeColor_(rgba(c))
-                oval.setLineWidth_(2)
-                self.overlay.addSublayer_(oval)
-                dot = CAShapeLayer.layer()
-                dot.setFrame_(NSMakeRect(cx - 3, cy - 3, 6, 6))
-                dot.setPath_(CGPathCreateWithEllipseInRect(CGRectMake(0, 0, 6, 6), None))
-                dot.setFillColor_(rgba(c))
-                self.overlay.addSublayer_(dot)
-                tag = CATextLayer.layer()                                      # winziger Text unter dem Oval
-                tag.setString_(FIGURE_LABEL[kind])
-                tag.setFontSize_(8)
-                tag.setContentsScale_(scale)
-                tag.setAlignmentMode_('center')
-                tag.setForegroundColor_(NSColor.blackColor().CGColor())
-                tag.setBackgroundColor_(rgba(c, .9))
-                tag.setFrame_(NSMakeRect(cx - 22, cy - ry - 12, 44, 10))
-                self.overlay.addSublayer_(tag)
-            if me_f:                                                 # maximale Schussweite als dünner Kreis (Bodenebene, schräge Kamera)
-                try:
-                    bc = self.bot.cfg or {}
-                    rng = ranges.attack_range(self.bot.active_brawler if bc.get('lowest') and self.bot.active_brawler else bc.get('brawler'))
-                except Exception:
-                    rng = ranges.DEFAULT
-                mx, my = pt(me_f['x'], me_f['y'])
-                rr = rng * scene.TILE_W * pw
-                path = CGPathCreateMutable()
-                CGPathAddEllipseInRect(path, None, CGRectMake(mx - rr, my - rr * scene.TILE_VY, 2 * rr, 2 * rr * scene.TILE_VY))
-                shape(path, (255, 255, 255), 0, 1, fill=False)
-            ball = tr.get('ball')
-            if ball:
-                bx, by = pt(ball['x'], ball['y'])
-                br = max(ball['r'] * pw + 3, 6)
-                path = CGPathCreateMutable()
-                CGPathAddEllipseInRect(path, None, CGRectMake(bx - br, by - br, 2 * br, 2 * br))
-                shape(path, (255, 255, 255), 0, 2, fill=False)
-                bd = (tr.get('dist') or {}).get('ball')
-                small_tag('Ball' + (f' {bd:.1f}' if bd is not None else ''), bx, by - br - 8, 44,
-                          NSColor.blackColor().CGColor(), rgba((255, 255, 255), .9))
+            # ---- new debug overlay (overlay.py): figures with id/HP/conf/tags, ball state, perspective range rings, plan, move/aim, obstacles
+            try:
+                bot_ = self.bot
+                cfg_ = bot_.effective_cfg() if hasattr(bot_, 'effective_cfg') else (bot_.cfg or {})
+                name_ = cfg_.get('brawler')
+                gd_ = gamedata.brawler(name_) if name_ else {}
+                rng_ = gd_.get('range') or ranges.attack_range(name_)
+                strat_ = getattr(bot_, 'strat', None)
+                info_ = dict(range=rng_, super_range=gd_.get('super_range'), bumps=getattr(strat_, 'bumps', None), cam=tr.get('cam'),
+                             vision='model' if getattr(self.perception, 'detector', None) else 'classic',
+                             planner=getattr(planner_mod, 'VERSION', None) if cfg_.get('planner', 'v2') != 'v1' else 'v1',
+                             hz=self.an_hz, ms=self.track_ms)
+                prims_ = overlay.build(tr, getattr(bot_, 'dbg', None) if bot_.on else None, info_)
+            except Exception as exc:
+                prims_ = []
+                print('overlay:', exc, flush=True)
+            for pr in prims_:
+                col = pr['color']
+                if pr['kind'] == 'ellipse':
+                    ex, ey = pt(*pr['c'])
+                    rx_, ry_ = max(pr['r'][0] * pw, 3), max(pr['r'][1] * ph, 3)
+                    path = CGPathCreateMutable()
+                    CGPathAddEllipseInRect(path, None, CGRectMake(ex - rx_, ey - ry_, 2 * rx_, 2 * ry_))
+                    shape(path, col, pr.get('fill', 0), pr.get('width', 1), fill=bool(pr.get('fill')))
+                elif pr['kind'] in ('line', 'poly'):
+                    pts = [pt(*q) for q in pr['pts']]
+                    path = CGPathCreateMutable()
+                    CGPathMoveToPoint(path, None, *pts[0])
+                    for q in pts[1:]:
+                        CGPathAddLineToPoint(path, None, *q)
+                    if pr.get('closed'):
+                        CGPathCloseSubpath(path)
+                    if pr.get('arrow') and len(pts) == 2:                # small arrow head
+                        (ax_, ay_), (bx_, by_) = pts
+                        ang_ = math.atan2(by_ - ay_, bx_ - ax_)
+                        for da in (2.6, -2.6):
+                            CGPathMoveToPoint(path, None, bx_, by_)
+                            CGPathAddLineToPoint(path, None, bx_ + 10 * math.cos(ang_ + da), by_ + 10 * math.sin(ang_ + da))
+                    shape(path, col, 0, pr.get('width', 1), fill=False)
+                elif pr['kind'] == 'text':
+                    tx_, ty_ = pt(*pr['at'])
+                    fs_ = pr.get('size', 9)
+                    wdt_ = max(30, len(pr['text']) * fs_ * .62)
+                    bg_ = NSColor.colorWithCalibratedWhite_alpha_(0, .65 if pr.get('bg') else .45).CGColor()
+                    small_tag(pr['text'], tx_, ty_, wdt_, rgba(col), bg_, fs=fs_)
             sf = self.safety_v                                       # Sicherheitsfaktor unten mittig
             if sf is None:
                 txt, col = 'Sicherheit  –', (200, 200, 200)
@@ -726,7 +721,7 @@ class Delegate(NSObject):
     def on_frame(self, buf, w, h, decode_s):        # decoder thread; we own buf
         with self.lock:
             old = self.latest
-            self.latest = (buf, w, h, decode_s)
+            self.latest = (buf, w, h, decode_s, time.monotonic())          # Aufnahme-/Ankunftszeit des Bildes
             need = not self.pending
             self.pending = True
         if old:
@@ -739,7 +734,7 @@ class Delegate(NSObject):
             item, self.latest, self.pending = self.latest, None, False
         if not item:
             return
-        buf, w, h, decode_s = item
+        buf, w, h, decode_s, t_cap = item
         surface = cv.CVPixelBufferGetIOSurface(buf)
         if not surface:
             self.no_surface += 1
@@ -756,7 +751,7 @@ class Delegate(NSObject):
         CATransaction.setDisableActions_(True)
         self.layer.setContents_(objc.objc_object(c_void_p=surface))
         CATransaction.commit()
-        self.update_tracks(buf, w, h)                  # Analyse mit jedem Bild (nicht in Menüs: dort selten); Thread nimmt immer das neueste
+        self.update_tracks(buf, w, h, t_cap)           # Analyse mit jedem Bild (nicht in Menüs: dort selten); Thread nimmt immer das neueste
         self.keep.append((buf, w, h))
         while len(self.keep) > 4:
             cf.CFRelease(self.keep.popleft()[0])

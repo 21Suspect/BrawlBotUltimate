@@ -16,24 +16,46 @@ KEYS = ('x', 'y', 'rx', 'ry')
 
 
 def _fig(f, nd=4):
+    """Figur/Ball kompakt; seit Phase 1 auch Geschwindigkeit (vx, vy), Balken-Leben, Spur-id, Güte, Busch, Objekt-Flag, Ballzustand."""
     if not f:
         return None
-    out = {k: round(float(f[k]), nd) for k in ('x', 'y', 'rx', 'ry', 'r') if k in f}
-    if f.get('stale'):
-        out['stale'] = True
+    out = {k: round(float(f[k]), nd) for k in ('x', 'y', 'rx', 'ry', 'r', 'vx', 'vy') if f.get(k) is not None}
+    for k in ('hp', 'conf'):
+        if f.get(k) is not None:
+            out[k] = round(float(f[k]), 2)
+    if 'free' in f:
+        out['free'] = f['free']                                   # Ball: True (Bögen), False (gehalten), None (unklar)
+    for k in ('id', 'state', 'owner'):
+        if f.get(k) is not None:
+            out[k] = f[k]
+    for k in ('stale', 'spawn', 'in_bush'):
+        if f.get(k):
+            out[k] = True
     return out
 
 
 def pack_tracks(tr):
-    """Nur das, was die Taktik braucht (klein halten)."""
-    return dict(me=_fig(tr.get('me')), mates=[_fig(f) for f in tr.get('mates') or []], enemies=[_fig(f) for f in tr.get('enemies') or []],
-                ball=_fig(tr.get('ball')), hp=None if tr.get('hp') is None else round(float(tr['hp']), 3))
+    """Alles, was die Taktik bekommt (Wiedergabe mit tools/replay.py, Bewertung mit tools/judge.py)."""
+    out = dict(me=_fig(tr.get('me')), mates=[_fig(f) for f in tr.get('mates') or []], enemies=[_fig(f) for f in tr.get('enemies') or []],
+               ball=_fig(tr.get('ball')), hp=None if tr.get('hp') is None else round(float(tr['hp']), 3))
+    sp = tr.get('spawns') or {}
+    if sp.get('mates'):
+        out['own_spawns'] = [_fig(f) for f in sp['mates']]
+    if tr.get('cam') is not None:
+        out['cam'] = [round(float(tr['cam'][0]), 1), round(float(tr['cam'][1]), 1)]
+    mp = tr.get('map')
+    if mp:                                                        # map localization (maploc): which map, where we are on its grid
+        out['map'] = dict(key=mp.get('key'), score=mp.get('score'), flip=mp.get('flip'), stable=bool(mp.get('stable')))
+        if tr.get('me_map'):
+            out['me_map'] = [round(float(tr['me_map'][0]), 2), round(float(tr['me_map'][1]), 2)]
+    return out
 
 
 def pack_terrain(t):
     if not t:
         return None
-    return dict(walls=[[[round(p[0], 4), round(p[1], 4)] for p in poly] for poly in t.get('walls', [])],
+    grid = {id(g) for g in t.get('grid_walls') or []}            # grid walls come from the map file: not recorded (map key is in the tracks)
+    return dict(walls=[[[round(p[0], 4), round(p[1], 4)] for p in poly] for poly in t.get('walls', []) if id(poly) not in grid],
                 drums=[{k: round(float(v), 4) for k, v in d.items()} for d in t.get('drums', [])])
 
 
@@ -75,6 +97,10 @@ class Recorder:
             sh = decision.get('shoot')
             row['d'] = dict(why=decision.get('why'), move=None if mv is None else [round(mv[0], 3), round(mv[1], 3)],
                             shoot=sh is not None, carry=bool(decision.get('carry')), passing=bool(decision.get('passing')), blocked=bool(decision.get('blocked')), near=round(decision.get('near_d', 99.0), 2))
+            if sh is not None:
+                row['d']['aim'] = [round(float(sh[0]), 3), round(float(sh[1]), 3)]
+            if decision.get('ctx'):
+                row['d']['ctx'] = decision['ctx']                 # Eingaben der Entscheidung (Schwellen, wer hat den Ball, Unterzahl …)
         if extra:
             row.update({k: v for k, v in extra.items() if v is not None})
         try:

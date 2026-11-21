@@ -18,7 +18,8 @@ from pymobiledevice3.remote.core_device.screen_stream import ScreenStreamServer,
 from pymobiledevice3.remote.userspace_tunnel import UserspaceRsdTunnel
 from pymobiledevice3.services.mobile_image_mounter import auto_mount
 
-UDID = os.environ.get('IPHONE_UDID', '00008150-001602910CF0401C')
+UDID = os.environ.get('IPHONE_UDID') or None      # None: das angeschlossene/gefundene iPhone nehmen (früher fest das Gerät des Entwicklers)
+LAST_UDID = Path(__file__).with_name('iphone_udid.txt')   # zuletzt benutzt (für WLAN ohne Kabel)
 REMOTEPAIRING_PORT = 49152
 HOTSPOT_HOST = '172.20.10.1'      # iPhone hotspot: the phone is the Mac's gateway
 HERE = Path(__file__).resolve().parent
@@ -228,17 +229,33 @@ class PhoneStream:
         except (OSError, asyncio.TimeoutError):
             return False
 
+    def udid(self):
+        """Gerätekennung: IPHONE_UDID, sonst das zuletzt gefundene Gerät dieser Sitzung, sonst iphone_udid.txt (WLAN), sonst None (= irgendeins)."""
+        if UDID:
+            return UDID
+        if getattr(self, '_udid', None):
+            return self._udid
+        try:
+            return LAST_UDID.read_text().strip() or None
+        except OSError:
+            return None
+
     async def _usb_present(self):
         """True/False: is the iPhone attached by cable right now? None if usbmuxd could not be asked."""
         try:
-            device = await asyncio.wait_for(usbmux.select_device(UDID, connection_type='USB'), 2)
+            device = await asyncio.wait_for(usbmux.select_device(self.udid(), connection_type='USB'), 2)
         except Exception:
             return None
         return device is not None
 
     async def _find_transport(self):
-        device = await usbmux.select_device(UDID)          # USB preferred, then Bonjour Wi-Fi
+        device = await usbmux.select_device(self.udid())   # USB preferred, then Bonjour Wi-Fi
         if device is not None:
+            self._udid = device.serial
+            try:
+                LAST_UDID.write_text(device.serial)
+            except OSError:
+                pass
             return ('USB' if device.is_usb else 'WLAN'), None
         for host in self.hosts():
             if await self._reachable(host):
@@ -252,7 +269,7 @@ class PhoneStream:
             self.message = 'iPhone nicht gefunden – USB anschließen oder gleiches WLAN/Hotspot nutzen'
             raise RuntimeError('iPhone nicht gefunden')
         self.message = f'{kind}-Verbindung wird aufgebaut …'
-        tunnel = TcpTunnel(host, UDID) if host else UserspaceRsdTunnel(serial=UDID)
+        tunnel = TcpTunnel(host, self.udid()) if host else UserspaceRsdTunnel(serial=self.udid())
         rsd = await tunnel.aopen()
         server = ScreenStreamServer(rsd, audio_default_on=False)
         self.server, self.rsd = server, rsd

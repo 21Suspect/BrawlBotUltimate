@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 
 import brawlers
+import camera
 import pathing
 import ranges
 import scene
@@ -22,12 +23,19 @@ FY = W / H                                   # Bruchteil der Höhe pro Bruchteil
 MASK = (290, 133)
 PASS_MIN, PASS_MAX, PASS_BACK_MAX = 1.2, 8.0, 3.0
 TURN_RATE = math.radians(240)           # größte Drehung der Laufrichtung je Sekunde in nicht dringenden Aktionen (verhindert Hin und Her)
+GOAL_PULL_FLEE, GOAL_PULL_RETREAT = .25, .2     # Zug Richtung eigenes Tor bei Flucht/Rückzug (früher .6/.5: Spieler landete im eigenen Tor und hing dort fest)
 URGENT = ('flucht', 'rückzug', 'befreien', 'ball -> tor')           # hier gilt sofort die neue Richtung           # Passweite in Kacheln: näher ist zwecklos (Mitspieler steht schon am Ball), weiter trifft kaum
 
 
 def tile_vec(a, b):
-    """Kachelvektor von Figur a nach b (Bruchteile -> Kacheln, senkrecht entstaucht)."""
-    return (b['x'] - a['x']) / TW, (b['y'] - a['y']) / (TW * VY * FY)
+    """Kachelvektor von Figur a nach b auf dem Boden. Seit Nov 2026 über das Kameramodell (camera.py: Perspektive, aus den echten
+    Kartenrastern gemessen) statt fester Konstanten – oben auf dem Bild sind Kacheln kleiner, die Entfernung wurde dort unterschätzt."""
+    return camera.tile_vec(a, b)
+
+
+def _ahead(me, ux, uy, s):
+    """Bildposition (Bruchteile) s Kacheln von me in Bodenrichtung (ux, uy)."""
+    return camera.offset(me, ux * s, uy * s)
 
 
 class Strategy:
@@ -45,6 +53,7 @@ class Strategy:
         self._mask = None
         self._route = None                   # (t, Ziel, Richtung) des letzten A*-Wegs
         self.prev_dir, self.prev_t = None, 0.0           # letzte Laufrichtung (Winkel) für die Drehgeschwindigkeits-Begrenzung
+        self.prev_why = None                             # Aktion des vorigen Takts: das Drehlimit gilt nur beim Wechsel zwischen Aktionen
         self.hold_mode, self.hold_until = None, 0.0     # Flucht/Rückzug wenigstens kurz durchhalten (kein Hin und Her zwischen Aktionen)
         self.escape_until = 0.0              # bis wann ein Ausweichmanöver läuft (Festhängen an Hindernissen)
         self.escape_dir = None
@@ -54,8 +63,8 @@ class Strategy:
     def _walls(self, terrain):
         if not terrain:
             return None
-        key = id(terrain)
-        if key != self._mask_key:
+        key = terrain                                   # the object itself (not id(): a recycled id could return a stale mask)
+        if key is not self._mask_key:
             m = np.zeros((MASK[1], MASK[0]), np.uint8)
             for poly in terrain.get('walls', []):
                 pts = np.array([[p[0] * MASK[0], p[1] * MASK[1]] for p in poly], np.int32)
@@ -71,8 +80,7 @@ class Strategy:
         if mask is None:
             return True
         for s in np.arange(.8, length + .01, .4):
-            fx = me['x'] + math.cos(ang) * s * TW
-            fy = me['y'] + math.sin(ang) * s * TW * VY * FY
+            fx, fy = _ahead(me, math.cos(ang), math.sin(ang), s)
             if not (0.02 < fx < .98 and 0.02 < fy < .98):
                 return False
             if mask[min(MASK[1] - 1, int(fy * MASK[1])), min(MASK[0] - 1, int(fx * MASK[0]))]:
@@ -86,8 +94,7 @@ class Strategy:
             return False
         ux, uy = v[0] / d, v[1] / d
         for s in np.arange(.6, d - .8 + .01, .3):
-            fx = me['x'] + ux * s * TW
-            fy = me['y'] + uy * s * TW * VY * FY
+            fx, fy = _ahead(me, ux, uy, s)
             if 0.0 <= fx < 1.0 and 0.0 <= fy < 1.0 and mask[min(MASK[1] - 1, int(fy * MASK[1])), min(MASK[0] - 1, int(fx * MASK[0]))]:
                 return True
         return False
@@ -116,7 +123,8 @@ class Strategy:
         r = self._route
         if r and now - r[0] < .25 and math.hypot(dest[0] - r[1][0], dest[1] - r[1][1]) < 1.0:
             return r[2]
-        target = (min(.97, max(.03, me['x'] + dest[0] * TW)), min(.97, max(.03, me['y'] + dest[1] * TW * VY * FY)))
+        tx_, ty_ = camera.offset(me, dest[0], dest[1])
+        target = (min(.97, max(.03, tx_)), min(.97, max(.03, ty_)))
         pts = pathing.route(terrain, me, target, W, H)
         d = None
         if pts and len(pts) > 1:
@@ -185,6 +193,11 @@ class Strategy:
             self.mem = (now, near_v[0], near_v[1])
 
         carry = bd is not None and bd < 1.7 and (not ev or near_d > bd - .3 or near_d > 2.5)
+        owner, free = (ball.get('owner'), ball.get('free')) if ball else (None, None)
+        if owner == 'me' and bd is not None and bd < 1.2:     # Ball ohne Bögen an mir (ball.BallTracker): ich trage ihn
+            carry = True
+        elif free is True or owner in ('mate', 'enemy'):     # Bögen sichtbar = liegt frei; oder ein anderer hält ihn
+            carry = False
         out['carry'] = carry
         info = brawlers.get(cfg.get('brawler'))
         pool = info.get('hp') or 7000                          # Lebenspunkte des Brawlers (Datenbank): zerbrechliche fliehen früher, Tanks später
@@ -204,7 +217,13 @@ class Strategy:
         if ball and not carry:
             e_ball = sorted(((math.hypot(*tile_vec(e, ball)), e) for e in enemies), key=lambda x: x[0])
             m_ball = sorted(((math.hypot(*tile_vec(m, ball)), m) for m in mates), key=lambda x: x[0])
-            if e_ball and e_ball[0][0] < 1.8 and e_ball[0][0] < bd - .3:
+            if owner == 'enemy' and e_ball:                  # Halter sicher bekannt (Ball ohne Bögen neben ihm)
+                enemy_carries, carrier = True, e_ball[0][1]
+            elif owner == 'mate':
+                mate_carries = True
+            elif free is True:                               # liegt frei: niemand trägt ihn
+                pass
+            elif e_ball and e_ball[0][0] < 1.8 and e_ball[0][0] < bd - .3:
                 enemy_carries, carrier = True, e_ball[0][1]
             elif m_ball and m_ball[0][0] < 1.7 and m_ball[0][0] < bd - 1.0 and (not e_ball or e_ball[0][0] > 2.5):
                 mate_carries = True
@@ -220,7 +239,7 @@ class Strategy:
             fn_ = math.hypot(fx_, fy_)
             if fn_ < 1e-6:
                 fx_, fy_, fn_ = near_v[0], near_v[1], max(math.hypot(*near_v), .5)
-            want, out['why'] = (-fx_ / fn_ - ax * .6, -fy_ / fn_ - ay * .6), 'flucht'
+            want, out['why'] = (-fx_ / fn_ - ax * GOAL_PULL_FLEE, -fy_ / fn_ - ay * GOAL_PULL_FLEE), 'flucht'
             if self.hold_mode != 'flucht' or now >= self.hold_until:
                 self.hold_mode, self.hold_until = 'flucht', now + 1.0
         elif (outnumbered and not carry and (tr.get('hp') is None or tr['hp'] < .85 or len(near_e) >= 3)) or (holding('rückzug') and len(near_e) >= 1):
@@ -234,7 +253,7 @@ class Strategy:
                 mn = math.hypot(*mate_v)
                 want = (away[0] + mate_v[0] / mn * .8, away[1] + mate_v[1] / mn * .8)
             else:
-                want = (away[0] - ax * .5, away[1] - ay * .5)
+                want = (away[0] - ax * GOAL_PULL_RETREAT, away[1] - ay * GOAL_PULL_RETREAT)
             out['why'] = 'rückzug'
             if self.hold_mode != 'rückzug' or now >= self.hold_until:
                 self.hold_mode, self.hold_until = 'rückzug', now + 1.2
@@ -277,7 +296,7 @@ class Strategy:
         else:                                                # nichts sichtbar: Mitte suchen, senkrecht pendeln
             t = now - self.t0
             sweep = 1.1 * math.sin(t / 2.2)
-            adv = 1.0 if t < 6 or math.sin(t / 7.0) > -.3 else -.4
+            adv = 1.0 if t < 6 or math.sin(t / 7.0) > -.3 else 0.0     # früher -0,4: lief beim Suchen rückwärts bis ins eigene Tor (live gesehen)
             want, out['why'] = (ax * adv + px * sweep, ay * adv + py * sweep), 'suche'
 
         # Schuss: Gegner in Reichweite -> Autoaim/Zielen (Geschosse nur mit freier Bahn: Mauern stoppen sie, geworfene Angriffe nicht);
@@ -310,9 +329,14 @@ class Strategy:
                     out['shoot'] = v_
                     break
                 out['blocked'] = True
+        # Fähigkeiten: wie bisher (Gegner nah). Richtige Nutzung braucht Profile je Brawler (gezielt/sofort/Heilung/Sprung …) – ROADMAP Phase 3.
         out['ability'] = near_df <= max(min(rng, 6.0), 4.5) * .9 or (len([x for x in evf if x[0] < 7.0]) >= 2)
         out['hurt'] = hp_low or (tr.get('hp') is not None and tr['hp'] < .65 and near_d < 6)
         out['near_d'] = near_df
+        out['ctx'] = dict(hp_flee=round(hp_flee, 2), safety_flee=round(safety_flee, 2), safety=None if safety is None else round(safety, 1),
+                          hp=None if tr.get('hp') is None else round(tr['hp'], 2), rng=rng, near=round(near_d, 1), outnumbered=bool(outnumbered),
+                          enemy_carries=bool(enemy_carries), mate_carries=bool(mate_carries), carry=bool(carry), n_e=len(near_e), n_m=len(near_m),
+                          ball=None if bd is None else round(bd, 1), ball_owner=owner, ball_free=free, lead=lead)
         if now < self.escape_until and self.escape_dir is not None:      # festgehangen: kurz in eine freie Richtung ausweichen
             want, dest, out['why'] = self.escape_dir, None, 'befreien'
         if want is not None and math.hypot(*want) > 1e-3:
@@ -329,7 +353,11 @@ class Strategy:
         ang = math.atan2(mv[1], mv[0])
         dt = now - self.prev_t
         self.prev_t = now
-        if self.prev_dir is None or dt > .6 or dt <= 0 or why.split(' ')[0] in URGENT or why in URGENT:
+        same = self.prev_why is not None and why.split(' ')[0] == self.prev_why.split(' ')[0]
+        self.prev_why = why
+        # Live gesehen: nach Pass/Schuss lag der freie Ball hinter dem Spieler, das Drehlimit (240°/s) ließ ihn ~0,7 s lang wegdrehen.
+        # Das Limit soll nur das Hin und Her BEIM WECHSEL zwischen Aktionen dämpfen – innerhalb derselben Aktion gilt die Richtung sofort.
+        if self.prev_dir is None or dt > .6 or dt <= 0 or same or why.split(' ')[0] in URGENT or why in URGENT:
             self.prev_dir = ang
             return mv
         diff = math.remainder(ang - self.prev_dir, math.tau)

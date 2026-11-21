@@ -1,0 +1,113 @@
+{
+"note": "Hand-labelled ball position (fractions of the 1448x664 frame) on logs/burst frames. ball=None: no ball visible. kind: free (arcs visible) | occluded | held. Add more with tools/label_ball.py. Checked by the user: pink orbs/spheres near players in b2/0085 and d1/0119 are brawler effects, not the ball.",
+"items": [
+{
+"file": "logs/burst/b1/0005_000078.jpg",
+"ball": {
+"x": 0.5041,
+"y": 0.3901,
+"kind": "free"
+}
+},
+{
+"file": "logs/burst/b1/0025_000419.jpg",
+"ball": {
+"x": 0.5014,
+"y": 0.366,
+"kind": "occluded"
+}
+},
+{
+"file": "logs/burst/b1/0045_000752.jpg",
+"ball": {
+"x": 0.5041,
+"y": 0.3584,
+"kind": "free"
+}
+},
+{
+"file": "logs/burst/b1/0065_001086.jpg",
+"ball": {
+"x": 0.5041,
+"y": 0.3464,
+"kind": "free"
+}
+},
+{
+"file": "logs/burst/b1/0085_001414.jpg",
+"ball": {
+"x": 0.5145,
+"y": 0.3765,
+"kind": "occluded"
+}
+},
+{
+"file": "logs/burst/b1/0105_001748.jpg",
+"ball": {
+"x": 0.5055,
+"y": 0.4217,
+"kind": "free"
+}
+},
+{
+"file": "logs/burst/b1/0125_002074.jpg",
+"ball": {
+"x": 0.4986,
+"y": 0.4398,
+"kind": "free"
+}
+},
+{
+"file": "logs/burst/b3/0005_000076.jpg",
+"ball": {
+"x": 0.4814,
+"y": 0.4518,
+"kind": "free"
+}
+},
+{
+"file": "logs/burst/b3/0025_000415.jpg",
+"ball": {
+"x": 0.5186,
+"y": 0.4187,
+"kind": "free"
+}
+},
+{
+"file": "logs/burst/b3/0045_000753.jpg",
+"ball": {
+"x": 0.5359,
+"y": 0.5798,
+"kind": "free"
+}
+},
+{
+"file": "logs/burst/b3/0065_001075.jpg",
+"ball": {
+"x": 0.5449,
+"y": 0.6566,
+"kind": "free"
+}
+},
+{
+"file": "logs/burst/b2/0085_001469.jpg",
+"ball": null
+},
+{
+"file": "logs/burst/d1/0119_002280.jpg",
+"ball": null
+},
+{
+"file": "logs/burst/b2/0025_000409.jpg",
+"ball": null
+},
+{
+"file": "logs/burst/b2/0045_000746.jpg",
+"ball": null
+},
+{
+"file": "logs/burst/d1/0062_001185.jpg",
+"ball": null
+}
+]
+}

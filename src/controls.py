@@ -14,6 +14,7 @@ W, H = 1448.0, 664.0
 MOVE_CENTER = (.147, .783)             # Bewegungs-Joystick links unten
 AIM_CENTER = (.854, .657)              # Angriffs-Joystick rechts
 STICK_R = 62.0                         # Ausschlag in Bildpunkten
+MIN_DRAG = .22                         # kürzer gezogen zählt wie Antippen (das Spiel zielt dann selbst)
 BUTTONS = {'gadget': (.811, .889), 'super': (.738, .753), 'hyper': (.678, .886)}
 F_MOVE, F_AIM, F_BTN = 0, 1, 2
 
@@ -48,18 +49,23 @@ class Controls:
     def s_down(self, ident):
         return ident in getattr(self.s, '_down', {})
 
-    def aim_hold(self, dx, dy):
-        """Zielen ohne zu schießen (Finger bleibt liegen); aim_release() feuert."""
+    def aim_hold(self, dx, dy, frac=1.0):
+        """Zielen ohne zu schießen (Finger bleibt liegen); aim_release() feuert. frac = Ziehweite (0..1 des Joystick-Radius):
+        Wurfangriffe (Werfer) landen dort, wohin der Joystick zeigt – die Ziehweite ist die Wurfweite."""
         if not self.s_down(F_AIM):
             self._wait(self.s.touches({F_AIM: AIM_CENTER}))
-        self._wait(self.s.touches({F_AIM: _offset(AIM_CENTER, dx, dy)}))
+        self._wait(self.s.touches({F_AIM: _offset(AIM_CENTER, dx, dy, STICK_R * max(MIN_DRAG, min(1.0, frac)))}))
 
     def aim_release(self):
         self._wait(self.s.touches({F_AIM: None}))
 
-    def shoot(self, dx, dy, hold=.12):
-        """Vom Joystick-Zentrum in Richtung ziehen und loslassen = ein Schuss."""
-        self.aim_hold(dx, dy)
+    def shoot(self, dx, dy, hold=.12, frac=1.0):
+        """Vom Joystick-Zentrum in Richtung ziehen und loslassen = ein Schuss. Werfer: frac = Zielentfernung / Reichweite, länger halten,
+        damit das Spiel die Zielanzeige übernimmt (live: Werfer warfen immer auf volle Weite)."""
+        if frac < 1.0:
+            self.aim_hold(dx, dy, frac * .6)                   # erst kurz, dann auf die Zielweite: wie ein Mensch, der das Ziel 'einstellt'
+            time.sleep(hold * .4)
+        self.aim_hold(dx, dy, frac)
         time.sleep(hold)
         self.aim_release()
 
@@ -72,6 +78,15 @@ class Controls:
     def press(self, name, hold=.08):
         p = BUTTONS[name]
         self._wait(self.s.touches({F_BTN: p}))
+        time.sleep(hold)
+        self._wait(self.s.touches({F_BTN: None}))
+
+    def aim_button(self, name, dx, dy, hold=.14, frac=.9):
+        """Gezielte Fähigkeit: Finger auf den Knopf, in Richtung (dx, dy) ziehen, loslassen (z. B. gezielter Super). frac = Ziehweite:
+        bei geworfenen Supers / Sprüngen die Entfernung (Ziel / Reichweite)."""
+        p = BUTTONS[name]
+        self._wait(self.s.touches({F_BTN: p}))
+        self._wait(self.s.touches({F_BTN: _offset(p, dx, dy, STICK_R * max(MIN_DRAG, min(1.0, frac)))}))
         time.sleep(hold)
         self._wait(self.s.touches({F_BTN: None}))
 
@@ -175,11 +190,14 @@ class LiveControls(Controls):
     def autoaim_shot_nb(self):
         return self._aim.submit(self.autoaim_shot)
 
-    def shoot_nb(self, dx, dy, hold=.12):
-        return self._aim.submit(self.shoot, dx, dy, hold)
+    def shoot_nb(self, dx, dy, hold=.12, frac=1.0):
+        return self._aim.submit(self.shoot, dx, dy, hold, frac)
 
     def press_nb(self, name, hold=.08):
         return self._btn.submit(self.press, name, hold)
+
+    def aim_button_nb(self, name, dx, dy, frac=.9, hold=.14):
+        return self._btn.submit(self.aim_button, name, dx, dy, hold, frac)
 
     def release_all(self):
         self._moving = False

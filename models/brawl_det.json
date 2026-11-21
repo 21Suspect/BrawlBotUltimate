@@ -1,0 +1,16 @@
+{
+ "classes": [
+  "me",
+  "mate",
+  "enemy",
+  "ball",
+  "mate_spawn",
+  "enemy_spawn"
+ ],
+ "imgsz": [
+  480,
+  1024
+ ],
+ "weights": "runs/detect/brawl/weights/best.pt",
+ "box": "figure: bar_y-0.012 .. feet bottom, x +- 0.03; ball: centre +- 1.15 r"
+}

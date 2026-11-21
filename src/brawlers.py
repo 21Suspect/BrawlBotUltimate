@@ -7,6 +7,7 @@
 
 Jedes Feld hat unter `sources` eine Herkunft: 'list' (Reichweitenliste), 'game' (im Spiel gelesen/getestet) oder 'guess' (Schätzung)."""
 import difflib
+import functools
 import json
 import re
 from pathlib import Path
@@ -67,6 +68,7 @@ def _squash(text):
     return re.sub(r'[^a-z0-9]', '', str(text or '').lower())
 
 
+@functools.lru_cache(maxsize=512)
 def find(text, min_ratio=.85):
     """Brawler-Schlüssel zu einem gelesenen Namen (z. B. 'JAE-YONG', 'L PRIMO' vom Texterkenner); None, wenn nichts passt."""
     want = _squash(text)
